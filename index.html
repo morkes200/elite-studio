@@ -368,11 +368,32 @@ input[type=range]::-moz-range-thumb{width:15px;height:15px;border:0;border-radiu
 }
 
 @media (min-width:900px) and (max-height:759px){
-  .tools{grid-template-columns:1fr 1fr;gap:6px}
-  .tool{height:52px;font-size:10.5px}
-  .tool svg{width:16px;height:16px}
+  .tools{grid-template-columns:1fr 1fr;gap:6px;flex:0 0 auto;overflow:visible}
+  .tool{height:40px;font-size:10px;gap:1px}
+  .tool svg{width:15px;height:15px}
+  .side{overflow-y:auto;overflow-x:hidden}
+
+  .sheet{flex:0 0 auto;min-height:300px;max-height:none;overflow:visible;padding:10px 12px}
+  .sheet h4{font-size:12.5px;margin-bottom:6px}
+  .sheet .row{margin:6px 0}
+  .sheet .row label{font-size:11px;min-width:52px}
+  .sheet .seg .btn{padding:7px 6px;font-size:11px;flex:1 1 54px}
+  .sheet .hint{font-size:10.5px;margin-top:4px}
 }
 
+/* ---------- effects drawer (desktop) ---------- */
+@media(min-width:900px){
+  #sheet{position:fixed;top:0;right:0;bottom:0;left:auto;width:400px;max-width:86vw;max-height:none;
+    border-radius:0;border:0;border-left:1px solid var(--line);z-index:60;overflow-y:auto;overflow-x:hidden;
+    padding:18px 18px 28px;box-shadow:-22px 0 48px rgba(0,0,0,.55);
+    background:linear-gradient(180deg,#12213A,#0A1526 60%,#0B1728)}
+  #sheet[hidden]{display:none}
+  #sheet h4{position:sticky;top:-18px;background:var(--sheet-bg);padding:6px 34px 10px 0;z-index:2;margin:-18px 0 10px}
+  .sheet-x{position:fixed;top:10px;right:10px;width:32px;height:32px;border-radius:10px;z-index:61;
+    display:grid;place-items:center;background:rgba(255,255,255,.06);border:1px solid var(--line-2);
+    color:var(--muted);font-size:20px;line-height:1}
+  .sheet-x:active{transform:scale(.94)}
+}
 /* ---------- templates gallery ---------- */
 @media(min-width:900px){
   #tab-tpl{display:flex;flex-direction:column;grid-template-columns:none;grid-template-rows:none;gap:12px;overflow:hidden}
@@ -420,7 +441,7 @@ input[type=range]::-moz-range-thumb{width:15px;height:15px;border:0;border-radiu
 #overlayCard{max-height:calc(100dvh - 24px);overflow-y:auto;overflow-x:hidden;width:min(460px,100%);padding-bottom:8px}
 #overlayCard canvas{max-height:calc(100dvh - 215px)!important;width:auto!important;max-width:100%!important;height:auto!important}
 #overlayCard .btn-row{position:sticky;bottom:-8px;margin-top:8px;padding:10px 0 8px;background:var(--panel,#0d1a2b)}
-@media (min-width:1100px){.tpl-card{flex:0 0 calc(12.5% - 9px)}}
+@media (min-width:1100px){.tpl-card{flex:0 0 calc(25% - 8px)}}
 @media (max-height:780px){
 .tpl-top{gap:7px;padding:10px 12px}
 .tpl-head h2{font-size:16px}
@@ -448,7 +469,6 @@ input[type=range]::-moz-range-thumb{width:15px;height:15px;border:0;border-radiu
   <nav class="tabs">
     <button class="tab active" data-tab="video" id="tabVideoBtn">فيديو</button>
     <button class="tab" data-tab="photo" id="tabPhotoBtn">صور</button>
-    <button class="tab" data-tab="tpl" id="tabTplBtn">قوالب</button>
   </nav>
   <button class="hbtn" id="gearBtn" aria-label="الإعدادات">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
@@ -520,9 +540,9 @@ input[type=range]::-moz-range-thumb{width:15px;height:15px;border:0;border-radiu
         <button class="tool" data-panel="adjust">
           <svg viewBox="0 0 24 24"><path d="M3.5 8.5h10M17.5 8.5h3M3.5 15.5h4M11.5 15.5h9"/><circle cx="15.5" cy="8.5" r="2.2"/><circle cx="9.5" cy="15.5" r="2.2"/></svg>
           تعديل</button>
-        <button class="tool" data-panel="tpl">
-          <svg viewBox="0 0 24 24"><rect x="3" y="4.2" width="7.6" height="7.6" rx="1.7"/><rect x="13.4" y="4.2" width="7.6" height="7.6" rx="1.7"/><rect x="3" y="14.6" width="7.6" height="7.6" rx="1.7"/><rect x="13.4" y="14.6" width="7.6" height="7.6" rx="1.7"/></svg>
-          قوالب</button>
+        <button class="tool" data-panel="fx">
+          <svg viewBox="0 0 24 24"><path d="M5 3.5l2.2 5.3L12.5 11l-5.3 2.2L5 18.5 2.8 13.2 0 11l2.8-2.2z" transform="translate(3 0)"/><path d="M17.5 13l1.4 3.3 3.3 1.4-3.3 1.4-1.4 3.3-1.4-3.3-3.3-1.4 3.3-1.4z"/></svg>
+          تأثيرات</button>
         <button class="tool tool-del" id="delBtn">
           <svg viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9.5 7V4.8h5V7"/><path d="M6.4 7l.9 12.2h9.4L17.6 7"/><path d="M10.2 11v5M13.8 11v5"/></svg>
           حذف</button>
@@ -572,28 +592,6 @@ input[type=range]::-moz-range-thumb{width:15px;height:15px;border:0;border-radiu
       </div>
     </div>
   </section>
-  <!-- ================= TEMPLATES ================= -->
-  <section id="tab-tpl" class="tabpane" hidden>
-    <div class="tpl-top">
-      <div class="tpl-head">
-        <div>
-          <h2>مكتبة القوالب</h2>
-          <p>اختار قالب، ضيف مقاطعك، وصدّر — القوالب بتشتغل مع أي نشاط.</p>
-        </div>
-        <button class="chip gold" id="saveTplBtn">احفظ مشروعك كقالب</button>
-      </div>
-      <div class="tpl-bar">
-        <div class="tpl-searchwrap">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.4"/><path d="M16 16l4.2 4.2"/></svg>
-          <input id="tplSearch" type="search" placeholder="ابحث في القوالب… (متجر، مطعم، ليلي)">
-        </div>
-        <span class="tpl-count" id="tplCount"></span>
-      </div>
-      <div class="tpl-cats" id="tplCats"></div>
-    </div>
-    <div class="tpl-grid" id="tplGrid"></div>
-    <p class="tpl-empty" id="tplEmpty" hidden>مفيش قوالب بالبحث ده — جرّب كلمة تانية.</p>
-  </section>
 </main>
 
 <input type="file" id="fileGallery" accept="video/*" multiple hidden>
@@ -620,7 +618,7 @@ input[type=range]::-moz-range-thumb{width:15px;height:15px;border:0;border-radiu
 <div class="toast" id="toast"><div></div></div>
 
 <script>
-window.__APP_VERSION='v1.5.1';
+window.__APP_VERSION='v1.6.1';
 (function(){function hide(){var s=document.getElementById('splash');if(!s)return;s.classList.add('gone');setTimeout(function(){try{s.remove()}catch(e){}},650);}
 setTimeout(hide,1700);window.addEventListener('error',function(){setTimeout(hide,50)});})();
 </script>
@@ -19080,6 +19078,113 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
     draw();
   }
 
+  // src/fx.js
+  var FX = (function () {
+    var FILTERS = [
+      { id: "none", name: "بدون", css: "" },
+      { id: "warm", name: "دافي", css: "sepia(.18) saturate(1.18) contrast(1.05)" },
+      { id: "cool", name: "بارد", css: "saturate(1.1) hue-rotate(-8deg) brightness(1.03)" },
+      { id: "vivid", name: "زاهي", css: "saturate(1.5) contrast(1.12)" },
+      { id: "mono", name: "أبيض وأسود", css: "grayscale(1) contrast(1.12)" },
+      { id: "vintage", name: "قديم", css: "sepia(.38) contrast(.95) saturate(.9) brightness(1.04)" },
+      { id: "fade", name: "باهت", css: "contrast(.86) brightness(1.08) saturate(.82)" },
+      { id: "night", name: "ليلي", css: "brightness(.9) contrast(1.16) saturate(1.06) hue-rotate(-6deg)" }
+    ];
+    // standalone in / out effects — each one used on its own
+    var CLIP_FX = [
+      { id: "auto", name: "بدون" },
+      { id: "none", name: "بدون" },
+      { id: "fade", name: "فيد" },
+      { id: "zoom", name: "زوم" },
+      { id: "slide", name: "انزلاق" },
+      { id: "wipe", name: "مسح" },
+      { id: "glitch", name: "جليتش" },
+      { id: "flash", name: "وميض" },
+      { id: "spin", name: "دوران" },
+      { id: "blur", name: "بلور" }
+    ];
+    var TXT_IN = [
+      { id: "auto", name: "افتراضي" },
+      { id: "none", name: "بدون" },
+      { id: "fade", name: "فيد" },
+      { id: "zoom", name: "زوم" },
+      { id: "slide", name: "انزلاق" },
+      { id: "rise", name: "طلعان" },
+      { id: "pop", name: "بوب" },
+      { id: "bounce", name: "نطة" },
+      { id: "type", name: "كتابة" },
+      { id: "glow", name: "جلو" }
+    ];
+    var TXT_OUT = [
+      { id: "auto", name: "افتراضي" },
+      { id: "none", name: "بدون" },
+      { id: "fade", name: "فيد" },
+      { id: "zoom", name: "زوم" },
+      { id: "slide", name: "انزلاق" },
+      { id: "blur", name: "بلور" }
+    ];
+    function cssOf(id) {
+      for (var i = 0; i < FILTERS.length; i++) if (FILTERS[i].id === id) return FILTERS[i].css;
+      return "";
+    }
+    function applyFilter(ctx, id, blurPx) {
+      if (!("filter" in ctx)) return;
+      var c = cssOf(id || "none");
+      var parts = [];
+      if (c) parts.push(c);
+      if (blurPx > 0.15) parts.push("blur(" + blurPx.toFixed(1) + "px)");
+      try { ctx.filter = parts.length ? parts.join(" ") : "none"; } catch (e) {}
+    }
+    function clearFilter(ctx) {
+      if (!("filter" in ctx)) return;
+      try { ctx.filter = "none"; } catch (e) {}
+    }
+    function ease(p) { p = p < 0 ? 0 : p > 1 ? 1 : p; return 1 - Math.pow(1 - p, 3); }
+    function clamp01(p) { return p < 0 ? 0 : p > 1 ? 1 : p; }
+    // p: 0 = fully hidden, 1 = fully shown
+    function one(fx, p, w, h) {
+      var o = { a: 1, dx: 0, dy: 0, sc: 1, rot: 0, flash: 0, blur: 0 };
+      if (!fx || fx === "none" || fx === "auto") return o;
+      if (fx === "fade") o.a = p;
+      else if (fx === "zoom") { o.sc = 0.82 + 0.18 * p; o.a = p; }
+      else if (fx === "slide") { o.dx = (1 - p) * w * 0.45; o.a = clamp01(p * 1.7); }
+      else if (fx === "wipe") o.a = clamp01(p * 1.8);
+      else if (fx === "glitch") {
+        o.a = p * (0.5 + 0.5 * Math.abs(Math.sin(p * 34)));
+        o.dx = (1 - p) * w * 0.05 * Math.sin(p * 44);
+      } else if (fx === "flash") { o.flash = 1 - p; o.a = p; }
+      else if (fx === "spin") { o.rot = (1 - p) * 0.35; o.sc = 0.8 + 0.2 * p; o.a = p; }
+      else if (fx === "blur") { o.a = p; o.blur = (1 - p) * 14; }
+      else if (fx === "rise") { o.dy = (1 - p) * h * 0.12; o.a = clamp01(p * 1.4); }
+      else if (fx === "pop") { o.sc = 0.72 + 0.28 * p; o.a = clamp01(p * 1.6); }
+      else if (fx === "bounce") { o.dy = -Math.abs(Math.sin(p * Math.PI * 2)) * h * 0.05 * (1 - p); o.sc = 0.9 + 0.1 * p; o.a = clamp01(p * 1.5); }
+      return o;
+    }
+    // in/out pair for a clip or a text block
+    function pair(inFx, outFx, t, dur, win, w, h) {
+      var pin = ease(clamp01(t / win));
+      var pout = ease(clamp01((dur - t) / win));
+      var i = one(inFx, pin, w, h);
+      var o = one(outFx, pout, w, h);
+      return {
+        a: Math.min(i.a, o.a),
+        dx: i.dx + o.dx,
+        dy: i.dy + o.dy,
+        sc: i.sc * o.sc,
+        rot: i.rot + o.rot,
+        flash: Math.max(i.flash, o.flash),
+        blur: Math.max(i.blur, o.blur),
+        pin: pin,
+        pout: pout
+      };
+    }
+    return {
+      FILTERS: FILTERS, CLIP_FX: CLIP_FX, TXT_IN: TXT_IN, TXT_OUT: TXT_OUT,
+      cssOf: cssOf, applyFilter: applyFilter, clearFilter: clearFilter,
+      one: one, pair: pair, ease: ease, clamp01: clamp01
+    };
+  })();
+
   // src/templates.js
   var TPL = (function () {
     var THEMES = [
@@ -19331,48 +19436,108 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       return spec;
     }
 
-    var LIST = [];
-    (function build() {
-      for (var li = 0; li < LAYOUTS.length; li++) {
-        for (var ti = 0; ti < THEMES.length; ti++) {
-          var anim = ANIMS[(li + ti) % ANIMS.length];
-          var spec = makeSpec(LAYOUTS[li], THEMES[ti], anim);
-          LIST.push({
-            id: "t" + li + "-" + ti,
-            name: LAYOUTS[li].name + " " + THEMES[ti].name,
-            cat: LAYOUTS[li].cat,
-            layout: LAYOUTS[li].id,
-            theme: THEMES[ti].id,
-            anim: anim,
-            spec: spec
-          });
-          // second animation variant for the first sixteen layouts
-          if (li < 16) {
-            var anim2 = ANIMS[(li + ti + 3) % ANIMS.length];
-            if (anim2 !== anim) {
-              var spec2 = makeSpec(LAYOUTS[li], THEMES[ti], anim2);
-              LIST.push({
-                id: "t" + li + "-" + ti + "b",
-                name: LAYOUTS[li].name + " " + THEMES[ti].name + " ٢",
-                cat: LAYOUTS[li].cat,
-                layout: LAYOUTS[li].id,
-                theme: THEMES[ti].id,
-                anim: anim2,
-                spec: spec2
-              });
-            }
-          }
-        }
-      }
-    })();
-
+    function S(o) { return o; }
+    var CURATED = [
+      S({ id: "lux", name: "فخم", cat: "راقي", spec: {
+        aspect: "9:16", transition: "fade", radius: 0,
+        bg: { a: "#070B12", b: "#16233A" },
+        acc: "#E2C27B", ink: "#0B1220", txt: "#FBF3E2", sub: "#C7B593", line: "rgba(226,194,123,.55)",
+        slot: { x: 0, y: 0, w: 1, h: 1 },
+        decor: [{ k: "grad", y0: 0.44, y1: 1, a: 1 }, { k: "bar", x: 0.5, y: 0.735, w: 0.085, h: 0.0032, a: 1 }],
+        layers: [
+          { role: "logo", text: "اسم النشاط", x: 0.5, y: 0.062, size: 0.021, weight: 600, align: "center", style: "plain", anim: "fade" },
+          { role: "badge", text: "منذ ٢٠١٩", x: 0.5, y: 0.098, size: 0.016, weight: 500, align: "center", style: "plain", anim: "fade" },
+          { role: "title", text: "أناقة تُحكى", x: 0.5, y: 0.795, size: 0.076, weight: 800, align: "center", style: "plain", anim: "rise" },
+          { role: "subtitle", text: "تشكيلة الشتاء الجديدة", x: 0.5, y: 0.872, size: 0.026, weight: 500, align: "center", style: "plain", anim: "fade" }
+        ] } }),
+      S({ id: "card", name: "كارت", cat: "نظيف", spec: {
+        aspect: "9:16", transition: "zoom", radius: 0.045,
+        bg: { a: "#F6F0E6", b: "#E4D7C3" },
+        acc: "#B8894A", ink: "#2A2318", txt: "#241D12", sub: "#6B5B45", line: "rgba(184,137,74,.42)",
+        slot: { x: 0.075, y: 0.085, w: 0.85, h: 0.56 },
+        decor: [{ k: "ring", x: 0.5, y: 0.365, w: 0.92, h: 0.61, a: 0.5 }, { k: "bar", x: 0.5, y: 0.735, w: 0.07, h: 0.0028, a: 1 }],
+        layers: [
+          { role: "logo", text: "اسم النشاط", x: 0.5, y: 0.695, size: 0.018, weight: 600, align: "center", style: "plain", anim: "fade" },
+          { role: "title", text: "الجديد عندنا", x: 0.5, y: 0.775, size: 0.058, weight: 800, align: "center", style: "plain", anim: "rise" },
+          { role: "subtitle", text: "بأسعار تبدأ من ١٩٩", x: 0.5, y: 0.842, size: 0.025, weight: 500, align: "center", style: "plain", anim: "fade" },
+          { role: "badge", text: "متوفر الآن", x: 0.5, y: 0.9, size: 0.016, weight: 600, align: "center", style: "outline", anim: "fade" }
+        ] } }),
+      S({ id: "price", name: "سعر", cat: "بيع", spec: {
+        aspect: "9:16", transition: "slide", radius: 0,
+        bg: { a: "#0D0B14", b: "#241A33" },
+        acc: "#FFB84D", ink: "#1A1206", txt: "#FFF6E8", sub: "#E3C9A0", line: "rgba(255,184,77,.5)",
+        slot: { x: 0, y: 0, w: 1, h: 0.6 },
+        decor: [{ k: "solidbar", x: 0.5, y: 0.8, w: 1, h: 0.4, a: 1 }, { k: "circle", x: 0.77, y: 0.655, w: 0.31, h: 0.175, a: 1 }],
+        layers: [
+          { role: "logo", text: "اسم النشاط", x: 0.5, y: 0.045, size: 0.017, weight: 600, align: "center", style: "plain", anim: "fade" },
+          { role: "title", text: "خصم الموسم", x: 0.36, y: 0.71, size: 0.052, weight: 800, align: "center", style: "plain", anim: "slide" },
+          { role: "subtitle", text: "على كل التشكيلة", x: 0.36, y: 0.768, size: 0.024, weight: 500, align: "center", style: "plain", anim: "fade" },
+          { role: "badge", text: "٤٠٪", x: 0.77, y: 0.655, size: 0.03, weight: 800, align: "center", style: "circle", anim: "pop" },
+          { role: "logo", text: "", x: 0.5, y: 0.94, size: 0.016, weight: 500, align: "center", style: "plain", anim: "fade" }
+        ] } }),
+      S({ id: "story", name: "قصة", cat: "ستوري", spec: {
+        aspect: "9:16", transition: "wipe", radius: 0,
+        bg: { a: "#0A0A0A", b: "#1C1C1C" },
+        acc: "#FFFFFF", ink: "#000000", txt: "#FFFFFF", sub: "#D6D6D6", line: "rgba(255,255,255,.5)",
+        slot: { x: 0, y: 0, w: 1, h: 1 },
+        decor: [{ k: "grad", y0: 0.32, y1: 1, a: 1 }, { k: "bar", x: 0.5, y: 0.048, w: 0.16, h: 0.0035, a: 1 }],
+        layers: [
+          { role: "logo", text: "اسم النشاط", x: 0.5, y: 0.09, size: 0.017, weight: 500, align: "center", style: "plain", anim: "fade" },
+          { role: "title", text: "حكاية كل يوم", x: 0.5, y: 0.695, size: 0.082, weight: 800, align: "center", style: "plain", anim: "type" },
+          { role: "subtitle", text: "شوف الفيديو للآخر", x: 0.5, y: 0.79, size: 0.027, weight: 500, align: "center", style: "plain", anim: "fade" },
+          { role: "badge", text: "جديد", x: 0.5, y: 0.865, size: 0.018, weight: 600, align: "center", style: "plain", anim: "fade" }
+        ] } }),
+      S({ id: "menu", name: "منيو", cat: "مطعم", spec: {
+        aspect: "9:16", transition: "fade", radius: 0.5, arch: true,
+        bg: { a: "#17100C", b: "#2E1D13" },
+        acc: "#E8B25C", ink: "#1B120A", txt: "#FFF1DC", sub: "#D9BFA0", line: "rgba(232,178,92,.45)",
+        slot: { x: 0.1, y: 0.075, w: 0.8, h: 0.5 },
+        decor: [{ k: "line", x: 0.5, y: 0.63, w: 0.2, h: 0.0022, a: 0.9 }, { k: "dots", x: 0.5, y: 0.668, w: 0.13, h: 0.008, a: 0.9 }],
+        layers: [
+          { role: "logo", text: "اسم المطعم", x: 0.5, y: 0.035, size: 0.017, weight: 600, align: "center", style: "plain", anim: "fade" },
+          { role: "title", text: "طبق اليوم", x: 0.5, y: 0.725, size: 0.056, weight: 800, align: "center", style: "plain", anim: "rise" },
+          { role: "subtitle", text: "طازة من المطبخ", x: 0.5, y: 0.792, size: 0.025, weight: 500, align: "center", style: "plain", anim: "fade" },
+          { role: "badge", text: "اطلب الآن", x: 0.5, y: 0.86, size: 0.018, weight: 600, align: "center", style: "outline", anim: "fade" }
+        ] } }),
+      S({ id: "brand", name: "براند", cat: "براند", spec: {
+        aspect: "9:16", transition: "fade", radius: 0.02,
+        bg: { a: "#F8F8F6", b: "#ECECE7" },
+        acc: "#111111", ink: "#FFFFFF", txt: "#111111", sub: "#565656", line: "rgba(17,17,17,.35)",
+        slot: { x: 0.22, y: 0.31, w: 0.56, h: 0.33 },
+        decor: [{ k: "ring", x: 0.5, y: 0.475, w: 0.88, h: 0.66, a: 0.6 }],
+        layers: [
+          { role: "title", text: "اسم البراند", x: 0.5, y: 0.175, size: 0.068, weight: 800, align: "center", style: "plain", anim: "type" },
+          { role: "subtitle", text: "هوية بسيطة وواضحة", x: 0.5, y: 0.235, size: 0.022, weight: 500, align: "center", style: "plain", anim: "fade" },
+          { role: "logo", text: "الموقع الإلكتروني", x: 0.5, y: 0.715, size: 0.019, weight: 600, align: "center", style: "plain", anim: "fade" },
+          { role: "badge", text: "منتج أصلي", x: 0.5, y: 0.765, size: 0.016, weight: 500, align: "center", style: "plain", anim: "fade" }
+        ] } }),
+      S({ id: "promo", name: "برومو", cat: "سريع", spec: {
+        aspect: "9:16", transition: "slide", radius: 0,
+        bg: { a: "#12030A", b: "#3A0A1E" },
+        acc: "#FF4D6D", ink: "#1A0009", txt: "#FFFFFF", sub: "#FFD6DE", line: "rgba(255,77,109,.55)",
+        slot: { x: 0, y: 0, w: 1, h: 1 },
+        decor: [{ k: "diag", x: 0.5, y: 0.5, w: 1, h: 1, a: 0.9 }, { k: "grad", y0: 0.55, y1: 1, a: 1 }],
+        layers: [
+          { role: "badge", text: "لفترة محدودة", x: 0.5, y: 0.07, size: 0.019, weight: 700, align: "center", style: "pill", anim: "pop" },
+          { role: "title", text: "آخر فرصة", x: 0.5, y: 0.775, size: 0.072, weight: 800, align: "center", style: "plain", anim: "slide" },
+          { role: "subtitle", text: "الكمية محدودة", x: 0.5, y: 0.855, size: 0.026, weight: 500, align: "center", style: "plain", anim: "fade" },
+          { role: "logo", text: "اسم النشاط", x: 0.5, y: 0.94, size: 0.017, weight: 500, align: "center", style: "plain", anim: "fade" }
+        ] } }),
+      S({ id: "cine", name: "سينما", cat: "سينما", spec: {
+        aspect: "9:16", transition: "zoom", radius: 0.012,
+        bg: { a: "#050505", b: "#0F0F0F" },
+        acc: "#D9B45A", ink: "#000000", txt: "#F5F0E6", sub: "#B9AE99", line: "rgba(217,180,90,.5)",
+        slot: { x: 0.03, y: 0.33, w: 0.94, h: 0.34 },
+        decor: [{ k: "bar", x: 0.5, y: 0.268, w: 0.085, h: 0.0028, a: 1 }, { k: "bar", x: 0.5, y: 0.732, w: 0.085, h: 0.0028, a: 1 }],
+        layers: [
+          { role: "title", text: "الإعلان الرسمي", x: 0.5, y: 0.205, size: 0.044, weight: 700, align: "center", style: "plain", anim: "rise" },
+          { role: "subtitle", text: "قصة قصيرة عن شغلك", x: 0.5, y: 0.79, size: 0.023, weight: 500, align: "center", style: "plain", anim: "fade" },
+          { role: "badge", text: "شاهد الآن", x: 0.5, y: 0.852, size: 0.017, weight: 600, align: "center", style: "plain", anim: "fade" },
+          { role: "logo", text: "اسم النشاط", x: 0.5, y: 0.93, size: 0.017, weight: 500, align: "center", style: "plain", anim: "fade" }
+        ] } })
+    ];
+    var LIST = CURATED;
     var CATS = ["الكل", "قوالبي"];
-    (function () {
-      var seen = {};
-      for (var i = 0; i < LIST.length; i++) {
-        if (!seen[LIST[i].cat]) { seen[LIST[i].cat] = 1; CATS.push(LIST[i].cat); }
-      }
-    })();
 
     function byId(id) {
       for (var i = 0; i < LIST.length; i++) if (LIST[i].id === id) return LIST[i];
@@ -19522,14 +19687,14 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
         ctx.rotate(spec.tilt * Math.PI / 180);
         ctx.translate(-(x + w / 2), -(y + h / 2));
       }
-      // transition
-      var tr = spec.transition || "fade";
-      var pin = ease(clamp01(t / 0.5)), pout = ease(clamp01((dur - t) / 0.5));
-      var a = Math.min(pin, pout);
-      var dx = 0, dy = 0, sc = 1;
-      if (tr === "slide") { dx = (1 - pin) * w * 0.35; dy = -(1 - pout) * h * 0.18; }
-      else if (tr === "zoom") { sc = 0.9 + 0.1 * pin; sc *= 0.94 + 0.06 * pout; }
-      else if (tr === "wipe") { a = Math.min(1, Math.min(pin * 1.6, pout * 1.6)); }
+      // standalone in/out effects (template default, overridable per project)
+      var fxs = V.fx || {};
+      var win = Math.max(0.2, Math.min(2, fxs.clipDur || 0.5));
+      var inFx = fxs.clipIn && fxs.clipIn !== "auto" ? fxs.clipIn : (spec.transition || "fade");
+      var outFx = fxs.clipOut && fxs.clipOut !== "auto" ? fxs.clipOut : (spec.transition || "fade");
+      var tp = FX.pair(inFx, outFx, t, dur, win, w, h);
+      var a = tp.a, dx = tp.dx, dy = tp.dy, sc = tp.sc;
+      FX.blurNow = tp.blur;
       // shadow
       ctx.save();
       ctx.globalAlpha = a;
@@ -19562,10 +19727,19 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       } else rr(ctx, x, y, w, h, Math.min(w, h) * spec.radius);
       ctx.clip();
       ctx.translate(x + w / 2 + dx, y + h / 2 + dy);
+      if (tp.rot) ctx.rotate(tp.rot);
       ctx.scale(sc, sc);
       ctx.translate(-(x + w / 2), -(y + h / 2));
       drawMain(ctx, x, y, w, h);
       ctx.restore();
+      FX.blurNow = 0;
+      if (tp.flash > 0.01) {
+        ctx.save();
+        ctx.globalAlpha = tp.flash;
+        ctx.fillStyle = "#fff";
+        ctx.fillRect(x, y, w, h);
+        ctx.restore();
+      }
 
       if (spec.frame) {
         ctx.save();
@@ -19602,19 +19776,24 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       ctx.textAlign = align;
       ctx.direction = "rtl";
 
-      var off = 0, scale = 1;
-      if (layer.anim === "rise") off = (1 - st.p) * size * 1.1;
-      else if (layer.anim === "slide") off = (1 - st.p) * W * 0.12;
-      else if (layer.anim === "pop") scale = 0.72 + 0.28 * st.p;
+      var fxs2 = V.fx || {};
+      var twin = Math.max(0.2, Math.min(2, (tx && tx.fxDur) || fxs2.txtDur || 0.5));
+      var tIn = (tx && tx.inFx && tx.inFx !== "auto") ? tx.inFx : (layer.anim || "fade");
+      var tOut = (tx && tx.outFx && tx.outFx !== "auto") ? tx.outFx : "fade";
+      var tp = FX.pair(tIn, tOut, t, dur, twin, W, H);
+      a = a * tp.a;
+      var off = tp.dy, scale = tp.sc;
+      if (tp.blur > 0.2 && "filter" in ctx) { try { ctx.filter = "blur(" + tp.blur.toFixed(1) + "px)"; } catch (e) {} }
       var lines = txt.split("\n");
       var lh = size * 1.22;
       var maxW = (layer.maxw || 0.86) * W;
       var shown = txt;
-      if (layer.anim === "type") {
-        var n = Math.ceil(st.p * txt.length);
+      if (tIn === "type") {
+        var n = Math.ceil(tp.pin * txt.length);
         shown = txt.slice(0, n);
         lines = shown.split("\n");
       }
+      var fx = tIn;
       ctx.translate(x, y + off);
       if (scale !== 1) ctx.scale(scale, scale);
 
@@ -19650,6 +19829,11 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
         color = spec.txt;
       }
       ctx.fillStyle = color;
+      if (fx === "glow" || fx === "neon") {
+        ctx.shadowColor = spec.acc;
+        ctx.shadowBlur = size * (0.35 + 0.35 * (0.5 + 0.5 * Math.sin(t * 5)));
+        ctx.shadowOffsetY = 0;
+      }
       if (layer.role === "title" || layer.role === "badge" || layer.role === "logo") {
         ctx.shadowColor = "rgba(0,0,0,.35)";
         ctx.shadowBlur = size * 0.18;
@@ -19746,6 +19930,7 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
     texts: [],
     playhead: 0,
     settings: { quality: "high", maxSide: 1080, format: "mp4" },
+    fx: { filter: "none", clipIn: "auto", clipOut: "auto", clipDur: 0.5, txtDur: 0.5 },
     playing: false,
     raf: 0,
     panel: null,
@@ -19818,17 +20003,10 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
   }
   function setTab(name) {
     const isV = name === "video";
-    const isT = name === "tpl";
     $2("#tab-video").hidden = !isV;
-    $2("#tab-photo").hidden = isV || isT;
-    $2("#tab-tpl").hidden = !isT;
+    $2("#tab-photo").hidden = isV;
     $2("#tabVideoBtn").classList.toggle("active", isV);
-    $2("#tabPhotoBtn").classList.toggle("active", !isV && !isT);
-    $2("#tabTplBtn").classList.toggle("active", isT);
-    if (isT) {
-      renderGallery();
-      return;
-    }
+    $2("#tabPhotoBtn").classList.toggle("active", !isV);
     if (isV) {
       requestAnimationFrame(() => drawPreview());
     }
@@ -20568,7 +20746,15 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
         w2 = maxW;
         h2 = w2 / ar;
       }
-      if (w2 < minW) w2 = minW;
+      if (w2 < minW) {
+        w2 = minW;
+        h2 = w2 / ar;
+      }
+      const maxH = window.innerHeight * 0.66;
+      if (h2 > maxH) {
+        h2 = maxH;
+        w2 = h2 * ar;
+      }
       stage.style.width = Math.round(w2) + "px";
       stage.style.height = Math.round(h2) + "px";
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -20576,6 +20762,9 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       if (pv.width !== cw || pv.height !== ch) {
         pv.width = cw;
         pv.height = ch;
+        requestAnimationFrame(() => {
+          try { drawPreview(); } catch (e) {}
+        });
       }
       return;
     }
@@ -20598,20 +20787,40 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
     $2("#badgeTime").hidden = !V.clips.length;
     fitStage();
   }
-  function drawText(ctx, tx, W, H) {
+  function drawText(ctx, tx, W, H, gT) {
     const fs = Math.max(8, Math.round(tx.size / 100 * H));
+    const gNow = gT == null ? tx.start || 0 : gT;
+    const tWin = Math.max(0.2, Math.min(2, tx.fxDur || (V.fx && V.fx.txtDur) || 0.5));
+    const inFx = tx.inFx && tx.inFx !== "auto" ? tx.inFx : "fade";
+    const outFx = tx.outFx && tx.outFx !== "auto" ? tx.outFx : "fade";
+    const floorT = !V.playing && !window.__fxExport ? 0.9 : 0;
+    const relT = Math.max(gNow - (tx.start || 0), floorT);
+    const tp = FX.pair(inFx, outFx, relT, Math.max(0.2, (tx.end || 0) - (tx.start || 0)), tWin, W, H);
+    let fxOff = tp.dy, fxScale = tp.sc, fxA = tp.a, shownTxt = String(tx.text || "");
+    const fxp = inFx;
+    if (fxp === "type") shownTxt = shownTxt.slice(0, Math.ceil(tp.pin * shownTxt.length));
     ctx.save();
+    ctx.globalAlpha = fxA;
+    if (fxOff || fxScale !== 1) {
+      ctx.translate(tx.x * W, tx.y * H + fxOff);
+      ctx.scale(fxScale, fxScale);
+      ctx.translate(-tx.x * W, -tx.y * H);
+    }
     ctx.font = `700 ${fs}px EliteAr, "Noto Sans Arabic", Cairo, system-ui, sans-serif`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.direction = "rtl";
     const x = tx.x * W;
-    const lines = String(tx.text || "").split("\n");
+    const lines = shownTxt.split("\n");
     const lh = fs * 1.25;
     const y0 = tx.y * H - (lines.length - 1) * lh / 2;
     ctx.lineJoin = "round";
     ctx.lineWidth = Math.max(2, fs * 0.11);
     ctx.strokeStyle = "rgba(0,0,0,.45)";
+    if (fxp === "glow") {
+      ctx.shadowColor = tx.color;
+      ctx.shadowBlur = fs * 0.5;
+    }
     lines.forEach((ln, i) => {
       ctx.strokeText(ln, x, y0 + i * lh);
       ctx.fillStyle = tx.color;
@@ -20647,6 +20856,23 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       }
       const r = coverRect(sw, sh, W, H, clip.panX, clip.panY, 1);
       ctx.imageSmoothingQuality = "high";
+      const fxv = V.fx || {};
+      window.__fxExport = !!(opts && opts.exportMode);
+      const floorT = !V.playing && !window.__fxExport ? 0.9 : 0;
+      const tFx = Math.max(tLocal, floorT);
+      const trv = (fxv.clipIn && fxv.clipIn !== "auto") || (fxv.clipOut && fxv.clipOut !== "auto");
+      const tp = trv ? FX.pair(fxv.clipIn && fxv.clipIn !== "auto" ? fxv.clipIn : "none",
+        fxv.clipOut && fxv.clipOut !== "auto" ? fxv.clipOut : "none",
+        tFx, Math.max(0.6, outDur(clip)), Math.max(0.2, Math.min(2, fxv.clipDur || 0.5)), W, H) : null;
+      if (tp) {
+        ctx.save();
+        ctx.globalAlpha = tp.a;
+        ctx.translate(W / 2 + tp.dx, H / 2 + tp.dy);
+        if (tp.rot) ctx.rotate(tp.rot);
+        ctx.scale(tp.sc, tp.sc);
+        ctx.translate(-W / 2, -H / 2);
+      }
+      FX.applyFilter(ctx, V.fx.filter, tp ? tp.blur : 0);
       try {
         ctx.drawImage(gl, r.sx, r.sy, r.sw, r.sh, 0, 0, W, H);
       } catch (e) {
@@ -20655,10 +20881,21 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
         } catch (e2) {
         }
       }
+      FX.clearFilter(ctx);
+      if (tp) {
+        ctx.restore();
+        if (tp.flash > 0.01) {
+          ctx.save();
+          ctx.globalAlpha = tp.flash;
+          ctx.fillStyle = "#fff";
+          ctx.fillRect(0, 0, W, H);
+          ctx.restore();
+        }
+      }
     }
     for (const tx of V.texts) {
       if (gT < tx.start - 1e-3 || gT > tx.end + 1e-3) continue;
-      drawText(ctx, tx, W, H);
+      drawText(ctx, tx, W, H, gT);
     }
     if (clip) {
       const dur = outDur(clip);
@@ -20680,6 +20917,17 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
     pctx.fillRect(0, 0, cw, ch);
     const pos = clipAt(V.playhead);
     const warn = $2("#stageWarn");
+    if (pos && pos.clip && pos.clip.el && pos.clip.el.readyState < 2 && !pos.clip._waiting) {
+      const el = pos.clip.el;
+      pos.clip._waiting = true;
+      const again = () => {
+        pos.clip._waiting = false;
+        try { drawPreview(); } catch (e) {}
+      };
+      el.addEventListener("loadeddata", again, { once: true });
+      el.addEventListener("seeked", again, { once: true });
+      setTimeout(again, 1200);
+    }
     if (!pos) {
       if (warn) warn.hidden = true;
       if (V.tpl) {
@@ -20883,8 +21131,19 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
     const wasHidden = sheet.hidden;
     sheet.hidden = false;
     sheet.innerHTML = "";
+    const xBtn = document.createElement("button");
+    xBtn.className = "sheet-x";
+    xBtn.type = "button";
+    xBtn.setAttribute("aria-label", "\u0625\u063A\u0644\u0627\u0642");
+    xBtn.textContent = "\u00D7";
+    xBtn.onclick = () => {
+      sheet.hidden = true;
+      V.panel = null;
+      $$(".tool").forEach((b) => b.classList.remove("active"));
+    };
+    sheet.append(xBtn);
     if (wasHidden) setTimeout(() => sheet.scrollIntoView({ behavior: "smooth", block: "nearest" }), 60);
-    if (!clip && name !== "text" && name !== "tpl") {
+    if (!clip && name !== "text" && name !== "tpl" && name !== "fx") {
       sheet.innerHTML = '<h4>\u0627\u062E\u062A\u0627\u0631 \u0645\u0642\u0637\u0639 \u0645\u0646 \u0627\u0644\u062A\u0627\u064A\u0645 \u0644\u0627\u064A\u0646 \u0627\u0644\u0623\u0648\u0644</h4><p class="hint">\u0627\u0636\u063A\u0637 \u0639\u0644\u0649 \u0623\u064A \u0645\u0642\u0637\u0639 \u0641\u064A \u0627\u0644\u062A\u0627\u064A\u0645 \u0644\u0627\u064A\u0646\u060C \u0648\u0628\u0639\u062F\u0647\u0627 \u0627\u062E\u062A\u0627\u0631 \u0627\u0644\u0623\u062F\u0627\u0629.</p>';
       return;
     }
@@ -21171,74 +21430,81 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       row.append(b);
       sheet.append(row);
     }
-    if (name === "tpl") {
-      sheet.append(head("\u0627\u0644\u0642\u0627\u0644\u0628", V.tpl ? V.tpl.name : "\u0645\u0641\u064A\u0634 \u0642\u0627\u0644\u0628 \u0645\u0637\u0628\u0651\u0642"));
-      if (!V.tpl) {
-        const h = document.createElement("p");
-        h.className = "hint";
-        h.textContent = "\u0627\u062E\u062A\u0627\u0631 \u0642\u0627\u0644\u0628 \u0645\u0646 \u0627\u0644\u0645\u0643\u062A\u0628\u0629 \u0648\u0647\u064A\u062A\u0639\u0645\u0644 \u0645\u0634\u0631\u0648\u0639 \u062C\u062F\u064A\u062F \u0628\u062E\u0627\u0646\u0627\u062A\u0647\u060C \u0648\u0628\u0639\u062F\u0647\u0627 \u062A\u0636\u064A\u0641 \u0645\u0642\u0627\u0637\u0639\u0643 \u0641\u064A \u0627\u0644\u062E\u0627\u0646\u0629 \u0627\u0644\u0631\u0626\u064A\u0633\u064A\u0629.";
-        sheet.append(h);
-      }
-      const row1 = document.createElement("div");
-      row1.className = "btn-row";
-      const bOpen = document.createElement("button");
-      bOpen.className = "btn gold";
-      bOpen.textContent = V.tpl ? "\u062A\u063A\u064A\u064A\u0631 \u0627\u0644\u0642\u0627\u0644\u0628" : "\u0627\u0641\u062A\u062D \u0645\u0643\u062A\u0628\u0629 \u0627\u0644\u0642\u0648\u0627\u0644\u0628";
-      bOpen.onclick = () => { tap(bOpen); setTab("tpl"); };
-      const bSave = document.createElement("button");
-      bSave.className = "btn";
-      bSave.textContent = "\u0627\u062D\u0641\u0638 \u0643\u0642\u0627\u0644\u0628";
-      bSave.onclick = () => { tap(bSave); saveAsTemplate(); };
-      row1.append(bOpen, bSave);
-      sheet.append(row1);
-      if (V.tpl) {
-        const row2 = document.createElement("div");
-        row2.className = "btn-row";
-        const bLogo = document.createElement("button");
-        bLogo.className = "btn";
-        bLogo.textContent = "\u0634\u0639\u0627\u0631 (\u0635\u0648\u0631\u0629)";
-        bLogo.onclick = () => { tap(bLogo); pickLogo(); };
-        const bNoTpl = document.createElement("button");
-        bNoTpl.className = "btn danger";
-        bNoTpl.textContent = "\u0625\u0644\u063A\u0627\u0621 \u0627\u0644\u0642\u0627\u0644\u0628";
-        bNoTpl.onclick = () => { tap(bNoTpl); removeTemplate(); openPanel("tpl"); };
-        row2.append(bLogo, bNoTpl);
-        sheet.append(row2);
+    if (name === "fx") {
+      const mkLbl = (t) => {
+        const r2 = document.createElement("div");
+        r2.className = "row";
+        r2.innerHTML = "<label>" + t + "</label>";
+        return r2;
+      };
+      const segOf = (list, cur2, onPick) => {
         const seg = document.createElement("div");
         seg.className = "seg";
-        [["fade", "\u0641\u064A\u062F"], ["slide", "\u0627\u0646\u0632\u0644\u0627\u0642"], ["zoom", "\u0632\u0648\u0645"], ["wipe", "\u0645\u0633\u062D"]].forEach(([k, label]) => {
-          const b = document.createElement("button");
-          b.className = "btn" + ((V.tpl.spec.transition || "fade") === k ? " on" : "");
-          b.textContent = label;
-          b.onclick = () => {
-            tap(b);
-            V.tpl.spec.transition = k;
-            openPanel("tpl");
+        list.forEach((it) => {
+          const b2 = document.createElement("button");
+          b2.className = "btn" + (cur2 === it.id ? " on" : "");
+          b2.textContent = it.name;
+          b2.onclick = () => {
+            tap(b2);
+            onPick(it.id);
+            [...seg.children].forEach((x) => x.classList.remove("on"));
+            b2.classList.add("on");
             drawPreview();
-            saveProject();
+            saveSoon();
           };
-          seg.append(b);
+          seg.append(b2);
         });
-        sheet.append(head("\u0627\u0646\u062A\u0642\u0627\u0644 \u0628\u064A\u0646 \u0627\u0644\u0645\u0634\u0627\u0647\u062F"));
-        sheet.append(seg);
-        const list = document.createElement("div");
-        list.className = "list";
-        const ROLE_AR = { title: "\u0627\u0644\u0639\u0646\u0648\u0627\u0646", subtitle: "\u0627\u0644\u0648\u0635\u0641", badge: "\u0627\u0644\u0634\u0627\u0631\u0629", logo: "\u0627\u0644\u0634\u0639\u0627\u0631 \u0627\u0644\u0646\u0635\u064A" };
-        V.texts.filter((t) => t.tpl).forEach((t) => {
-          const li = document.createElement("div");
-          li.className = "li";
-          const sp = document.createElement("span");
-          sp.className = "grow";
-          sp.textContent = (ROLE_AR[t.role] || t.role) + ": " + (t.text || "\u2014");
-          const ed = document.createElement("button");
-          ed.textContent = "\u062A\u0639\u062F\u064A\u0644";
-          ed.onclick = () => { V.textSelId = t.id; openPanel("text"); };
-          li.append(sp, ed);
-          list.append(li);
-        });
-        sheet.append(head("\u062E\u0627\u0646\u0627\u062A \u0627\u0644\u0642\u0627\u0644\u0628", V.texts.filter((t) => t.tpl).length + " \u062E\u0627\u0646\u0629"));
-        sheet.append(list);
+        return seg;
+      };
+      sheet.append(head("تأثيرات", "كل تأثير لوحده — بيشتغل مع أي قالب"));
+      sheet.append(mkLbl("فلتر الصورة"));
+      sheet.append(segOf(FX.FILTERS, V.fx.filter || "none", (id) => { V.fx.filter = id; }));
+
+      sheet.append(mkLbl("دخول المقطع"));
+      sheet.append(segOf(FX.CLIP_FX, V.fx.clipIn || "auto", (id) => { V.fx.clipIn = id; }));
+      sheet.append(mkLbl("خروج المقطع"));
+      sheet.append(segOf(FX.CLIP_FX, V.fx.clipOut || "auto", (id) => { V.fx.clipOut = id; }));
+      sheet.append(mkRange("مدة الانتقال", V.fx.clipDur || 0.5, 0.2, 2, 0.1, (v) => {
+        V.fx.clipDur = v;
+        drawPreview();
+        saveSoon();
+      }, (v) => (+v).toFixed(1) + " \u062B"));
+
+      const cur = V.texts.find((t) => t.id === V.textSelId) || V.texts.find((t) => t.tpl) || V.texts[0];
+      sheet.append(mkLbl("دخول النص" + (cur ? ": " + String(cur.text || "").slice(0, 12) : " (\u0627\u062E\u062A\u0627\u0631 \u0646\u0635)")));
+      sheet.append(segOf(FX.TXT_IN, (cur && cur.inFx) || "auto", (id) => { if (cur) cur.inFx = id; }));
+      sheet.append(mkLbl("خروج النص"));
+      sheet.append(segOf(FX.TXT_OUT, (cur && cur.outFx) || "auto", (id) => { if (cur) cur.outFx = id; }));
+      sheet.append(mkRange("مدة حركة النص", (cur && cur.fxDur) || V.fx.txtDur || 0.5, 0.2, 2, 0.1, (v) => {
+        if (cur) cur.fxDur = v;
+        V.fx.txtDur = v;
+        drawPreview();
+        saveSoon();
+      }, (v) => (+v).toFixed(1) + " \u062B"));
+
+      if (cur) {
+        const row2 = document.createElement("div");
+        row2.className = "btn-row";
+        const all = document.createElement("button");
+        all.className = "btn ghost";
+        all.textContent = "\u0637\u0628\u0651\u0642 \u0639\u0644\u0649 \u0643\u0644 \u0627\u0644\u0646\u0635\u0648\u0635";
+        all.onclick = () => {
+          V.texts.forEach((t) => {
+            t.inFx = cur.inFx || "auto";
+            t.outFx = cur.outFx || "auto";
+            t.fxDur = cur.fxDur || V.fx.txtDur;
+          });
+          drawPreview();
+          saveSoon();
+          markDone(all, "\u062A\u0645");
+        };
+        row2.append(all);
+        sheet.append(row2);
       }
+      const hint = document.createElement("p");
+      hint.className = "hint";
+      hint.textContent = "دخول وخروج كل واحد لوحده، ومدة لكل واحد. الانتقال بين المقاطع = خروج مقطع + دخول اللي بعده.";
+      sheet.append(hint);
     }
   }
   function splitAtPlayhead() {
@@ -21450,8 +21716,6 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
   function wire() {
     $2("#tabVideoBtn").onclick = () => setTab("video");
     $2("#tabPhotoBtn").onclick = () => setTab("photo");
-    const tplTabBtn = $2("#tabTplBtn");
-    if (tplTabBtn) tplTabBtn.onclick = () => setTab("tpl");
     $2("#playBtn").onclick = () => {
       V.playing ? stop() : play();
     };
@@ -21804,6 +22068,7 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
         playhead: V.playhead,
         selId: V.selId,
         settings: { quality: V.settings.quality, maxSide: V.settings.maxSide, format: V.settings.format || "mp4" },
+        fx: { filter: (V.fx && V.fx.filter) || "none", clipIn: (V.fx && V.fx.clipIn) || "auto", clipOut: (V.fx && V.fx.clipOut) || "auto", clipDur: (V.fx && V.fx.clipDur) || 0.5, txtDur: (V.fx && V.fx.txtDur) || 0.5 },
         tpl: V.tpl ? { id: V.tpl.id, name: V.tpl.name, spec: V.tpl.spec, logoBlob: V.tpl.logoBlob || null } : null,
         texts: V.texts.map((t) => Object.assign({}, t)),
         clips: V.clips.map((c) => ({
@@ -21880,6 +22145,7 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       V.aspect = data.aspect || "9:16";
       V.texts = Array.isArray(data.texts) ? data.texts : [];
       V.settings = Object.assign({ quality: "high", maxSide: 1080, format: "mp4" }, data.settings || {});
+      V.fx = Object.assign({ filter: "none", clipIn: "auto", clipOut: "auto", clipDur: 0.5, txtDur: 0.5 }, data.fx || {});
       V.selId = data.selId && V.clips.some((c) => c.id === data.selId) ? data.selId : (V.clips[0] ? V.clips[0].id : null);
       if (data.tpl && data.tpl.spec) {
         V.tpl = { id: data.tpl.id, name: data.tpl.name, spec: data.tpl.spec, logoBlob: data.tpl.logoBlob || null, logoImg: null, logoUrl: "" };
@@ -22103,15 +22369,18 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
     }
     var r = coverRect(sw, sh, w, h, clip.panX, clip.panY, 1);
     ctx.imageSmoothingQuality = "high";
+    FX.applyFilter(ctx, V.fx.filter, FX.blurNow || 0);
     try {
       ctx.drawImage(gl, r.sx, r.sy, r.sw, r.sh, x, y, w, h);
     } catch (e) {
       try { ctx.drawImage(src, 0, 0, w, h); } catch (e2) {}
     }
+    FX.clearFilter(ctx);
   }
 
   function drawTplFrame(ctx, W, H, clip, tLocal, gT, opts) {
     var spec = V.tpl.spec;
+    window.__fxExport = !!(opts && opts.exportMode);
     var dur = clip ? Math.max(0.6, outDur(clip)) : 6;
     var t = clip ? Math.max(0, tLocal) : (gT || 0) % 6;
     if (!V.playing && !(opts && opts.exportMode)) t = Math.max(t, 1.15);
@@ -22130,7 +22399,7 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
         for (var k = 0; k < extra.length; k++) {
           var e = extra[k];
           if (gT < e.start - 1e-3 || gT > e.end + 1e-3) continue;
-          drawText(c, e, W, H);
+          drawText(c, e, W, H, gT);
         }
       }
     });
@@ -22387,6 +22656,11 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
     var box = $2("#tplCats");
     if (!box) return;
     box.innerHTML = "";
+    if (!userTpls.length) {
+      box.hidden = true;
+      return;
+    }
+    box.hidden = false;
     TPL.CATS.forEach(function (c) {
       var b = document.createElement("button");
       b.className = "chip" + (GAL.cat === c ? " gold" : "");
@@ -22466,10 +22740,7 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       updateExportLabel();
     } catch (e) {
     }
-    try {
-      initGallery();
-    } catch (e) {
-    }
+
     try {
       initUpdates();
     } catch (e) {

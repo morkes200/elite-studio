@@ -1,4 +1,4 @@
-const VERSION='v1.5.1';
+const VERSION='v1.6.1';
 const CACHE='elite-studio-'+VERSION;
 const ASSETS=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 self.addEventListener('message',e=>{const d=e.data||{};
