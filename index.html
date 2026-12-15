@@ -68,6 +68,7 @@ input,textarea,select{font-family:inherit;font-size:14px;color:var(--ink)}
 .brand .mark::after{content:"";position:absolute;inset:6px;border-radius:4px;
   border:1.6px solid var(--gold);border-left-color:transparent;border-bottom-color:transparent;transform:rotate(45deg)}
 .brand-name{font-weight:700;font-size:16px;letter-spacing:.3px;color:var(--gold-3);white-space:nowrap}
+.hbtn.lang{width:auto;min-width:42px;padding:0 10px;font-size:12.5px;font-weight:700;letter-spacing:.4px}
 .tabs{margin-inline-start:auto;display:flex;gap:4px;padding:4px;border-radius:14px;
   background:rgba(255,255,255,.05);border:1px solid var(--line-2)}
 .tab{padding:7px 16px;border-radius:10px;color:var(--muted);font-weight:600;position:relative;transition:color .2s}
@@ -431,6 +432,9 @@ input[type=range]::-moz-range-thumb{width:15px;height:15px;border:0;border-radiu
 .tpl-del{position:absolute;top:6px;inset-inline-end:6px;width:22px;height:22px;border-radius:50%;
   display:grid;place-items:center;background:rgba(10,20,36,.82);border:1px solid var(--line);color:#FFB4AE;font-size:15px;line-height:1}
 .tpl-empty{text-align:center;color:var(--muted);font-size:13px;padding:28px 10px}
+.fx-clear{margin-inline-start:auto;padding:4px 10px;border-radius:999px;font-size:11px;color:#FFB4AE;
+  background:rgba(224,87,79,.12);border:1px solid rgba(224,87,79,.35)}
+.fx-clear:active{transform:scale(.95)}
 .tpl-card{flex:0 0 calc(50% - 5px)}
 @media(min-width:560px){ .tpl-card{flex:0 0 calc(33.333% - 7px)} }
 @media(min-width:820px){ .tpl-card{flex:0 0 calc(25% - 8px)} }
@@ -470,6 +474,7 @@ input[type=range]::-moz-range-thumb{width:15px;height:15px;border:0;border-radiu
     <button class="tab active" data-tab="video" id="tabVideoBtn">فيديو</button>
     <button class="tab" data-tab="photo" id="tabPhotoBtn">صور</button>
   </nav>
+  <button class="hbtn lang" id="langBtn" aria-label="Language">EN</button>
   <button class="hbtn" id="gearBtn" aria-label="الإعدادات">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
       <circle cx="12" cy="12" r="3"/>
@@ -618,7 +623,7 @@ input[type=range]::-moz-range-thumb{width:15px;height:15px;border:0;border-radiu
 <div class="toast" id="toast"><div></div></div>
 
 <script>
-window.__APP_VERSION='v1.6.1';
+window.__APP_VERSION='v1.7.0';
 (function(){function hide(){var s=document.getElementById('splash');if(!s)return;s.classList.add('gone');setTimeout(function(){try{s.remove()}catch(e){}},650);}
 setTimeout(hide,1700);window.addEventListener('error',function(){setTimeout(hide,50)});})();
 </script>
@@ -19912,6 +19917,150 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       count: LIST.length
     };
   })();
+  // src/i18n.js
+  var L10N = (function () {
+    var KEY = "es-lang";
+    var cur = "ar";
+    var MAP = {
+      // chrome
+      "فيديو": "Video", "صور": "Photos", "الإعدادات": "Settings",
+      "الإصدار": "Version", "رجوع": "Back", "إلغاء": "Cancel", "تم": "Done",
+      "حذف": "Delete", "تعديل": "Adjust", "تعديلات": "Adjustments",
+      // tools
+      "قص": "Trim", "سرعة": "Speed", "فيد": "Fade", "نص": "Text", "تدوير": "Rotate",
+      "مقاس": "Size", "تأثيرات": "Effects",
+      // stage / timeline
+      "ابدأ بإضافة مقطع": "Start by adding a clip",
+      "استورد من الكاميرا أو من معرض الموبايل،": "Import from the camera or your gallery,",
+      "ورتب المقاطع على التايم لاين.": "then arrange the clips on the timeline.",
+      "الفيديو ده مش بيتعرض على الجهاز ده — جرّب تصدّره H.264": "This video can't be previewed on this device — try exporting it as H.264",
+      "اسحب الصورة لتظبيط القص": "Drag the frame to adjust the crop",
+      "التايم لاين": "Timeline", "+ كاميرا": "+ Camera", "+ إضافة مقاطع": "+ Add clips",
+      "مفيش مقاطع لسه — اضغط «إضافة مقاطع»": "No clips yet — tap “Add clips”",
+      // export
+      "تصدير MP4": "Export MP4", "تصدير WEBM": "Export WEBM", "تصدير GIF": "Export GIF", "تصدير MOV": "Export MOV",
+      "جاري التصدير…": "Exporting…", "تجهيز المشروع": "Preparing project",
+      "تجهيز الصوت": "Preparing audio", "تجميع الصوت": "Mixing audio",
+      "معالجة الفيديو": "Rendering video", "كتابة الملف": "Writing file",
+      "بنسجّل WEBM…": "Recording WEBM…", "معالجة الملف…": "Processing file…",
+      "الفيديو جاهز": "Your video is ready", "تنزيل الفيديو": "Download video",
+      "مشاركة": "Share", "التصدير وقف": "Export stopped",
+      "الملف اتصنع على جهازك": "The file was made on your device",
+      // fx drawer
+      "كل تأثير لوحده — بيشتغل مع أي قالب": "Every effect on its own — works with any project",
+      "فلتر الصورة": "Image filter", "دخول المقطع": "Clip in", "خروج المقطع": "Clip out",
+      "مدة الانتقال": "Transition duration", "دخول النص": "Text in", "خروج النص": "Text out",
+      "مدة حركة النص": "Text motion duration", "إزالة": "Remove",
+      "إزالة كل التأثيرات": "Remove all effects", "طبّق على كل النصوص": "Apply to all texts",
+      "دخول وخروج كل واحد لوحده، ومدة لكل واحد. الانتقال بين المقاطع = خروج مقطع + دخول اللي بعده.":
+        "In and out are separate, each with its own duration. A clip change = the outgoing clip's out effect, then the incoming clip's in effect.",
+      "تمت إزالة التأثير": "Effect removed", "اتشالت كل التأثيرات": "All effects removed",
+      // fx options
+      "بدون": "None", "افتراضي": "Default", "دافي": "Warm", "بارد": "Cool", "زاهي": "Vivid",
+      "أبيض وأسود": "B&W", "قديم": "Vintage", "باهت": "Faded", "ليلي": "Night",
+      "زوم": "Zoom", "انزلاق": "Slide", "مسح": "Wipe", "جليتش": "Glitch", "وميض": "Flash",
+      "دوران": "Spin", "بلور": "Blur", "طلعان": "Rise", "بوب": "Pop", "نطة": "Bounce",
+      "كتابة": "Typing", "جلو": "Glow",
+      // text panel
+      "نص على الفيديو": "Text on video", "اكتب النص هنا…": "Type your text here…",
+      "+ إضافة نص": "+ Add text", "الحجم": "Size", "اللون": "Color",
+      "اسحب النص نفسه على المعاينة لتحديد مكانه.": "Drag the text on the preview to place it.",
+      // trim
+      "قص المقطع": "Trim clip", "البداية": "Start", "النهاية": "End",
+      "تقسيم عند المؤشر": "Split at playhead", "حذف المقطع": "Delete clip", "إلغاء القص": "Reset trim",
+      "سرعة المقطع": "Clip speed", "فيد الدخول والخروج": "Fade in / out",
+      "فيد الدخول": "Fade in", "فيد الخروج": "Fade out", "بدون فيد": "No fade",
+      "تدوير المقطع": "Rotate clip", "زي ما هو": "As is",
+      "مقاس الفيديو": "Video size", "ريلز": "Reels", "مربع": "Square", "عريض": "Wide",
+      "توسيط الصورة": "Center image", "تعديلات الصورة": "Image adjustments",
+      "السطوع": "Brightness", "التباين": "Contrast", "التشبع": "Saturation", "الحِدّة": "Sharpness",
+      "إرجاع الأصل": "Reset", "اختر مقطع من التايم لاين الأول": "Select a clip on the timeline first",
+      "اختار مقطع من التايم لاين الأول": "Select a clip on the timeline first",
+      // settings
+      "تحديثات البرنامج": "App updates", "التحقق من التحديثات": "Check for updates",
+      "مساحة التخزين المستخدمة": "Storage used", "المظهر": "Appearance",
+      "غامق": "Dark", "فاتح": "Light", "جودة التصدير الافتراضية": "Default export quality",
+      "عالية": "High", "متوسطة": "Medium", "خفيفة": "Low",
+      "مقاس التصدير الافتراضي": "Default export size", "صيغة التصدير": "Export format",
+      "أنت على آخر إصدار": "You're on the latest version",
+      // photo tab
+      "فتح صورة": "Open photo", "تصدير JPG": "Export JPG", "قص الصورة": "Crop photo",
+      // misc
+      "حط فيديوك هنا": "Drop your video here", "تم إلغاء التصدير": "Export cancelled",
+      "ضيف مقطع الأول": "Add a clip first", "مفيش مقاطع للتصدير": "No clips to export",
+      "جاري الاستيراد…": "Importing…"
+    };
+    var origText = new WeakMap();
+    var origAttr = new WeakMap();
+    function dict(s) {
+      var k = String(s).trim();
+      return MAP[k] || null;
+    }
+    function walk(root) {
+      if (!root) return;
+      var tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+        acceptNode: function (n) {
+          var p = n.parentNode;
+          if (!p) return NodeFilter.FILTER_REJECT;
+          var tag = p.nodeName;
+          if (tag === "SCRIPT" || tag === "STYLE" || tag === "TEXTAREA") return NodeFilter.FILTER_REJECT;
+          return NodeFilter.FILTER_ACCEPT;
+        }
+      });
+      var nodes = [];
+      while (tw.nextNode()) nodes.push(tw.currentNode);
+      for (var i = 0; i < nodes.length; i++) {
+        var n = nodes[i];
+        if (!origText.has(n)) origText.set(n, n.nodeValue);
+        var raw = origText.get(n);
+        if (cur === "en") {
+          var tr = dict(raw);
+          if (tr && n.nodeValue !== tr) n.nodeValue = tr;
+        } else if (n.nodeValue !== raw) {
+          n.nodeValue = raw;
+        }
+      }
+      var els = root.querySelectorAll ? root.querySelectorAll("[placeholder],[title],[aria-label]") : [];
+      for (var j = 0; j < els.length; j++) {
+        var el = els[j];
+        var store = origAttr.get(el) || {};
+        ["placeholder", "title", "aria-label"].forEach(function (a) {
+          if (!el.hasAttribute(a)) return;
+          if (store[a] == null) store[a] = el.getAttribute(a);
+          var o = store[a];
+          if (cur === "en") {
+            var t2 = dict(o);
+            if (t2 && el.getAttribute(a) !== t2) el.setAttribute(a, t2);
+          } else if (el.getAttribute(a) !== o) {
+            el.setAttribute(a, o);
+          }
+        });
+        origAttr.set(el, store);
+      }
+    }
+    function t(s) {
+      if (cur !== "en") return s;
+      return dict(s) || s;
+    }
+    function apply(l) {
+      cur = l === "en" ? "en" : "ar";
+      var html = document.documentElement;
+      html.setAttribute("lang", cur === "en" ? "en" : "ar");
+      html.setAttribute("dir", cur === "en" ? "ltr" : "rtl");
+      try { localStorage.setItem(KEY, cur); } catch (e) {}
+      var b = document.getElementById("langBtn");
+      if (b) b.textContent = cur === "en" ? "ع" : "EN";
+      walk(document.body);
+    }
+    function init() {
+      var l = "ar";
+      try { l = localStorage.getItem(KEY) || "ar"; } catch (e) {}
+      apply(l);
+      return l;
+    }
+    return { apply: apply, init: init, t: t, walk: walk, get lang() { return cur; } };
+  })();
+
   // src/main.js
   var $2 = (s, r = document) => r.querySelector(s);
   var $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -19953,6 +20102,7 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
   var PREVIEW = { "9:16": [540, 960], "1:1": [600, 600], "16:9": [960, 540] };
   var toastT = 0;
   function toast(msg, ms) {
+    try { msg = L10N.t(msg); } catch (e) {}
     const t = $2("#toast");
     t.firstElementChild.textContent = msg;
     t.classList.add("show");
@@ -21152,6 +21302,7 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       h.innerHTML = title + (sub ? `<span class="sub">${sub}</span>` : "");
       return h;
     };
+    try { L10N.walk(sheet); } catch (e) {}
     if (name === "trim") {
       sheet.append(head("\u0642\u0635 \u0627\u0644\u0645\u0642\u0637\u0639", fmt(outDur(clip)) + " \u062B\u0627\u0646\u064A\u0629"));
       sheet.append(mkRange("\u0627\u0644\u0628\u062F\u0627\u064A\u0629", clip.in.toFixed(2), 0, clip.dur, 0.01, (v) => {
@@ -21431,10 +21582,25 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       sheet.append(row);
     }
     if (name === "fx") {
-      const mkLbl = (t) => {
+      const mkLbl = (t, onClear) => {
         const r2 = document.createElement("div");
         r2.className = "row";
         r2.innerHTML = "<label>" + t + "</label>";
+        if (onClear) {
+          const c = document.createElement("button");
+          c.className = "fx-clear";
+          c.type = "button";
+          c.textContent = "\u0625\u0632\u0627\u0644\u0629";
+          c.title = "\u0625\u0632\u0627\u0644\u0629 \u0627\u0644\u062a\u0623\u062b\u064a\u0631";
+          c.onclick = () => {
+            onClear();
+            openPanel("fx");
+            drawPreview();
+            saveProject();
+            toast("\u062a\u0645\u062a \u0625\u0632\u0627\u0644\u0629 \u0627\u0644\u062a\u0623\u062b\u064a\u0631");
+          };
+          r2.append(c);
+        }
         return r2;
       };
       const segOf = (list, cur2, onPick) => {
@@ -21457,12 +21623,12 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
         return seg;
       };
       sheet.append(head("تأثيرات", "كل تأثير لوحده — بيشتغل مع أي قالب"));
-      sheet.append(mkLbl("فلتر الصورة"));
+      sheet.append(mkLbl("فلتر الصورة", () => { V.fx.filter = "none"; }));
       sheet.append(segOf(FX.FILTERS, V.fx.filter || "none", (id) => { V.fx.filter = id; }));
 
-      sheet.append(mkLbl("دخول المقطع"));
+      sheet.append(mkLbl("دخول المقطع", () => { V.fx.clipIn = "auto"; }));
       sheet.append(segOf(FX.CLIP_FX, V.fx.clipIn || "auto", (id) => { V.fx.clipIn = id; }));
-      sheet.append(mkLbl("خروج المقطع"));
+      sheet.append(mkLbl("خروج المقطع", () => { V.fx.clipOut = "auto"; }));
       sheet.append(segOf(FX.CLIP_FX, V.fx.clipOut || "auto", (id) => { V.fx.clipOut = id; }));
       sheet.append(mkRange("مدة الانتقال", V.fx.clipDur || 0.5, 0.2, 2, 0.1, (v) => {
         V.fx.clipDur = v;
@@ -21471,9 +21637,9 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       }, (v) => (+v).toFixed(1) + " \u062B"));
 
       const cur = V.texts.find((t) => t.id === V.textSelId) || V.texts.find((t) => t.tpl) || V.texts[0];
-      sheet.append(mkLbl("دخول النص" + (cur ? ": " + String(cur.text || "").slice(0, 12) : " (\u0627\u062E\u062A\u0627\u0631 \u0646\u0635)")));
+      sheet.append(mkLbl("دخول النص" + (cur ? ": " + String(cur.text || "").slice(0, 12) : " (\u0627\u062E\u062A\u0627\u0631 \u0646\u0635)"), cur ? () => { cur.inFx = "auto"; } : null));
       sheet.append(segOf(FX.TXT_IN, (cur && cur.inFx) || "auto", (id) => { if (cur) cur.inFx = id; }));
-      sheet.append(mkLbl("خروج النص"));
+      sheet.append(mkLbl("خروج النص", cur ? () => { cur.outFx = "auto"; } : null));
       sheet.append(segOf(FX.TXT_OUT, (cur && cur.outFx) || "auto", (id) => { if (cur) cur.outFx = id; }));
       sheet.append(mkRange("مدة حركة النص", (cur && cur.fxDur) || V.fx.txtDur || 0.5, 0.2, 2, 0.1, (v) => {
         if (cur) cur.fxDur = v;
@@ -21501,6 +21667,26 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
         row2.append(all);
         sheet.append(row2);
       }
+      const rowAll = document.createElement("div");
+      rowAll.className = "btn-row";
+      const bAll = document.createElement("button");
+      bAll.className = "btn danger";
+      bAll.textContent = "\u0625\u0632\u0627\u0644\u0629 \u0643\u0644 \u0627\u0644\u062a\u0623\u062b\u064a\u0631\u0627\u062a";
+      bAll.onclick = () => {
+        V.fx.filter = "none";
+        V.fx.clipIn = "auto";
+        V.fx.clipOut = "auto";
+        V.texts.forEach((t) => {
+          t.inFx = "auto";
+          t.outFx = "auto";
+        });
+        openPanel("fx");
+        drawPreview();
+        saveProject();
+        toast("\u0627\u062a\u0634\u0627\u0644\u062a \u0643\u0644 \u0627\u0644\u062a\u0623\u062b\u064a\u0631\u0627\u062a");
+      };
+      rowAll.append(bAll);
+      sheet.append(rowAll);
       const hint = document.createElement("p");
       hint.className = "hint";
       hint.textContent = "دخول وخروج كل واحد لوحده، ومدة لكل واحد. الانتقال بين المقاطع = خروج مقطع + دخول اللي بعده.";
@@ -21751,6 +21937,18 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
         openPanel(b.dataset.panel);
       };
     });
+    const langBtn = $2("#langBtn");
+    if (langBtn) langBtn.onclick = () => {
+      tap(langBtn);
+      const next = L10N.lang === "en" ? "ar" : "en";
+      L10N.apply(next);
+      try { openSettings && null; } catch (e) {}
+      try {
+        if (V.panel) openPanel(V.panel);
+      } catch (e) {}
+      try { updateExportLabel(); } catch (e) {}
+      try { drawPreview(); } catch (e) {}
+    };
     const gear = $2("#gearBtn");
     if (gear) gear.onclick = () => {
       tap(gear);
@@ -22147,23 +22345,16 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       V.settings = Object.assign({ quality: "high", maxSide: 1080, format: "mp4" }, data.settings || {});
       V.fx = Object.assign({ filter: "none", clipIn: "auto", clipOut: "auto", clipDur: 0.5, txtDur: 0.5 }, data.fx || {});
       V.selId = data.selId && V.clips.some((c) => c.id === data.selId) ? data.selId : (V.clips[0] ? V.clips[0].id : null);
-      if (data.tpl && data.tpl.spec) {
-        V.tpl = { id: data.tpl.id, name: data.tpl.name, spec: data.tpl.spec, logoBlob: data.tpl.logoBlob || null, logoImg: null, logoUrl: "" };
-        V.aspect = data.tpl.spec.aspect || V.aspect;
-        if (data.tpl.logoBlob) {
-          try {
-            const lu = URL.createObjectURL(data.tpl.logoBlob);
-            const im = new Image();
-            im.onload = () => {
-              if (V.tpl) {
-                V.tpl.logoImg = im;
-                V.tpl.logoUrl = lu;
-                try { drawPreview(); } catch (e) {}
-              }
-            };
-            im.src = lu;
-          } catch (e) {}
-        }
+      // one-time migration: the template gallery is gone, so drop any template
+      // that older saved projects still carry (and its template text layers)
+      if (data.tpl || V.texts.some((t) => t && t.tpl)) {
+        V.tpl = null;
+        V.texts = V.texts.filter((t) => !(t && t.tpl));
+        V.textSelId = V.texts[0] ? V.texts[0].id : null;
+        try { drawPreview(); } catch (e) {}
+        setTimeout(() => {
+          try { saveProject(); } catch (e) {}
+        }, 700);
       }
       renderTimeline();
       syncAspect();
@@ -22184,7 +22375,7 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
   }
   function updateExportLabel() {
     var b = $2("#exportBtn span");
-    if (b) b.textContent = "\u062A\u0635\u062F\u064A\u0631 " + fmtName(V.settings.format || "mp4");
+    if (b) b.textContent = L10N.t("\u062A\u0635\u062F\u064A\u0631 " + fmtName(V.settings.format || "mp4"));
   }
   async function exportWebM(o) {
     var size = ASPECTS[o.aspect] || ASPECTS["9:16"];
@@ -22721,6 +22912,10 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
   function startApp() {
     try {
       initTheme();
+    } catch (e) {
+    }
+    try {
+      L10N.init();
     } catch (e) {
     }
     try {
