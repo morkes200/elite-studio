@@ -736,7 +736,7 @@ input[type=range]::-webkit-slider-thumb{width:13px;height:13px;background:var(--
 <div class="toast" id="toast"><div></div></div>
 
 <script>
-window.__APP_VERSION='v1.8.0';
+window.__APP_VERSION='v1.8.1';
 (function(){function hide(){var s=document.getElementById('splash');if(!s)return;s.classList.add('gone');setTimeout(function(){try{s.remove()}catch(e){}},650);}
 setTimeout(hide,1700);window.addEventListener('error',function(){setTimeout(hide,50)});})();
 </script>
@@ -22127,6 +22127,27 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
     } catch (e) {
     }
   }
+  async function hardRefresh() {
+    try {
+      if (UPD.reg) await UPD.reg.unregister();
+    } catch (e) {}
+    try {
+      const keys = await caches.keys();
+      await Promise.all(keys.map((k) => caches.delete(k)));
+    } catch (e) {}
+    try {
+      localStorage.setItem("es-hard", String(Date.now()));
+    } catch (e) {}
+    location.reload();
+  }
+  async function probeVersion() {
+    try {
+      const r = await fetch("./version.txt?t=" + Date.now(), { cache: "no-store" });
+      if (!r.ok) return;
+      const v = (await r.text()).trim();
+      if (v) window.__latestVersion = v;
+    } catch (e) {}
+  }
   function arVer(v) {
     return String(v || "").replace(/^v/i, "").replace(/[0-9]/g, (d) => "\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669"[d]);
   }
@@ -22153,7 +22174,11 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       <div class="set-lbl">\u062A\u062D\u062F\u064A\u062B\u0627\u062A \u0627\u0644\u0628\u0631\u0646\u0627\u0645\u062C</div>
       <div class="upd-msg ${opts.cls || ""}" id="updMsg">${status || '\u0627\u0644\u0625\u0635\u062F\u0627\u0631 \u0627\u0644\u062D\u0627\u0644\u064A <bdi dir="ltr" class="set-val">' + window.__APP_VERSION + "</bdi>"}</div>
       ${opts.action ? `<button class="btn gold" id="updGo">${opts.action}</button>` : ""}
-      <button class="btn" id="setCheck">\u062A\u062D\u0642\u0642 \u0645\u0646 \u0627\u0644\u062A\u062D\u062F\u064A\u062B\u0627\u062A</button>
+      <div class="btn-row" style="margin-top:8px">
+        <button class="btn" id="setCheck">\u062A\u062D\u0642\u0642 \u0645\u0646 \u0627\u0644\u062A\u062D\u062F\u064A\u062B\u0627\u062A</button>
+        <button class="btn ghost" id="setForce">\u062A\u062D\u062F\u064A\u062B \u0642\u0633\u0631\u064A</button>
+      </div>
+      <p class="hint" id="verHint" style="margin-top:6px">${window.__latestVersion && window.__latestVersion !== window.__APP_VERSION ? "\u064A\u0648\u062C\u062F \u0625\u0635\u062F\u0627\u0631 \u0623\u062D\u062F\u062B (" + window.__latestVersion + ") \u2014 \u0627\u0636\u063A\u0637 \u00AB\u062A\u062D\u062F\u064A\u062B \u0642\u0633\u0631\u064A\u00BB" : ""}</p>
     </div>
     <div class="set-row"><span>\u0645\u0633\u0627\u062D\u0629 \u0627\u0644\u062A\u062E\u0632\u064A\u0646 \u0627\u0644\u0645\u0633\u062A\u062E\u062F\u0645\u0629</span><bdi class="set-val" id="setStore">${st}</bdi></div>
     <div class="set-block">
@@ -22188,12 +22213,14 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       <p class="hint" id="fmtHint"></p>
     </div>
     <div class="btn-row"><button class="btn ghost" id="setClose">\u0631\u062C\u0648\u0639</button></div>
-    <div class="set-foot">Elite Studio \u2014 \u0627\u0644\u0625\u0635\u062F\u0627\u0631 <bdi dir="ltr">${arVer(window.__APP_VERSION)}</bdi></div>`);
+    <div class="set-foot">Elite Studio \u2014 \u0627\u0644\u0625\u0635\u062F\u0627\u0631 <bdi dir="ltr">${arVer(window.__APP_VERSION)}</bdi> \u00B7 \u0627\u0644\u0646\u0633\u062E\u0629 \u0627\u0644\u0634\u063A\u0651\u0627\u0644\u0629 \u062F\u0644\u0648\u0642\u062A\u064A</div>`);
     $2("#setClose").onclick = closeOverlay;
     $2("#setCheck").onclick = () => {
       $2("#setCheck").disabled = true;
-      checkNow();
+      probeVersion().then(() => checkNow());
     };
+    const forceBtn = $2("#setForce");
+    if (forceBtn) forceBtn.onclick = () => { forceBtn.disabled = true; hardRefresh(); };
     const curT = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
     segMark($2("#segT"), "t", curT);
     const curL = L10N.lang;
@@ -23070,6 +23097,10 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
     }
     try {
       setTimeout(restoreProject, 350);
+    } catch (e) {
+    }
+    try {
+      setTimeout(probeVersion, 1200);
     } catch (e) {
     }
   }
