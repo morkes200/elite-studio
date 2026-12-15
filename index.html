@@ -372,6 +372,63 @@ input[type=range]::-moz-range-thumb{width:15px;height:15px;border:0;border-radiu
   .tool{height:52px;font-size:10.5px}
   .tool svg{width:16px;height:16px}
 }
+
+/* ---------- templates gallery ---------- */
+@media(min-width:900px){
+  #tab-tpl{display:flex;flex-direction:column;grid-template-columns:none;grid-template-rows:none;gap:12px;overflow:hidden}
+  #tab-tpl .tpl-top{flex:0 0 auto}
+  #tab-tpl .tpl-grid{flex:1 1 auto;min-height:0;overflow-y:auto;align-content:start;padding-bottom:24px;margin-top:0}
+}
+.tpl-top{display:flex;flex-direction:column;gap:10px;background:var(--panel);border:1px solid var(--line-2);
+  border-radius:var(--r-lg);padding:14px;box-shadow:var(--shadow)}
+.tpl-head{display:flex;align-items:flex-start;gap:12px;justify-content:space-between;flex-wrap:wrap}
+.tpl-head h2{margin:0;font-size:19px;color:var(--gold-3)}
+.tpl-head p{margin:3px 0 0;font-size:12px;color:var(--muted)}
+.tpl-bar{display:flex;align-items:center;gap:10px}
+.tpl-searchwrap{flex:1;display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:12px;
+  background:rgba(0,0,0,.28);border:1px solid var(--line-2)}
+.tpl-searchwrap svg{width:17px;height:17px;color:var(--muted);flex:0 0 auto}
+.tpl-searchwrap input{flex:1;background:none;border:0;outline:none;font-size:13.5px}
+.tpl-searchwrap input::placeholder{color:var(--muted)}
+.tpl-count{font-size:11.5px;color:var(--muted);white-space:nowrap}
+.tpl-cats{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.tpl-cats::-webkit-scrollbar{display:none}
+.tpl-cats .chip{flex:0 0 auto}
+.tpl-grid{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-content:flex-start}
+.tpl-card{position:relative;display:block;aspect-ratio:9/16;padding:0;border-radius:14px;overflow:hidden;
+  background:rgba(255,255,255,.04);border:1px solid var(--line-2);text-align:start;cursor:pointer;
+  transition:transform .16s,border-color .2s}
+.tpl-card::after{content:"";position:absolute;inset-inline:0;bottom:0;height:38%;pointer-events:none;
+  background:linear-gradient(180deg,rgba(4,9,16,0),rgba(4,9,16,.82))}
+.tpl-card:active{transform:scale(.97)}
+.tpl-card:hover{border-color:var(--line)}
+.tpl-thumb{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;
+  background:linear-gradient(160deg,#12213A,#0A1424)}
+.tpl-name{position:absolute;inset-inline:0;bottom:15px;z-index:2;font-size:11.5px;font-weight:700;color:#FFF6E2;
+  padding:0 9px;line-height:1.3;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.tpl-meta{position:absolute;inset-inline:0;bottom:4px;z-index:2;font-size:10px;color:#B9C6D8;padding:0 9px}
+.tpl-del{position:absolute;top:6px;inset-inline-end:6px;width:22px;height:22px;border-radius:50%;
+  display:grid;place-items:center;background:rgba(10,20,36,.82);border:1px solid var(--line);color:#FFB4AE;font-size:15px;line-height:1}
+.tpl-empty{text-align:center;color:var(--muted);font-size:13px;padding:28px 10px}
+.tpl-card{flex:0 0 calc(50% - 5px)}
+@media(min-width:560px){ .tpl-card{flex:0 0 calc(33.333% - 7px)} }
+@media(min-width:820px){ .tpl-card{flex:0 0 calc(25% - 8px)} }
+@media(min-width:1100px){ .tpl-card{flex:0 0 calc(20% - 8px)} }
+
+/* v1.5.1 fixes: modal fit + denser gallery on laptop screens */
+.overlay{padding:12px;align-items:center}
+#overlayCard{max-height:calc(100dvh - 24px);overflow-y:auto;overflow-x:hidden;width:min(460px,100%);padding-bottom:8px}
+#overlayCard canvas{max-height:calc(100dvh - 215px)!important;width:auto!important;max-width:100%!important;height:auto!important}
+#overlayCard .btn-row{position:sticky;bottom:-8px;margin-top:8px;padding:10px 0 8px;background:var(--panel,#0d1a2b)}
+@media (min-width:1100px){.tpl-card{flex:0 0 calc(12.5% - 9px)}}
+@media (max-height:780px){
+.tpl-top{gap:7px;padding:10px 12px}
+.tpl-head h2{font-size:16px}
+.tpl-head p{display:none}
+.tpl-head{align-items:center}
+.tpl-bar{gap:8px}
+.tpl-cats{gap:5px}
+}
 </style>
 </head>
 <body>
@@ -391,6 +448,7 @@ input[type=range]::-moz-range-thumb{width:15px;height:15px;border:0;border-radiu
   <nav class="tabs">
     <button class="tab active" data-tab="video" id="tabVideoBtn">فيديو</button>
     <button class="tab" data-tab="photo" id="tabPhotoBtn">صور</button>
+    <button class="tab" data-tab="tpl" id="tabTplBtn">قوالب</button>
   </nav>
   <button class="hbtn" id="gearBtn" aria-label="الإعدادات">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
@@ -462,6 +520,9 @@ input[type=range]::-moz-range-thumb{width:15px;height:15px;border:0;border-radiu
         <button class="tool" data-panel="adjust">
           <svg viewBox="0 0 24 24"><path d="M3.5 8.5h10M17.5 8.5h3M3.5 15.5h4M11.5 15.5h9"/><circle cx="15.5" cy="8.5" r="2.2"/><circle cx="9.5" cy="15.5" r="2.2"/></svg>
           تعديل</button>
+        <button class="tool" data-panel="tpl">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4.2" width="7.6" height="7.6" rx="1.7"/><rect x="13.4" y="4.2" width="7.6" height="7.6" rx="1.7"/><rect x="3" y="14.6" width="7.6" height="7.6" rx="1.7"/><rect x="13.4" y="14.6" width="7.6" height="7.6" rx="1.7"/></svg>
+          قوالب</button>
         <button class="tool tool-del" id="delBtn">
           <svg viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9.5 7V4.8h5V7"/><path d="M6.4 7l.9 12.2h9.4L17.6 7"/><path d="M10.2 11v5M13.8 11v5"/></svg>
           حذف</button>
@@ -511,6 +572,28 @@ input[type=range]::-moz-range-thumb{width:15px;height:15px;border:0;border-radiu
       </div>
     </div>
   </section>
+  <!-- ================= TEMPLATES ================= -->
+  <section id="tab-tpl" class="tabpane" hidden>
+    <div class="tpl-top">
+      <div class="tpl-head">
+        <div>
+          <h2>مكتبة القوالب</h2>
+          <p>اختار قالب، ضيف مقاطعك، وصدّر — القوالب بتشتغل مع أي نشاط.</p>
+        </div>
+        <button class="chip gold" id="saveTplBtn">احفظ مشروعك كقالب</button>
+      </div>
+      <div class="tpl-bar">
+        <div class="tpl-searchwrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.4"/><path d="M16 16l4.2 4.2"/></svg>
+          <input id="tplSearch" type="search" placeholder="ابحث في القوالب… (متجر، مطعم، ليلي)">
+        </div>
+        <span class="tpl-count" id="tplCount"></span>
+      </div>
+      <div class="tpl-cats" id="tplCats"></div>
+    </div>
+    <div class="tpl-grid" id="tplGrid"></div>
+    <p class="tpl-empty" id="tplEmpty" hidden>مفيش قوالب بالبحث ده — جرّب كلمة تانية.</p>
+  </section>
 </main>
 
 <input type="file" id="fileGallery" accept="video/*" multiple hidden>
@@ -537,7 +620,7 @@ input[type=range]::-moz-range-thumb{width:15px;height:15px;border:0;border-radiu
 <div class="toast" id="toast"><div></div></div>
 
 <script>
-window.__APP_VERSION='v1.4';
+window.__APP_VERSION='v1.5.1';
 (function(){function hide(){var s=document.getElementById('splash');if(!s)return;s.classList.add('gone');setTimeout(function(){try{s.remove()}catch(e){}},650);}
 setTimeout(hide,1700);window.addEventListener('error',function(){setTimeout(hide,50)});})();
 </script>
@@ -18591,7 +18674,7 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
     }
     return out;
   }
-  async function exportVideo({ clips, texts, aspect, fps = 30, drawFrame: drawFrame2, onProgress, shouldCancel, quality = "high", maxSide = 1080 }) {
+  async function exportVideo({ clips, texts, aspect, fps = 30, drawFrame: drawFrame2, onProgress, shouldCancel, quality = "high", maxSide = 1080, audio = true }) {
     const size = ASPECTS[aspect] || ASPECTS["9:16"];
     const short = Math.min(size.w, size.h);
     const k = maxSide && maxSide < short ? maxSide / short : 1;
@@ -18601,7 +18684,7 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
     const totalFrames = Math.max(1, Math.round(total * fps));
     let vcodecOk = await canEncodeVideo("avc", { width: W, height: H });
     if (!vcodecOk) throw new Error("\u0627\u0644\u0645\u062A\u0635\u0641\u062D \u062F\u0647 \u0645\u0634 \u0628\u064A\u062F\u0639\u0645 \u062A\u0631\u0645\u064A\u0632 H.264 \u2014 \u062C\u0631\u0651\u0628 \u062A\u062D\u062F\u064A\u062B \u0643\u0631\u0648\u0645.");
-    let acodec = await canEncodeAudio("aac") ? "aac" : null;
+    let acodec = audio && (await canEncodeAudio("aac")) ? "aac" : null;
     if (!acodec) {
       try {
         registerAacEncoder();
@@ -18997,6 +19080,654 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
     draw();
   }
 
+  // src/templates.js
+  var TPL = (function () {
+    var THEMES = [
+      { id: "gold",   name: "ذهبي",    a: "#0B1220", b: "#1D2E4A", acc: "#E8CE8E", ink: "#101B2C", txt: "#F6E7BE", sub: "#C3D0E2", line: "rgba(232,206,142,.55)" },
+      { id: "night",  name: "ليلي",    a: "#05070C", b: "#131C2B", acc: "#5AC8FA", ink: "#04121C", txt: "#FFFFFF", sub: "#9FB3C8", line: "rgba(90,200,250,.45)" },
+      { id: "rose",   name: "وردي",    a: "#2A0F1B", b: "#5C1F33", acc: "#FF9FB8", ink: "#2A0F1B", txt: "#FFEAF0", sub: "#F0C3D0", line: "rgba(255,159,184,.45)" },
+      { id: "mint",   name: "نعناعي",  a: "#06211C", b: "#0E3A30", acc: "#5FE3B0", ink: "#06211C", txt: "#EAFFF7", sub: "#A9D9C8", line: "rgba(95,227,176,.45)" },
+      { id: "cream",  name: "كريمي",   a: "#F3ECDF", b: "#E0D2BC", acc: "#B8894A", ink: "#FDF9F2", txt: "#2A2318", sub: "#6B5B45", line: "rgba(184,137,74,.55)" },
+      { id: "violet", name: "بنفسجي",  a: "#160B2E", b: "#331B5E", acc: "#B79CFF", ink: "#120826", txt: "#F1EAFF", sub: "#C0B0E6", line: "rgba(183,156,255,.45)" },
+      { id: "coral",  name: "مرجاني",  a: "#2B0E08", b: "#5E2116", acc: "#FF8A65", ink: "#2B0E08", txt: "#FFEDE6", sub: "#EBB9A8", line: "rgba(255,138,101,.45)" },
+      { id: "steel",  name: "فولاذي",  a: "#0E1319", b: "#232D38", acc: "#C9D4E0", ink: "#0E1319", txt: "#F4F8FC", sub: "#A7B5C4", line: "rgba(201,212,224,.40)" }
+    ];
+    var ANIMS = ["rise", "fade", "slide", "pop", "wipe", "type"];
+    function L(o) { return o; }
+
+    // Each layout returns a scene spec. Positions are fractions of the frame.
+    var LAYOUTS = [
+      L({ id: "hero", name: "هيرو", cat: "إعلان", slot: [0, 0, 1, 1], tr: "fade",
+        decor: [{ k: "grad", y0: 0.52, y1: 1, a: 1 }],
+        layers: [
+          { role: "logo", x: 0.22, y: 0.075, size: 0.028, style: "plain", align: "center", anim: "fade" },
+          { role: "badge", x: 0.80, y: 0.075, size: 0.026, style: "pill", align: "center", anim: "pop" },
+          { role: "title", x: 0.5, y: 0.80, size: 0.075, weight: 800, style: "plain", align: "center", anim: "rise" },
+          { role: "subtitle", x: 0.5, y: 0.885, size: 0.032, weight: 500, style: "plain", align: "center", anim: "fade" }
+        ] }),
+      L({ id: "card", name: "كارت", cat: "متجر", slot: [0.07, 0.17, 0.86, 0.55], tr: "zoom",
+        decor: [{ k: "ring", x: 0.5, y: 0.44, w: 0.92, h: 0.62, a: 0.25 }],
+        layers: [
+          { role: "logo", x: 0.5, y: 0.075, size: 0.03, style: "plain", align: "center", anim: "fade" },
+          { role: "title", x: 0.5, y: 0.795, size: 0.066, weight: 800, style: "plain", align: "center", anim: "rise" },
+          { role: "subtitle", x: 0.5, y: 0.875, size: 0.03, weight: 500, style: "plain", align: "center", anim: "fade" },
+          { role: "badge", x: 0.5, y: 0.945, size: 0.024, style: "pill", align: "center", anim: "pop" }
+        ] }),
+      L({ id: "splitTop", name: "نص فوق", cat: "مطعم", slot: [0.06, 0.30, 0.88, 0.62], tr: "slide",
+        decor: [{ k: "bar", x: 0.5, y: 0.215, w: 0.18, h: 0.006, a: 1 }],
+        layers: [
+          { role: "badge", x: 0.5, y: 0.075, size: 0.024, style: "pill", align: "center", anim: "fade" },
+          { role: "title", x: 0.5, y: 0.145, size: 0.072, weight: 800, style: "plain", align: "center", anim: "rise" },
+          { role: "subtitle", x: 0.5, y: 0.245, size: 0.03, weight: 500, style: "plain", align: "center", anim: "fade" },
+          { role: "logo", x: 0.5, y: 0.955, size: 0.026, style: "plain", align: "center", anim: "fade" }
+        ] }),
+      L({ id: "splitBottom", name: "نص تحت", cat: "عيادة", slot: [0.06, 0.07, 0.88, 0.58], tr: "slide",
+        decor: [{ k: "bar", x: 0.5, y: 0.735, w: 0.18, h: 0.006, a: 1 }],
+        layers: [
+          { role: "logo", x: 0.5, y: 0.028, size: 0.024, style: "plain", align: "center", anim: "fade" },
+          { role: "title", x: 0.5, y: 0.805, size: 0.07, weight: 800, style: "plain", align: "center", anim: "rise" },
+          { role: "subtitle", x: 0.5, y: 0.885, size: 0.03, weight: 500, style: "plain", align: "center", anim: "fade" },
+          { role: "badge", x: 0.5, y: 0.95, size: 0.024, style: "pill", align: "center", anim: "pop" }
+        ] }),
+      L({ id: "sideLeft", name: "جانبي", cat: "عقار", slot: [0.04, 0.10, 0.60, 0.80], tr: "fade",
+        decor: [{ k: "bar", x: 0.83, y: 0.34, w: 0.01, h: 0.34, a: 1 }],
+        layers: [
+          { role: "title", x: 0.82, y: 0.44, size: 0.052, weight: 800, style: "plain", align: "center", anim: "slide" },
+          { role: "subtitle", x: 0.82, y: 0.60, size: 0.026, weight: 500, style: "plain", align: "center", anim: "fade" },
+          { role: "badge", x: 0.82, y: 0.70, size: 0.022, style: "pill", align: "center", anim: "pop" },
+          { role: "logo", x: 0.82, y: 0.14, size: 0.022, style: "plain", align: "center", anim: "fade" }
+        ] }),
+      L({ id: "sideRight", name: "جانبي معكوس", cat: "خدمات", slot: [0.36, 0.10, 0.60, 0.80], tr: "fade",
+        decor: [{ k: "bar", x: 0.17, y: 0.34, w: 0.01, h: 0.34, a: 1 }],
+        layers: [
+          { role: "title", x: 0.18, y: 0.44, size: 0.052, weight: 800, style: "plain", align: "center", anim: "slide" },
+          { role: "subtitle", x: 0.18, y: 0.60, size: 0.026, weight: 500, style: "plain", align: "center", anim: "fade" },
+          { role: "badge", x: 0.18, y: 0.70, size: 0.022, style: "pill", align: "center", anim: "pop" },
+          { role: "logo", x: 0.18, y: 0.14, size: 0.022, style: "plain", align: "center", anim: "fade" }
+        ] }),
+      L({ id: "frame", name: "إطار", cat: "متجر", slot: [0.09, 0.16, 0.82, 0.56], tr: "zoom", frame: true,
+        decor: [{ k: "corner", x: 0.5, y: 0.44, w: 0.92, h: 0.66, a: 0.9 }],
+        layers: [
+          { role: "logo", x: 0.5, y: 0.075, size: 0.028, style: "plain", align: "center", anim: "fade" },
+          { role: "title", x: 0.5, y: 0.79, size: 0.062, weight: 800, style: "plain", align: "center", anim: "rise" },
+          { role: "badge", x: 0.5, y: 0.855, size: 0.026, style: "outline", align: "center", anim: "pop" },
+          { role: "subtitle", x: 0.5, y: 0.925, size: 0.026, weight: 500, style: "plain", align: "center", anim: "fade" }
+        ] }),
+      L({ id: "polaroid", name: "بولارويد", cat: "كافيه", slot: [0.11, 0.17, 0.78, 0.50], tr: "fade", tilt: -2.2,
+        decor: [{ k: "dots", x: 0.5, y: 0.9, w: 0.5, h: 0.05, a: 0.35 }],
+        layers: [
+          { role: "title", x: 0.5, y: 0.745, size: 0.05, weight: 800, style: "plain", align: "center", anim: "type" },
+          { role: "subtitle", x: 0.5, y: 0.812, size: 0.026, weight: 500, style: "plain", align: "center", anim: "fade" },
+          { role: "badge", x: 0.5, y: 0.878, size: 0.024, style: "pill", align: "center", anim: "pop" },
+          { role: "logo", x: 0.5, y: 0.952, size: 0.022, style: "plain", align: "center", anim: "fade" }
+        ] }),
+      L({ id: "duo", name: "شريط", cat: "جيم", slot: [0.05, 0.06, 0.90, 0.66], tr: "wipe",
+        decor: [{ k: "stripe", x: 0.5, y: 0.795, w: 1, h: 0.15, a: 0.22 }],
+        layers: [
+          { role: "title", x: 0.5, y: 0.79, size: 0.058, weight: 800, style: "plain", align: "center", anim: "slide" },
+          { role: "subtitle", x: 0.5, y: 0.875, size: 0.028, weight: 500, style: "plain", align: "center", anim: "fade" },
+          { role: "logo", x: 0.5, y: 0.948, size: 0.022, style: "plain", align: "center", anim: "fade" },
+          { role: "badge", x: 0.86, y: 0.115, size: 0.022, style: "pill", align: "center", anim: "pop" }
+        ] }),
+      L({ id: "barTitle", name: "عنوان بشريط", cat: "تعليم", slot: [0.05, 0.20, 0.90, 0.66], tr: "slide",
+        decor: [{ k: "solidbar", x: 0.5, y: 0.115, w: 0.90, h: 0.10, a: 1 }],
+        layers: [
+          { role: "title", x: 0.5, y: 0.115, size: 0.05, weight: 800, style: "onbar", align: "center", anim: "slide" },
+          { role: "subtitle", x: 0.5, y: 0.905, size: 0.028, weight: 500, style: "plain", align: "center", anim: "fade" },
+          { role: "logo", x: 0.5, y: 0.965, size: 0.02, style: "plain", align: "center", anim: "fade" },
+          { role: "badge", x: 0.5, y: 0.035, size: 0.02, style: "plain", align: "center", anim: "fade" }
+        ] }),
+      L({ id: "priceTag", name: "سعر", cat: "متجر", slot: [0.05, 0.16, 0.90, 0.56], tr: "zoom",
+        decor: [{ k: "circle", x: 0.78, y: 0.82, w: 0.30, h: 0.17, a: 1 }],
+        layers: [
+          { role: "title", x: 0.34, y: 0.79, size: 0.056, weight: 800, style: "plain", align: "center", anim: "rise" },
+          { role: "badge", x: 0.78, y: 0.82, size: 0.034, weight: 800, style: "circle", align: "center", anim: "pop" },
+          { role: "subtitle", x: 0.34, y: 0.865, size: 0.026, weight: 500, style: "plain", align: "center", anim: "fade" },
+          { role: "logo", x: 0.5, y: 0.075, size: 0.026, style: "plain", align: "center", anim: "fade" }
+        ] }),
+      L({ id: "miniTop", name: "مصغّر فوق", cat: "إعلان", slot: [0.25, 0.055, 0.50, 0.30], tr: "fade",
+        decor: [{ k: "ring", x: 0.5, y: 0.205, w: 0.56, h: 0.34, a: 0.5 }],
+        layers: [
+          { role: "title", x: 0.5, y: 0.50, size: 0.088, weight: 800, style: "plain", align: "center", anim: "type" },
+          { role: "subtitle", x: 0.5, y: 0.615, size: 0.032, weight: 500, style: "plain", align: "center", anim: "fade" },
+          { role: "badge", x: 0.5, y: 0.70, size: 0.026, style: "pill", align: "center", anim: "pop" },
+          { role: "logo", x: 0.5, y: 0.90, size: 0.024, style: "plain", align: "center", anim: "fade" }
+        ] }),
+      L({ id: "miniBottom", name: "مصغّر تحت", cat: "خدمات", slot: [0.25, 0.63, 0.50, 0.30], tr: "fade",
+        decor: [{ k: "ring", x: 0.5, y: 0.78, w: 0.56, h: 0.34, a: 0.5 }],
+        layers: [
+          { role: "logo", x: 0.5, y: 0.055, size: 0.026, style: "plain", align: "center", anim: "fade" },
+          { role: "title", x: 0.5, y: 0.20, size: 0.082, weight: 800, style: "plain", align: "center", anim: "rise" },
+          { role: "subtitle", x: 0.5, y: 0.35, size: 0.032, weight: 500, style: "plain", align: "center", anim: "fade" },
+          { role: "badge", x: 0.5, y: 0.45, size: 0.026, style: "pill", align: "center", anim: "pop" }
+        ] }),
+      L({ id: "reelTop", name: "ريلز", cat: "سوشيال", slot: [0, 0.05, 1, 0.70], tr: "wipe",
+        decor: [{ k: "solidbar", x: 0.5, y: 0.855, w: 1, h: 0.24, a: 0.9 }],
+        layers: [
+          { role: "title", x: 0.5, y: 0.815, size: 0.05, weight: 800, style: "plain", align: "center", anim: "slide" },
+          { role: "subtitle", x: 0.5, y: 0.885, size: 0.026, weight: 500, style: "plain", align: "center", anim: "fade" },
+          { role: "logo", x: 0.5, y: 0.948, size: 0.022, style: "plain", align: "center", anim: "fade" },
+          { role: "badge", x: 0.16, y: 0.10, size: 0.022, style: "pill", align: "center", anim: "pop" }
+        ] }),
+      L({ id: "reelBottom", name: "ريلز معكوس", cat: "سوشيال", slot: [0, 0.25, 1, 0.70], tr: "wipe",
+        decor: [{ k: "solidbar", x: 0.5, y: 0.125, w: 1, h: 0.21, a: 0.9 }],
+        layers: [
+          { role: "title", x: 0.5, y: 0.10, size: 0.05, weight: 800, style: "plain", align: "center", anim: "slide" },
+          { role: "subtitle", x: 0.5, y: 0.175, size: 0.024, weight: 500, style: "plain", align: "center", anim: "fade" },
+          { role: "logo", x: 0.16, y: 0.975, size: 0.02, style: "plain", align: "center", anim: "fade" },
+          { role: "badge", x: 0.84, y: 0.975, size: 0.02, style: "pill", align: "center", anim: "pop" }
+        ] }),
+      L({ id: "square", name: "مربع", cat: "مطعم", slot: [0.12, 0.24, 0.76, 0.42], tr: "zoom",
+        decor: [{ k: "line", x: 0.5, y: 0.19, w: 0.3, h: 0.002, a: 1 }, { k: "line", x: 0.5, y: 0.70, w: 0.3, h: 0.002, a: 1 }],
+        layers: [
+          { role: "title", x: 0.5, y: 0.13, size: 0.06, weight: 800, style: "plain", align: "center", anim: "rise" },
+          { role: "subtitle", x: 0.5, y: 0.76, size: 0.03, weight: 500, style: "plain", align: "center", anim: "fade" },
+          { role: "badge", x: 0.5, y: 0.845, size: 0.024, style: "outline", align: "center", anim: "pop" },
+          { role: "logo", x: 0.5, y: 0.93, size: 0.022, style: "plain", align: "center", anim: "fade" }
+        ] }),
+      L({ id: "arch", name: "قوس", cat: "عيادة", slot: [0.13, 0.18, 0.74, 0.56], tr: "fade", arch: true,
+        decor: [{ k: "blob", x: 0.5, y: 0.46, w: 0.9, h: 0.6, a: 0.18 }],
+        layers: [
+          { role: "logo", x: 0.5, y: 0.075, size: 0.026, style: "plain", align: "center", anim: "fade" },
+          { role: "title", x: 0.5, y: 0.80, size: 0.06, weight: 800, style: "plain", align: "center", anim: "rise" },
+          { role: "subtitle", x: 0.5, y: 0.875, size: 0.028, weight: 500, style: "plain", align: "center", anim: "fade" },
+          { role: "badge", x: 0.5, y: 0.94, size: 0.022, style: "pill", align: "center", anim: "pop" }
+        ] }),
+      L({ id: "circle", name: "دايرة", cat: "كافيه", slot: [0.17, 0.22, 0.66, 0.37], tr: "zoom", round: true,
+        decor: [{ k: "ring", x: 0.5, y: 0.405, w: 0.70, h: 0.40, a: 0.6 }],
+        layers: [
+          { role: "title", x: 0.5, y: 0.67, size: 0.058, weight: 800, style: "plain", align: "center", anim: "rise" },
+          { role: "subtitle", x: 0.5, y: 0.745, size: 0.028, weight: 500, style: "plain", align: "center", anim: "fade" },
+          { role: "badge", x: 0.5, y: 0.825, size: 0.024, style: "pill", align: "center", anim: "pop" },
+          { role: "logo", x: 0.5, y: 0.93, size: 0.022, style: "plain", align: "center", anim: "fade" }
+        ] }),
+      L({ id: "diagonal", name: "مائل", cat: "عقار", slot: [0.30, 0.34, 0.64, 0.44], tr: "slide",
+        decor: [{ k: "diag", x: 0.5, y: 0.5, w: 1, h: 1, a: 0.55 }],
+        layers: [
+          { role: "logo", x: 0.25, y: 0.10, size: 0.024, style: "plain", align: "center", anim: "fade" },
+          { role: "title", x: 0.30, y: 0.19, size: 0.06, weight: 800, style: "plain", align: "center", anim: "slide" },
+          { role: "subtitle", x: 0.30, y: 0.27, size: 0.026, weight: 500, style: "plain", align: "center", anim: "fade" },
+          { role: "badge", x: 0.60, y: 0.86, size: 0.024, style: "pill", align: "center", anim: "pop" }
+        ] }),
+      L({ id: "cornerCut", name: "زاوية", cat: "تعليم", slot: [0.06, 0.10, 0.88, 0.60], tr: "wipe", corner: true,
+        decor: [{ k: "bar", x: 0.5, y: 0.755, w: 0.12, h: 0.005, a: 1 }],
+        layers: [
+          { role: "title", x: 0.5, y: 0.815, size: 0.062, weight: 800, style: "plain", align: "center", anim: "rise" },
+          { role: "subtitle", x: 0.5, y: 0.885, size: 0.028, weight: 500, style: "plain", align: "center", anim: "fade" },
+          { role: "logo", x: 0.5, y: 0.955, size: 0.022, style: "plain", align: "center", anim: "fade" },
+          { role: "badge", x: 0.88, y: 0.055, size: 0.022, style: "pill", align: "center", anim: "pop" }
+        ] }),
+      L({ id: "strip", name: "شريط جانبي", cat: "جيم", slot: [0.10, 0.08, 0.66, 0.84], tr: "slide",
+        decor: [{ k: "solidbar", x: 0.885, y: 0.5, w: 0.09, h: 1, a: 1 }],
+        layers: [
+          { role: "title", x: 0.885, y: 0.5, size: 0.05, weight: 800, style: "vtext", align: "center", anim: "fade" },
+          { role: "badge", x: 0.885, y: 0.13, size: 0.02, style: "plain", align: "center", anim: "fade" },
+          { role: "subtitle", x: 0.43, y: 0.955, size: 0.024, weight: 500, style: "plain", align: "center", anim: "fade" }
+        ] }),
+      L({ id: "grid", name: "شبكة", cat: "خدمات", slot: [0.09, 0.26, 0.82, 0.46], tr: "zoom",
+        decor: [{ k: "grid", x: 0.5, y: 0.5, w: 1, h: 1, a: 0.14 }],
+        layers: [
+          { role: "logo", x: 0.5, y: 0.08, size: 0.026, style: "plain", align: "center", anim: "fade" },
+          { role: "title", x: 0.5, y: 0.185, size: 0.056, weight: 800, style: "plain", align: "center", anim: "rise" },
+          { role: "subtitle", x: 0.5, y: 0.79, size: 0.028, weight: 500, style: "plain", align: "center", anim: "fade" },
+          { role: "badge", x: 0.5, y: 0.875, size: 0.024, style: "pill", align: "center", anim: "pop" }
+        ] }),
+      L({ id: "quote", name: "اقتباس", cat: "إعلان", slot: [0.06, 0.58, 0.40, 0.34], tr: "fade",
+        decor: [{ k: "line", x: 0.5, y: 0.24, w: 0.6, h: 0.002, a: 0.8 }],
+        layers: [
+          { role: "title", x: 0.5, y: 0.36, size: 0.066, weight: 700, style: "plain", align: "center", anim: "type" },
+          { role: "subtitle", x: 0.5, y: 0.48, size: 0.026, weight: 500, style: "plain", align: "center", anim: "fade" },
+          { role: "logo", x: 0.75, y: 0.94, size: 0.022, style: "plain", align: "center", anim: "fade" },
+          { role: "badge", x: 0.5, y: 0.10, size: 0.022, style: "outline", align: "center", anim: "pop" }
+        ] }),
+      L({ id: "stack", name: "طبقات", cat: "متجر", slot: [0.07, 0.20, 0.86, 0.48], tr: "wipe",
+        decor: [{ k: "solidbar", x: 0.5, y: 0.735, w: 1, h: 0.34, a: 0.85 }],
+        layers: [
+          { role: "title", x: 0.5, y: 0.775, size: 0.058, weight: 800, style: "plain", align: "center", anim: "rise" },
+          { role: "subtitle", x: 0.5, y: 0.855, size: 0.028, weight: 500, style: "plain", align: "center", anim: "fade" },
+          { role: "logo", x: 0.22, y: 0.935, size: 0.022, style: "plain", align: "center", anim: "fade" },
+          { role: "badge", x: 0.78, y: 0.935, size: 0.022, style: "pill", align: "center", anim: "pop" }
+        ] }),
+      L({ id: "cinema", name: "سينما", cat: "إعلان", slot: [0.04, 0.31, 0.92, 0.36], tr: "fade",
+        decor: [{ k: "bar", x: 0.5, y: 0.255, w: 0.1, h: 0.004, a: 1 }],
+        layers: [
+          { role: "title", x: 0.5, y: 0.185, size: 0.05, weight: 800, style: "plain", align: "center", anim: "rise" },
+          { role: "subtitle", x: 0.5, y: 0.72, size: 0.028, weight: 500, style: "plain", align: "center", anim: "fade" },
+          { role: "badge", x: 0.5, y: 0.795, size: 0.022, style: "outline", align: "center", anim: "pop" },
+          { role: "logo", x: 0.5, y: 0.90, size: 0.02, style: "plain", align: "center", anim: "fade" }
+        ] })
+    ];
+
+    var DEF_TEXT = {
+      title: "عنوان العرض",
+      subtitle: "اكتب وصف قصير",
+      badge: "جديد",
+      logo: "اسم النشاط"
+    };
+    var ROLE_ORDER = ["logo", "badge", "title", "subtitle"];
+
+    function makeSpec(layout, theme, anim) {
+      var L0 = layout;
+      var spec = {
+        lid: L0.id, lname: L0.name, cat: L0.cat, th: theme.id, thname: theme.name,
+        anim: anim,
+        aspect: "9:16",
+        bg: { a: theme.a, b: theme.b },
+        acc: theme.acc, ink: theme.ink, txt: theme.txt, sub: theme.sub, line: theme.line,
+        slot: { x: L0.slot[0], y: L0.slot[1], w: L0.slot[2], h: L0.slot[3] },
+        radius: L0.round ? 0.5 : 0.035,
+        arch: !!L0.arch, corner: !!L0.corner, tilt: L0.tilt || 0, frame: !!L0.frame,
+        decor: L0.decor || [],
+        transition: L0.tr || "fade",
+        layers: L0.layers.map(function (ly) {
+          return {
+            role: ly.role, text: DEF_TEXT[ly.role] || "",
+            x: ly.x, y: ly.y, size: ly.size, weight: ly.weight || 700,
+            align: ly.align || "center", style: ly.style || "plain",
+            anim: ly.anim === "rise" ? anim : ly.anim
+          };
+        })
+      };
+      return spec;
+    }
+
+    var LIST = [];
+    (function build() {
+      for (var li = 0; li < LAYOUTS.length; li++) {
+        for (var ti = 0; ti < THEMES.length; ti++) {
+          var anim = ANIMS[(li + ti) % ANIMS.length];
+          var spec = makeSpec(LAYOUTS[li], THEMES[ti], anim);
+          LIST.push({
+            id: "t" + li + "-" + ti,
+            name: LAYOUTS[li].name + " " + THEMES[ti].name,
+            cat: LAYOUTS[li].cat,
+            layout: LAYOUTS[li].id,
+            theme: THEMES[ti].id,
+            anim: anim,
+            spec: spec
+          });
+          // second animation variant for the first sixteen layouts
+          if (li < 16) {
+            var anim2 = ANIMS[(li + ti + 3) % ANIMS.length];
+            if (anim2 !== anim) {
+              var spec2 = makeSpec(LAYOUTS[li], THEMES[ti], anim2);
+              LIST.push({
+                id: "t" + li + "-" + ti + "b",
+                name: LAYOUTS[li].name + " " + THEMES[ti].name + " ٢",
+                cat: LAYOUTS[li].cat,
+                layout: LAYOUTS[li].id,
+                theme: THEMES[ti].id,
+                anim: anim2,
+                spec: spec2
+              });
+            }
+          }
+        }
+      }
+    })();
+
+    var CATS = ["الكل", "قوالبي"];
+    (function () {
+      var seen = {};
+      for (var i = 0; i < LIST.length; i++) {
+        if (!seen[LIST[i].cat]) { seen[LIST[i].cat] = 1; CATS.push(LIST[i].cat); }
+      }
+    })();
+
+    function byId(id) {
+      for (var i = 0; i < LIST.length; i++) if (LIST[i].id === id) return LIST[i];
+      return null;
+    }
+
+    // ---------- drawing ----------
+    function ease(p) { p = p < 0 ? 0 : p > 1 ? 1 : p; return 1 - Math.pow(1 - p, 3); }
+    function clamp01(p) { return p < 0 ? 0 : p > 1 ? 1 : p; }
+
+    function animState(t, dur, kind) {
+      var din = kind === "type" ? 0.9 : 0.55;
+      var p = ease(clamp01(t / din));
+      var pOut = ease(clamp01((dur - t) / 0.45));
+      return { p: p, out: pOut };
+    }
+
+    function rr(ctx, x, y, w, h, r) {
+      r = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      if (ctx.roundRect) { ctx.roundRect(x, y, w, h, r); return; }
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function archPath(ctx, x, y, w, h) {
+      var r = w / 2;
+      ctx.beginPath();
+      ctx.moveTo(x, y + h);
+      ctx.lineTo(x, y + r);
+      ctx.arc(x + w / 2, y + r, r, Math.PI, 0);
+      ctx.lineTo(x + w, y + h);
+      ctx.closePath();
+    }
+
+    function drawBg(ctx, W, H, spec) {
+      var g = ctx.createLinearGradient(0, 0, W * 0.35, H);
+      g.addColorStop(0, spec.bg.a);
+      g.addColorStop(1, spec.bg.b);
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    function drawDecor(ctx, W, H, spec, t, dur, phase) {
+      var d = spec.decor || [];
+      for (var i = 0; i < d.length; i++) {
+        var o = d[i];
+        if (phase === "post" && o.k !== "grad") continue;
+        if (phase === "pre" && o.k === "grad") continue;
+        var st = animState(t - 0.1 - i * 0.06, dur, "fade");
+        var a = (o.a == null ? 1 : o.a) * st.p * st.out;
+        if (a <= 0.002) continue;
+        ctx.save();
+        ctx.globalAlpha = a;
+        var cx = o.x * W, cy = o.y * H, w = (o.w || 0.2) * W, h = (o.h || 0.02) * H;
+        if (o.k === "grad") {
+          var g = ctx.createLinearGradient(0, o.y0 * H, 0, o.y1 * H);
+          g.addColorStop(0, "rgba(0,0,0,0)");
+          g.addColorStop(0.55, "rgba(0,0,0,.55)");
+          g.addColorStop(1, "rgba(0,0,0,.86)");
+          ctx.fillStyle = g;
+          ctx.fillRect(0, o.y0 * H, W, (o.y1 - o.y0) * H);
+        } else if (o.k === "bar") {
+          ctx.fillStyle = spec.acc;
+          ctx.fillRect(cx - w / 2, cy - h / 2, w * st.p, h);
+        } else if (o.k === "solidbar") {
+          ctx.fillStyle = spec.bg.b;
+          ctx.fillRect(cx - w / 2, cy - h / 2, w, h);
+          ctx.fillStyle = spec.acc;
+          ctx.fillRect(cx - w / 2, cy - h / 2, w, Math.max(2, H * 0.0035));
+        } else if (o.k === "line") {
+          ctx.strokeStyle = spec.line;
+          ctx.lineWidth = Math.max(1.2, H * 0.0022);
+          ctx.beginPath();
+          ctx.moveTo(cx - w / 2, cy);
+          ctx.lineTo(cx - w / 2 + w * st.p, cy);
+          ctx.stroke();
+        } else if (o.k === "circle") {
+          ctx.fillStyle = spec.acc;
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, (w / 2) * (0.85 + 0.15 * st.p), (h / 2) * (0.85 + 0.15 * st.p), 0, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (o.k === "ring") {
+          ctx.strokeStyle = spec.line;
+          ctx.lineWidth = Math.max(1.5, H * 0.0028);
+          rr(ctx, cx - w / 2, cy - h / 2, w, h, Math.min(w, h) * 0.16);
+          ctx.stroke();
+        } else if (o.k === "corner") {
+          ctx.strokeStyle = spec.acc;
+          ctx.lineWidth = Math.max(2, H * 0.0035);
+          var L2 = Math.min(w, h) * 0.16;
+          var x0 = cx - w / 2, y0 = cy - h / 2, x1 = cx + w / 2, y1 = cy + h / 2;
+          [[x0, y0, 1, 1], [x1, y0, -1, 1], [x0, y1, 1, -1], [x1, y1, -1, -1]].forEach(function (c) {
+            ctx.beginPath();
+            ctx.moveTo(c[0] + c[2] * L2, c[1]);
+            ctx.lineTo(c[0], c[1]);
+            ctx.lineTo(c[0], c[1] + c[3] * L2);
+            ctx.stroke();
+          });
+        } else if (o.k === "dots") {
+          ctx.fillStyle = spec.acc;
+          var n = 9;
+          for (var k = 0; k < n; k++) {
+            ctx.beginPath();
+            ctx.arc(cx - w / 2 + (w / (n - 1)) * k, cy, Math.max(1.5, H * 0.0035), 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else if (o.k === "stripe") {
+          ctx.fillStyle = spec.acc;
+          ctx.fillRect(cx - w / 2, cy - h / 2, w, h);
+        } else if (o.k === "blob") {
+          var grd = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(w, h) / 2);
+          grd.addColorStop(0, spec.acc);
+          grd.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.fillStyle = grd;
+          ctx.fillRect(cx - w, cy - h, w * 2, h * 2);
+        } else if (o.k === "diag") {
+          ctx.fillStyle = spec.bg.b;
+          ctx.beginPath();
+          ctx.moveTo(0, 0); ctx.lineTo(W, 0); ctx.lineTo(0, H * 0.62);
+          ctx.closePath(); ctx.fill();
+        } else if (o.k === "grid") {
+          ctx.strokeStyle = spec.acc;
+          ctx.lineWidth = Math.max(1, H * 0.0015);
+          var step = W / 8;
+          for (var gx = step; gx < W; gx += step) {
+            ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke();
+          }
+          for (var gy = step; gy < H; gy += step) {
+            ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
+    }
+
+    function drawSlot(ctx, W, H, spec, t, dur, drawMain) {
+      var s = spec.slot;
+      var x = s.x * W, y = s.y * H, w = s.w * W, h = s.h * H;
+      if (spec.tilt) {
+        ctx.save();
+        ctx.translate(x + w / 2, y + h / 2);
+        ctx.rotate(spec.tilt * Math.PI / 180);
+        ctx.translate(-(x + w / 2), -(y + h / 2));
+      }
+      // transition
+      var tr = spec.transition || "fade";
+      var pin = ease(clamp01(t / 0.5)), pout = ease(clamp01((dur - t) / 0.5));
+      var a = Math.min(pin, pout);
+      var dx = 0, dy = 0, sc = 1;
+      if (tr === "slide") { dx = (1 - pin) * w * 0.35; dy = -(1 - pout) * h * 0.18; }
+      else if (tr === "zoom") { sc = 0.9 + 0.1 * pin; sc *= 0.94 + 0.06 * pout; }
+      else if (tr === "wipe") { a = Math.min(1, Math.min(pin * 1.6, pout * 1.6)); }
+      // shadow
+      ctx.save();
+      ctx.globalAlpha = a;
+      ctx.shadowColor = "rgba(0,0,0,.45)";
+      ctx.shadowBlur = H * 0.03;
+      ctx.shadowOffsetY = H * 0.012;
+      ctx.fillStyle = "rgba(0,0,0,.9)";
+      if (spec.arch) archPath(ctx, x, y, w, h);
+      else if (spec.corner) {
+        var r = Math.min(w, h) * 0.18;
+        rr(ctx, x, y, w, h, 0);
+      } else rr(ctx, x, y, w, h, Math.min(w, h) * spec.radius);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.save();
+      ctx.globalAlpha = a;
+      if (spec.arch) archPath(ctx, x, y, w, h);
+      else if (spec.corner) {
+        var rc = Math.min(w, h) * 0.18;
+        ctx.beginPath();
+        ctx.moveTo(x + rc, y);
+        ctx.lineTo(x + w, y);
+        ctx.lineTo(x + w, y + h);
+        ctx.lineTo(x + rc, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - rc);
+        ctx.lineTo(x, y + rc);
+        ctx.quadraticCurveTo(x, y, x + rc, y);
+        ctx.closePath();
+      } else rr(ctx, x, y, w, h, Math.min(w, h) * spec.radius);
+      ctx.clip();
+      ctx.translate(x + w / 2 + dx, y + h / 2 + dy);
+      ctx.scale(sc, sc);
+      ctx.translate(-(x + w / 2), -(y + h / 2));
+      drawMain(ctx, x, y, w, h);
+      ctx.restore();
+
+      if (spec.frame) {
+        ctx.save();
+        ctx.globalAlpha = a * 0.9;
+        ctx.strokeStyle = spec.acc;
+        ctx.lineWidth = Math.max(2, W * 0.006);
+        rr(ctx, x - W * 0.012, y - W * 0.012, w + W * 0.024, h + W * 0.024, Math.min(w, h) * spec.radius + W * 0.01);
+        ctx.stroke();
+        ctx.restore();
+      }
+      if (spec.tilt) ctx.restore();
+    }
+
+    function fontFor(weight, size) {
+      return (weight >= 800 ? "800 " : weight >= 700 ? "700 " : weight >= 600 ? "600 " : "500 ") +
+        Math.round(size) + 'px EliteAr, "Cairo", "Noto Sans Arabic", system-ui, sans-serif';
+    }
+
+    function drawLayerText(ctx, W, H, spec, layer, tx, t, dur) {
+      var st = animState(t, dur, layer.anim);
+      var a = st.p * st.out;
+      if (a <= 0.004) return;
+      var size = Math.max(8, (tx.size || layer.size) * H);
+      var txt = String(tx.text == null ? layer.text : tx.text);
+      if (!txt) return;
+      var color = tx.color || (layer.role === "subtitle" ? spec.sub : layer.role === "badge" ? spec.ink : spec.txt);
+      var x = (tx.x == null ? layer.x : tx.x) * W;
+      var y = (tx.y == null ? layer.y : tx.y) * H;
+      ctx.save();
+      ctx.globalAlpha = a;
+      ctx.font = fontFor(layer.weight || 700, size);
+      ctx.textBaseline = "middle";
+      var align = layer.align === "left" ? "left" : layer.align === "right" ? "right" : "center";
+      ctx.textAlign = align;
+      ctx.direction = "rtl";
+
+      var off = 0, scale = 1;
+      if (layer.anim === "rise") off = (1 - st.p) * size * 1.1;
+      else if (layer.anim === "slide") off = (1 - st.p) * W * 0.12;
+      else if (layer.anim === "pop") scale = 0.72 + 0.28 * st.p;
+      var lines = txt.split("\n");
+      var lh = size * 1.22;
+      var maxW = (layer.maxw || 0.86) * W;
+      var shown = txt;
+      if (layer.anim === "type") {
+        var n = Math.ceil(st.p * txt.length);
+        shown = txt.slice(0, n);
+        lines = shown.split("\n");
+      }
+      ctx.translate(x, y + off);
+      if (scale !== 1) ctx.scale(scale, scale);
+
+      if (layer.style === "pill") {
+        var wmax = 0;
+        lines.forEach(function (ln) { wmax = Math.max(wmax, ctx.measureText(ln).width); });
+        var padX = size * 0.5, padY = size * 0.34;
+        ctx.save();
+        ctx.globalAlpha = a * 0.95;
+        ctx.fillStyle = spec.acc;
+        rr(ctx, -wmax / 2 - padX, -lh / 2 - padY + (lines.length - 1) * lh / 2, wmax + padX * 2, lh + padY * 2, (lh + padY * 2) / 2);
+        ctx.fill();
+        ctx.restore();
+        color = spec.ink;
+      } else if (layer.style === "outline") {
+        var wm = 0;
+        lines.forEach(function (ln) { wm = Math.max(wm, ctx.measureText(ln).width); });
+        ctx.strokeStyle = spec.acc;
+        ctx.lineWidth = Math.max(1.5, size * 0.055);
+        rr(ctx, -wm / 2 - size * 0.5, -lh / 2 - size * 0.3, wm + size, lh + size * 0.6, (lh + size * 0.6) / 2);
+        ctx.stroke();
+        color = spec.txt;
+      } else if (layer.style === "circle") {
+        var r2 = Math.max(size * 1.6, H * 0.06);
+        ctx.fillStyle = spec.acc;
+        ctx.beginPath();
+        ctx.arc(0, 0, r2, 0, Math.PI * 2);
+        ctx.fill();
+        color = spec.ink;
+      } else if (layer.style === "vtext") {
+        ctx.rotate(-Math.PI / 2);
+      } else if (layer.style === "onbar") {
+        color = spec.txt;
+      }
+      ctx.fillStyle = color;
+      if (layer.role === "title" || layer.role === "badge" || layer.role === "logo") {
+        ctx.shadowColor = "rgba(0,0,0,.35)";
+        ctx.shadowBlur = size * 0.18;
+        ctx.shadowOffsetY = size * 0.04;
+      }
+      var y0 = -(lines.length - 1) * lh / 2;
+      for (var i = 0; i < lines.length; i++) {
+        ctx.fillText(lines[i], 0, y0 + i * lh);
+      }
+      ctx.restore();
+    }
+
+    function render(ctx, W, H, spec, t, dur, opts) {
+      opts = opts || {};
+      var drawMain = opts.drawMain || function () {};
+      ctx.save();
+      drawBg(ctx, W, H, spec);
+      drawDecor(ctx, W, H, spec, t, dur, "pre");
+      drawSlot(ctx, W, H, spec, t, dur, drawMain);
+      drawDecor(ctx, W, H, spec, t, dur, "post");
+      if (opts.drawExtra) opts.drawExtra(ctx);
+      var layers = opts.layers || spec.layers;
+      // logo image replaces logo text when provided
+      for (var i = 0; i < layers.length; i++) {
+        var ly = layers[i];
+        var tx = opts.texts ? opts.texts[ly.role] : null;
+        if (ly.role === "logo" && opts.logoImg) {
+          var st = animState(t, dur, ly.anim);
+          ctx.save();
+          ctx.globalAlpha = st.p * st.out;
+          var lw = W * 0.20, lh2 = lw * (opts.logoImg.height / opts.logoImg.width);
+          if (lh2 > H * 0.08) { lh2 = H * 0.08; lw = lh2 * (opts.logoImg.width / opts.logoImg.height); }
+          try { ctx.drawImage(opts.logoImg, ly.x * W - lw / 2, ly.y * H - lh2 / 2, lw, lh2); } catch (e) {}
+          ctx.restore();
+          continue;
+        }
+        drawLayerText(ctx, W, H, spec, ly, tx || { text: ly.text, x: ly.x, y: ly.y, size: ly.size }, t, dur);
+      }
+      ctx.restore();
+    }
+
+    function thumb(spec, w, h, tSec) {
+      var c = document.createElement("canvas");
+      c.width = w; c.height = h;
+      var x = c.getContext("2d");
+      var dur = 6;
+      var t = tSec == null ? 2.4 : tSec;
+      render(x, w, h, spec, t, dur, {
+        drawMain: function (ctx, sx, sy, sw, sh) {
+          var g = ctx.createLinearGradient(sx, sy, sx + sw, sy + sh);
+          g.addColorStop(0, spec.bg.b);
+          g.addColorStop(0.5, spec.acc);
+          g.addColorStop(1, spec.bg.a);
+          ctx.fillStyle = g;
+          ctx.fillRect(sx, sy, sw, sh);
+          ctx.fillStyle = "rgba(255,255,255,.16)";
+          ctx.beginPath();
+          ctx.arc(sx + sw / 2, sy + sh / 2, Math.min(sw, sh) * 0.16, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "rgba(255,255,255,.92)";
+          var s2 = Math.min(sw, sh) * 0.075;
+          ctx.beginPath();
+          ctx.moveTo(sx + sw / 2 - s2 * 0.55, sy + sh / 2 - s2);
+          ctx.lineTo(sx + sw / 2 + s2 * 0.95, sy + sh / 2);
+          ctx.lineTo(sx + sw / 2 - s2 * 0.55, sy + sh / 2 + s2);
+          ctx.closePath();
+          ctx.fill();
+        }
+      });
+      try { return c.toDataURL("image/jpeg", 0.72); } catch (e) { return ""; }
+    }
+
+    return {
+      THEMES: THEMES, LAYOUTS: LAYOUTS, ANIMS: ANIMS, LIST: LIST, CATS: CATS,
+      byId: byId, makeSpec: makeSpec, render: render, thumb: thumb, DEF_TEXT: DEF_TEXT,
+      count: LIST.length
+    };
+  })();
   // src/main.js
   var $2 = (s, r = document) => r.querySelector(s);
   var $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -19014,7 +19745,7 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
     aspect: "9:16",
     texts: [],
     playhead: 0,
-    settings: { quality: "high", maxSide: 1080 },
+    settings: { quality: "high", maxSide: 1080, format: "mp4" },
     playing: false,
     raf: 0,
     panel: null,
@@ -19087,10 +19818,17 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
   }
   function setTab(name) {
     const isV = name === "video";
+    const isT = name === "tpl";
     $2("#tab-video").hidden = !isV;
-    $2("#tab-photo").hidden = isV;
+    $2("#tab-photo").hidden = isV || isT;
+    $2("#tab-tpl").hidden = !isT;
     $2("#tabVideoBtn").classList.toggle("active", isV);
-    $2("#tabPhotoBtn").classList.toggle("active", !isV);
+    $2("#tabPhotoBtn").classList.toggle("active", !isV && !isT);
+    $2("#tabTplBtn").classList.toggle("active", isT);
+    if (isT) {
+      renderGallery();
+      return;
+    }
     if (isV) {
       requestAnimationFrame(() => drawPreview());
     }
@@ -19856,7 +20594,7 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       pv.width = w;
       pv.height = h;
     }
-    $2("#stageEmpty").hidden = V.clips.length > 0;
+    $2("#stageEmpty").hidden = V.clips.length > 0 || !!V.tpl;
     $2("#badgeTime").hidden = !V.clips.length;
     fitStage();
   }
@@ -19882,6 +20620,10 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
     ctx.restore();
   }
   function drawFrame(ctx, W, H, clip, tLocal, gT, opts) {
+    if (V.tpl) {
+      drawTplFrame(ctx, W, H, clip, tLocal, gT, opts);
+      return;
+    }
     ctx.save();
     ctx.fillStyle = "#000";
     ctx.fillRect(0, 0, W, H);
@@ -19940,6 +20682,21 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
     const warn = $2("#stageWarn");
     if (!pos) {
       if (warn) warn.hidden = true;
+      if (V.tpl) {
+        const A0 = ASPECTS[V.aspect] || ASPECTS["9:16"];
+        const ar0 = A0.w / A0.h;
+        let w0 = cw, h0 = Math.round(cw / ar0);
+        if (h0 > ch) {
+          h0 = ch;
+          w0 = Math.round(ch * ar0);
+        }
+        const ox0 = Math.round((cw - w0) / 2), oy0 = Math.round((ch - h0) / 2);
+        pctx.save();
+        pctx.translate(ox0, oy0);
+        pctx.scale(w0 / A0.w, h0 / A0.h);
+        drawFrame(pctx, A0.w, A0.h, null, 0, V.playhead, {});
+        pctx.restore();
+      }
       return;
     }
     if (warn) warn.hidden = !pos.clip.dark;
@@ -20127,7 +20884,7 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
     sheet.hidden = false;
     sheet.innerHTML = "";
     if (wasHidden) setTimeout(() => sheet.scrollIntoView({ behavior: "smooth", block: "nearest" }), 60);
-    if (!clip && name !== "text") {
+    if (!clip && name !== "text" && name !== "tpl") {
       sheet.innerHTML = '<h4>\u0627\u062E\u062A\u0627\u0631 \u0645\u0642\u0637\u0639 \u0645\u0646 \u0627\u0644\u062A\u0627\u064A\u0645 \u0644\u0627\u064A\u0646 \u0627\u0644\u0623\u0648\u0644</h4><p class="hint">\u0627\u0636\u063A\u0637 \u0639\u0644\u0649 \u0623\u064A \u0645\u0642\u0637\u0639 \u0641\u064A \u0627\u0644\u062A\u0627\u064A\u0645 \u0644\u0627\u064A\u0646\u060C \u0648\u0628\u0639\u062F\u0647\u0627 \u0627\u062E\u062A\u0627\u0631 \u0627\u0644\u0623\u062F\u0627\u0629.</p>';
       return;
     }
@@ -20414,6 +21171,75 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       row.append(b);
       sheet.append(row);
     }
+    if (name === "tpl") {
+      sheet.append(head("\u0627\u0644\u0642\u0627\u0644\u0628", V.tpl ? V.tpl.name : "\u0645\u0641\u064A\u0634 \u0642\u0627\u0644\u0628 \u0645\u0637\u0628\u0651\u0642"));
+      if (!V.tpl) {
+        const h = document.createElement("p");
+        h.className = "hint";
+        h.textContent = "\u0627\u062E\u062A\u0627\u0631 \u0642\u0627\u0644\u0628 \u0645\u0646 \u0627\u0644\u0645\u0643\u062A\u0628\u0629 \u0648\u0647\u064A\u062A\u0639\u0645\u0644 \u0645\u0634\u0631\u0648\u0639 \u062C\u062F\u064A\u062F \u0628\u062E\u0627\u0646\u0627\u062A\u0647\u060C \u0648\u0628\u0639\u062F\u0647\u0627 \u062A\u0636\u064A\u0641 \u0645\u0642\u0627\u0637\u0639\u0643 \u0641\u064A \u0627\u0644\u062E\u0627\u0646\u0629 \u0627\u0644\u0631\u0626\u064A\u0633\u064A\u0629.";
+        sheet.append(h);
+      }
+      const row1 = document.createElement("div");
+      row1.className = "btn-row";
+      const bOpen = document.createElement("button");
+      bOpen.className = "btn gold";
+      bOpen.textContent = V.tpl ? "\u062A\u063A\u064A\u064A\u0631 \u0627\u0644\u0642\u0627\u0644\u0628" : "\u0627\u0641\u062A\u062D \u0645\u0643\u062A\u0628\u0629 \u0627\u0644\u0642\u0648\u0627\u0644\u0628";
+      bOpen.onclick = () => { tap(bOpen); setTab("tpl"); };
+      const bSave = document.createElement("button");
+      bSave.className = "btn";
+      bSave.textContent = "\u0627\u062D\u0641\u0638 \u0643\u0642\u0627\u0644\u0628";
+      bSave.onclick = () => { tap(bSave); saveAsTemplate(); };
+      row1.append(bOpen, bSave);
+      sheet.append(row1);
+      if (V.tpl) {
+        const row2 = document.createElement("div");
+        row2.className = "btn-row";
+        const bLogo = document.createElement("button");
+        bLogo.className = "btn";
+        bLogo.textContent = "\u0634\u0639\u0627\u0631 (\u0635\u0648\u0631\u0629)";
+        bLogo.onclick = () => { tap(bLogo); pickLogo(); };
+        const bNoTpl = document.createElement("button");
+        bNoTpl.className = "btn danger";
+        bNoTpl.textContent = "\u0625\u0644\u063A\u0627\u0621 \u0627\u0644\u0642\u0627\u0644\u0628";
+        bNoTpl.onclick = () => { tap(bNoTpl); removeTemplate(); openPanel("tpl"); };
+        row2.append(bLogo, bNoTpl);
+        sheet.append(row2);
+        const seg = document.createElement("div");
+        seg.className = "seg";
+        [["fade", "\u0641\u064A\u062F"], ["slide", "\u0627\u0646\u0632\u0644\u0627\u0642"], ["zoom", "\u0632\u0648\u0645"], ["wipe", "\u0645\u0633\u062D"]].forEach(([k, label]) => {
+          const b = document.createElement("button");
+          b.className = "btn" + ((V.tpl.spec.transition || "fade") === k ? " on" : "");
+          b.textContent = label;
+          b.onclick = () => {
+            tap(b);
+            V.tpl.spec.transition = k;
+            openPanel("tpl");
+            drawPreview();
+            saveProject();
+          };
+          seg.append(b);
+        });
+        sheet.append(head("\u0627\u0646\u062A\u0642\u0627\u0644 \u0628\u064A\u0646 \u0627\u0644\u0645\u0634\u0627\u0647\u062F"));
+        sheet.append(seg);
+        const list = document.createElement("div");
+        list.className = "list";
+        const ROLE_AR = { title: "\u0627\u0644\u0639\u0646\u0648\u0627\u0646", subtitle: "\u0627\u0644\u0648\u0635\u0641", badge: "\u0627\u0644\u0634\u0627\u0631\u0629", logo: "\u0627\u0644\u0634\u0639\u0627\u0631 \u0627\u0644\u0646\u0635\u064A" };
+        V.texts.filter((t) => t.tpl).forEach((t) => {
+          const li = document.createElement("div");
+          li.className = "li";
+          const sp = document.createElement("span");
+          sp.className = "grow";
+          sp.textContent = (ROLE_AR[t.role] || t.role) + ": " + (t.text || "\u2014");
+          const ed = document.createElement("button");
+          ed.textContent = "\u062A\u0639\u062F\u064A\u0644";
+          ed.onclick = () => { V.textSelId = t.id; openPanel("text"); };
+          li.append(sp, ed);
+          list.append(li);
+        });
+        sheet.append(head("\u062E\u0627\u0646\u0627\u062A \u0627\u0644\u0642\u0627\u0644\u0628", V.texts.filter((t) => t.tpl).length + " \u062E\u0627\u0646\u0629"));
+        sheet.append(list);
+      }
+    }
   }
   function splitAtPlayhead() {
     const pos = clipAt(V.playhead);
@@ -20546,26 +21372,43 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       if (phase) $2("#expPhase").textContent = phase;
     };
     try {
-      const blob = await exportVideo({
+      const xfmt = V.settings.format || "mp4";
+      const common = {
         clips: V.clips,
         texts: V.texts,
         aspect: V.aspect,
-        fps: 30,
         quality: V.settings.quality,
         maxSide: V.settings.maxSide,
         drawFrame,
         onProgress: (p, phase) => setP(clamp3(p, 0, 1), phase),
         shouldCancel: () => cancelFlag
-      });
-      const name = "elite-studio-" + (/* @__PURE__ */ new Date()).toISOString().slice(0, 10) + ".mp4";
+      };
+      let blob;
+      if (xfmt === "webm") {
+        blob = await exportWebM(Object.assign({}, common, { fps: 30 }));
+      } else if (xfmt === "gif") {
+        if (!ffWeb()) throw new Error("GIF \u0628\u064A\u062D\u062A\u0627\u062C ffmpeg \u0648\u0647\u0648 \u0645\u0634 \u0645\u062A\u0627\u062D \u0644\u0645\u0627 \u0627\u0644\u0628\u0631\u0646\u0627\u0645\u062C \u0645\u0641\u062A\u0648\u062D \u0643\u0645\u0644\u0641 \u0645\u0646 \u0627\u0644\u062C\u0647\u0627\u0632");
+        const mid = await exportVideo(Object.assign({}, common, { fps: 15, maxSide: Math.min(480, V.settings.maxSide || 480), audio: false }));
+        blob = await mp4ToGif(mid, setP, () => cancelFlag);
+      } else if (xfmt === "mov") {
+        if (!ffWeb()) throw new Error("MOV \u0628\u064A\u062D\u062A\u0627\u062C ffmpeg \u0648\u0647\u0648 \u0645\u0634 \u0645\u062A\u0627\u062D \u0644\u0645\u0627 \u0627\u0644\u0628\u0631\u0646\u0627\u0645\u062C \u0645\u0641\u062A\u0648\u062D \u0643\u0645\u0644\u0641 \u0645\u0646 \u0627\u0644\u062C\u0647\u0627\u0632");
+        const mid = await exportVideo(Object.assign({}, common, { fps: 30 }));
+        blob = await mp4ToMov(mid, setP, () => cancelFlag);
+      } else {
+        blob = await exportVideo(Object.assign({}, common, { fps: 30 }));
+      }
+      const ext = FMT_EXT[xfmt] || "mp4";
+      const name = "elite-studio-" + (/* @__PURE__ */ new Date()).toISOString().slice(0, 10) + "." + ext;
       const url2 = URL.createObjectURL(blob);
-      const poster = await posterFromBlob(blob, ASPECTS[V.aspect].w, ASPECTS[V.aspect].h);
+      const poster = ext === "gif" ? "" : await posterFromBlob(blob, ASPECTS[V.aspect].w, ASPECTS[V.aspect].h);
       const card2 = overlayCard(`
       <div class="done-ico"><svg viewBox="0 0 24 24"><path d="M4 12.5l5.2 5.2L20 6.5"/></svg></div>
       <h3>\u0627\u0644\u0641\u064A\u062F\u064A\u0648 \u062C\u0627\u0647\u0632</h3>
       <p>${fmt(total)} \u062B\u0627\u0646\u064A\u0629 \xB7 <span class="num-ltr">${ASPECTS[V.aspect].w}\xD7${ASPECTS[V.aspect].h}</span> \xB7 ${fmtSize2(blob.size)}</p>
-      <video id="doneVid" src="${url2}" poster="${poster}" controls playsinline preload="auto"
-        style="width:100%;border-radius:14px;margin-top:12px;background:#000"></video>
+      ${ext === "gif"
+        ? `<img src="${url2}" style="width:100%;border-radius:14px;margin-top:12px;background:#000">`
+        : `<video id="doneVid" src="${url2}" poster="${poster}" controls playsinline preload="auto"
+        style="width:100%;border-radius:14px;margin-top:12px;background:#000"></video>`}
       <div class="btn-row">
         <a class="btn gold" id="dlBtn" href="${url2}" download="${name}">\u062A\u0646\u0632\u064A\u0644 \u0627\u0644\u0641\u064A\u062F\u064A\u0648</a>
         <button class="btn" id="shareBtn">\u0645\u0634\u0627\u0631\u0643\u0629</button>
@@ -20581,7 +21424,7 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
         }
       }, { once: true });
       const shareBtn = $2("#shareBtn");
-      const file = new File([blob], name, { type: "video/mp4" });
+      const file = new File([blob], name, { type: blob.type || "video/mp4" });
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
         shareBtn.onclick = async () => {
           try {
@@ -20607,6 +21450,8 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
   function wire() {
     $2("#tabVideoBtn").onclick = () => setTab("video");
     $2("#tabPhotoBtn").onclick = () => setTab("photo");
+    const tplTabBtn = $2("#tabTplBtn");
+    if (tplTabBtn) tplTabBtn.onclick = () => setTab("tpl");
     $2("#playBtn").onclick = () => {
       V.playing ? stop() : play();
     };
@@ -20754,6 +21599,13 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
         <button data-s="1080">1080p</button><button data-s="720">720p</button><button data-s="480">480p</button>
       </div>
     </div>
+    <div class="set-block">
+      <div class="set-lbl">\u0635\u064A\u063A\u0629 \u0627\u0644\u062A\u0635\u062F\u064A\u0631</div>
+      <div class="seg" id="segF">
+        <button data-f="mp4">MP4</button><button data-f="webm">WEBM</button><button data-f="gif"${ffWeb() ? "" : " disabled"}>GIF</button><button data-f="mov"${ffWeb() ? "" : " disabled"}>MOV</button>
+      </div>
+      <p class="hint" id="fmtHint"></p>
+    </div>
     <div class="btn-row"><button class="btn ghost" id="setClose">\u0631\u062C\u0648\u0639</button></div>
     <div class="set-foot">Elite Studio \u2014 \u0627\u0644\u0625\u0635\u062F\u0627\u0631 <bdi dir="ltr">${arVer(window.__APP_VERSION)}</bdi></div>`);
     $2("#setClose").onclick = closeOverlay;
@@ -20794,6 +21646,33 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       if (!b) return;
       V.settings.maxSide = parseInt(b.dataset.s, 10) || 1080;
       segMark($2("#segS"), "s", V.settings.maxSide);
+      saveSoon();
+    };
+    segMark($2("#segF"), "f", V.settings.format || "mp4");
+    const fmtHint = () => {
+      const h = $2("#fmtHint");
+      if (!h) return;
+      const f = V.settings.format || "mp4";
+      if (!ffWeb()) {
+        h.textContent = "GIF \u0648MOV \u0645\u062D\u062A\u0627\u062C\u064A\u0646 \u0627\u0644\u0628\u0631\u0646\u0627\u0645\u062C \u064A\u0641\u062A\u062D \u0645\u0646 \u0644\u064A\u0646\u0643 (\u0623\u0648\u0646\u0644\u0627\u064A\u0646/\u0645\u062D\u0645\u0644) \u0639\u0634\u0627\u0646 ffmpeg \u064A\u0634\u062A\u063A\u0644. MP4 \u0648WEBM \u0634\u063A\u0627\u0644\u064A\u0646 \u0639\u0627\u062F\u064A.";
+      } else if (f === "gif") {
+        h.textContent = "GIF: 13 \u0625\u0637\u0627\u0631 \u0641\u064A \u0627\u0644\u062B\u0627\u0646\u064A\u0629\u060C \u0639\u0631\u0636 480px\u060C \u0645\u0646 \u063A\u064A\u0631 \u0635\u0648\u062A. \u0628\u064A\u062A\u0639\u0627\u0644\u062C \u0628\u0640ffmpeg.";
+      } else if (f === "mov") {
+        h.textContent = "MOV: H.264 + AAC \u0628\u0640ffmpeg \u0639\u0634\u0627\u0646 \u064A\u0641\u062A\u062D \u0639\u0644\u0649 iPhone/Mac.";
+      } else if (f === "webm") {
+        h.textContent = "WEBM (VP9): \u0628\u064A\u062A\u0633\u062C\u0651\u0644 \u0645\u0628\u0627\u0634\u0631 \u0628\u0646\u0641\u0633 \u0645\u062F\u0629 \u0627\u0644\u0641\u064A\u062F\u064A\u0648.";
+      } else {
+        h.textContent = "MP4 (H.264): \u0627\u0644\u0623\u0633\u0631\u0639 \u0648\u0627\u0644\u0623\u0643\u062B\u0631 \u062A\u0648\u0627\u0641\u0642\u064B\u0627 \u2014 \u0645\u0646 \u0627\u0644\u0645\u062D\u0648\u0644 \u0645\u0628\u0627\u0634\u0631\u0629.";
+      }
+    };
+    fmtHint();
+    $2("#segF").onclick = (e) => {
+      const b = e.target.closest("button");
+      if (!b || b.disabled) return;
+      V.settings.format = b.dataset.f;
+      segMark($2("#segF"), "f", V.settings.format);
+      fmtHint();
+      updateExportLabel();
       saveSoon();
     };
     if (opts.action) {
@@ -20924,7 +21803,8 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
         aspect: V.aspect,
         playhead: V.playhead,
         selId: V.selId,
-        settings: { quality: V.settings.quality, maxSide: V.settings.maxSide },
+        settings: { quality: V.settings.quality, maxSide: V.settings.maxSide, format: V.settings.format || "mp4" },
+        tpl: V.tpl ? { id: V.tpl.id, name: V.tpl.name, spec: V.tpl.spec, logoBlob: V.tpl.logoBlob || null } : null,
         texts: V.texts.map((t) => Object.assign({}, t)),
         clips: V.clips.map((c) => ({
           id: c.id,
@@ -20956,7 +21836,7 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
     } catch (e) {
       return;
     }
-    if (!data || !data.clips || !data.clips.length) return;
+    if (!data || (!data.clips || !data.clips.length) && !data.tpl) return;
     if (V.clips.length) return;
     restoring = true;
     try {
@@ -20993,14 +21873,32 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
         } catch (e) {
         }
       }
-      if (!V.clips.length) {
+      if (!V.clips.length && !data.tpl) {
         restoring = false;
         return;
       }
       V.aspect = data.aspect || "9:16";
       V.texts = Array.isArray(data.texts) ? data.texts : [];
-      V.settings = Object.assign({ quality: "high", maxSide: 1080 }, data.settings || {});
-      V.selId = data.selId && V.clips.some((c) => c.id === data.selId) ? data.selId : V.clips[0].id;
+      V.settings = Object.assign({ quality: "high", maxSide: 1080, format: "mp4" }, data.settings || {});
+      V.selId = data.selId && V.clips.some((c) => c.id === data.selId) ? data.selId : (V.clips[0] ? V.clips[0].id : null);
+      if (data.tpl && data.tpl.spec) {
+        V.tpl = { id: data.tpl.id, name: data.tpl.name, spec: data.tpl.spec, logoBlob: data.tpl.logoBlob || null, logoImg: null, logoUrl: "" };
+        V.aspect = data.tpl.spec.aspect || V.aspect;
+        if (data.tpl.logoBlob) {
+          try {
+            const lu = URL.createObjectURL(data.tpl.logoBlob);
+            const im = new Image();
+            im.onload = () => {
+              if (V.tpl) {
+                V.tpl.logoImg = im;
+                V.tpl.logoUrl = lu;
+                try { drawPreview(); } catch (e) {}
+              }
+            };
+            im.src = lu;
+          } catch (e) {}
+        }
+      }
       renderTimeline();
       syncAspect();
       updateTimeUI();
@@ -21011,6 +21909,540 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
     } finally {
       restoring = false;
     }
+  }
+  // ---------- export formats ----------
+  var FMT_LABEL = { mp4: "MP4", webm: "WEBM", gif: "GIF", mov: "MOV" };
+  var FMT_EXT = { mp4: "mp4", webm: "webm", gif: "gif", mov: "mov" };
+  function fmtName(f) {
+    return FMT_LABEL[f] || "MP4";
+  }
+  function updateExportLabel() {
+    var b = $2("#exportBtn span");
+    if (b) b.textContent = "\u062A\u0635\u062F\u064A\u0631 " + fmtName(V.settings.format || "mp4");
+  }
+  async function exportWebM(o) {
+    var size = ASPECTS[o.aspect] || ASPECTS["9:16"];
+    var short = Math.min(size.w, size.h);
+    var k = o.maxSide && o.maxSide < short ? o.maxSide / short : 1;
+    var W = Math.round(size.w * k / 2) * 2, H = Math.round(size.h * k / 2) * 2;
+    var total = totalDur(o.clips);
+    var cv = document.createElement("canvas");
+    cv.width = W; cv.height = H;
+    var cx = cv.getContext("2d", { alpha: false });
+    if (!cv.captureStream || !window.MediaRecorder) throw new Error("\u0627\u0644\u0645\u062A\u0635\u0641\u062D \u062F\u0647 \u0645\u0634 \u0628\u064A\u062F\u0639\u0645 \u062A\u0633\u062C\u064A\u0644 WEBM");
+    var mime = ["video/webm;codecs=vp9,opus", "video/webm;codecs=vp9", "video/webm;codecs=vp8,opus", "video/webm"].filter(function (m) {
+      try { return MediaRecorder.isTypeSupported(m); } catch (e) { return false; }
+    })[0];
+    if (!mime) throw new Error("WEBM \u0645\u0634 \u0645\u062F\u0639\u0648\u0645 \u0639\u0644\u0649 \u0627\u0644\u0645\u062A\u0635\u0641\u062D \u062F\u0647");
+    o.onProgress && o.onProgress(0.03, "\u062A\u062C\u0647\u064A\u0632 \u0627\u0644\u0635\u0648\u062A");
+    var audioBuf = null;
+    try { audioBuf = await buildAudio(o.clips, total, null); } catch (e) { audioBuf = null; }
+    var stream = cv.captureStream(30);
+    var ac = null, srcNode = null;
+    if (audioBuf && audioBuf.length) {
+      try {
+        ac = new (window.AudioContext || window.webkitAudioContext)();
+        var dest = ac.createMediaStreamDestination();
+        srcNode = ac.createBufferSource();
+        srcNode.buffer = audioBuf;
+        srcNode.connect(dest);
+        dest.stream.getAudioTracks().forEach(function (t) { stream.addTrack(t); });
+      } catch (e) { ac = null; }
+    }
+    var rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: o.quality === "low" ? 2500000 : o.quality === "medium" ? 5000000 : 8000000 });
+    var chunks = [];
+    rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+    var stopped = new Promise(function (res) { rec.onstop = res; });
+    rec.start(250);
+    if (srcNode) {
+      try { if (ac.state === "suspended") await ac.resume(); srcNode.start(ac.currentTime + 0.12); } catch (e) {}
+    }
+    var acc = 0;
+    try {
+      for (var ci = 0; ci < o.clips.length; ci++) {
+        var clip = o.clips[ci];
+        var dur = outDur(clip);
+        var el = clip.el;
+        try { el.muted = true; el.pause(); } catch (e) {}
+        try { el.currentTime = clip.in; } catch (e) {}
+        try { el.playbackRate = clip.speed || 1; } catch (e) {}
+        try { await el.play(); } catch (e) {}
+        var t0 = performance.now();
+        while (true) {
+          if (o.shouldCancel && o.shouldCancel()) throw new Error("__cancelled__");
+          var elt = (performance.now() - t0) / 1000;
+          if (elt >= dur) break;
+          o.drawFrame(cx, W, H, clip, elt, acc + elt, { exportMode: true });
+          o.onProgress && o.onProgress(0.06 + 0.88 * Math.min(1, (acc + elt) / total), "\u0628\u0646\u0633\u062C\u0651\u0644 WEBM\u2026");
+          await new Promise(function (r) { requestAnimationFrame(r); });
+        }
+        try { el.pause(); } catch (e) {}
+        acc += dur;
+      }
+      o.onProgress && o.onProgress(0.96, "\u0643\u062A\u0627\u0628\u0629 \u0627\u0644\u0645\u0644\u0641");
+      await new Promise(function (r) { setTimeout(r, 260); });
+    } finally {
+      try { if (rec.state !== "inactive") rec.stop(); } catch (e) {}
+      await stopped;
+      try { if (srcNode) srcNode.stop(); } catch (e) {}
+      try { if (ac) ac.close(); } catch (e) {}
+      stream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} });
+    }
+    o.onProgress && o.onProgress(1, "\u062A\u0645");
+    return new Blob(chunks, { type: "video/webm" });
+  }
+
+  async function ffTranscode(blob, args, outExt, onProgress, shouldCancel, pFrom, pTo) {
+    var inst = await getFF();
+    var stamp = Date.now();
+    var inName = "x" + stamp + ".mp4";
+    var outName = "x" + stamp + "." + outExt;
+    var onProg = function (e) {
+      if (onProgress) {
+        var p = e && typeof e.progress === "number" ? e.progress : 0;
+        onProgress(pFrom + (pTo - pFrom) * Math.max(0, Math.min(1, p)), "\u0645\u0639\u0627\u0644\u062C\u0629 \u0627\u0644\u0645\u0644\u0641\u2026");
+      }
+    };
+    inst.on("progress", onProg);
+    var watcher = null;
+    try {
+      var buf = new Uint8Array(await blob.arrayBuffer());
+      await inst.writeFile(inName, buf);
+      if (shouldCancel) {
+        watcher = setInterval(function () {
+          if (shouldCancel()) { try { killFF(); } catch (e) {} }
+        }, 400);
+      }
+      await inst.exec(["-i", inName].concat(args, [outName]));
+      var data = await inst.readFile(outName);
+      var bytes2 = data instanceof Uint8Array ? data : new Uint8Array(data);
+      var copy = new Uint8Array(bytes2.length);
+      copy.set(bytes2);
+      try { await inst.deleteFile(inName); } catch (e) {}
+      try { await inst.deleteFile(outName); } catch (e) {}
+      if (shouldCancel && shouldCancel()) throw new Error("__cancelled__");
+      return copy;
+    } finally {
+      if (watcher) clearInterval(watcher);
+      try { inst.off("progress", onProg); } catch (e) {}
+    }
+  }
+
+  async function mp4ToGif(mp4, onProgress, shouldCancel) {
+    var bytes2 = await ffTranscode(
+      mp4,
+      ["-vf", "fps=13,scale=480:-1:flags=lanczos,split[s0][s1];[s0]palettegen=max_colors=160:stats_mode=diff[p];[s1][p]paletteuse=dither=bayer:bayer_scale=3", "-loop", "0"],
+      "gif", onProgress, shouldCancel, 0.55, 0.98
+    );
+    return new Blob([bytes2], { type: "image/gif" });
+  }
+
+  async function mp4ToMov(mp4, onProgress, shouldCancel) {
+    var bytes2 = await ffTranscode(
+      mp4,
+      ["-c:v", "libx264", "-preset", "veryfast", "-crf", "22", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart"],
+      "mov", onProgress, shouldCancel, 0.72, 0.98
+    );
+    return new Blob([bytes2], { type: "video/quicktime" });
+  }
+
+  // ---------- templates: state, gallery, apply, save ----------
+  var TPL_KEY = "userTemplates";
+  var userTpls = [];
+  var GAL = { cat: "الكل", q: "", io: null, items: [], shown: 0 };
+
+  function tplTextLayers(spec) {
+    var out = [];
+    for (var i = 0; i < spec.layers.length; i++) {
+      var l = spec.layers[i];
+      out.push({
+        id: uid(), tpl: true, role: l.role, text: l.text,
+        x: l.x, y: l.y, size: Math.round(l.size * 1000) / 10,
+        color: null, start: 0, end: 1e6
+      });
+    }
+    return out;
+  }
+
+  function tplDrawClip(ctx, clip, x, y, w, h) {
+    if (!clip || !clip.el) {
+      ctx.save();
+      ctx.fillStyle = "rgba(255,255,255,.07)";
+      ctx.fillRect(x, y, w, h);
+      ctx.strokeStyle = "rgba(255,255,255,.35)";
+      ctx.lineWidth = Math.max(1.5, w * 0.008);
+      if (ctx.setLineDash) ctx.setLineDash([w * 0.02, w * 0.02]);
+      ctx.strokeRect(x + w * 0.02, y + h * 0.02, w * 0.96, h * 0.96);
+      if (ctx.setLineDash) ctx.setLineDash([]);
+      var cx = x + w / 2, cy = y + h / 2, s2 = Math.min(w, h) * 0.1;
+      ctx.fillStyle = "rgba(255,255,255,.5)";
+      ctx.beginPath();
+      ctx.moveTo(cx - s2 * 0.5, cy - s2);
+      ctx.lineTo(cx + s2 * 0.9, cy);
+      ctx.lineTo(cx - s2 * 0.5, cy + s2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.font = "600 " + Math.round(Math.min(w, h) * 0.055) + 'px EliteAr, "Cairo", system-ui, sans-serif';
+      ctx.fillStyle = "rgba(255,255,255,.62)";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("حط فيديوك هنا", cx, cy + s2 * 2.1);
+      ctx.restore();
+      return;
+    }
+    var src = clip.el, sw = clip.w, sh = clip.h;
+    if (clip.rotate) {
+      var r2 = ROT.draw(clip.el, clip.w, clip.h, clip.rotate);
+      src = r2.canvas; sw = r2.w; sh = r2.h;
+    }
+    var a = clip.adj;
+    var identity = !a || a.brightness === 1 && a.contrast === 1 && a.saturation === 1 && a.sharpness === 0;
+    var gl = src;
+    if (!identity) {
+      try { gl = GL.draw(src, sw, sh, a); } catch (e) { gl = src; }
+    }
+    var r = coverRect(sw, sh, w, h, clip.panX, clip.panY, 1);
+    ctx.imageSmoothingQuality = "high";
+    try {
+      ctx.drawImage(gl, r.sx, r.sy, r.sw, r.sh, x, y, w, h);
+    } catch (e) {
+      try { ctx.drawImage(src, 0, 0, w, h); } catch (e2) {}
+    }
+  }
+
+  function drawTplFrame(ctx, W, H, clip, tLocal, gT, opts) {
+    var spec = V.tpl.spec;
+    var dur = clip ? Math.max(0.6, outDur(clip)) : 6;
+    var t = clip ? Math.max(0, tLocal) : (gT || 0) % 6;
+    if (!V.playing && !(opts && opts.exportMode)) t = Math.max(t, 1.15);
+    var texts = {}, extra = [];
+    for (var i = 0; i < V.texts.length; i++) {
+      var tx = V.texts[i];
+      if (tx.tpl && tx.role) {
+        texts[tx.role] = { text: tx.text, x: tx.x, y: tx.y, size: (tx.size || 6) / 100, color: tx.color };
+      } else extra.push(tx);
+    }
+    TPL.render(ctx, W, H, spec, t, dur, {
+      texts: texts,
+      logoImg: V.tpl.logoImg || null,
+      drawMain: function (c, x, y, w, h) { tplDrawClip(c, clip, x, y, w, h); },
+      drawExtra: function (c) {
+        for (var k = 0; k < extra.length; k++) {
+          var e = extra[k];
+          if (gT < e.start - 1e-3 || gT > e.end + 1e-3) continue;
+          drawText(c, e, W, H);
+        }
+      }
+    });
+  }
+
+  function applyTemplate(tpl, skipAsk) {
+    var doIt = function () {
+      V.tpl = { id: tpl.id, name: tpl.name, spec: JSON.parse(JSON.stringify(tpl.spec)), logoBlob: null, logoImg: null, logoUrl: "" };
+      V.clips.forEach(function (c) { try { URL.revokeObjectURL(c.url); } catch (e) {} });
+      V.clips = [];
+      V.selId = null;
+      V.texts = tplTextLayers(V.tpl.spec);
+      V.textSelId = V.texts[0] ? V.texts[0].id : null;
+      V.aspect = tpl.spec.aspect || "9:16";
+      V.playhead = 0;
+      V.panel = null;
+      var sheet = $2("#sheet");
+      if (sheet) sheet.hidden = true;
+      $$(".tool").forEach(function (x) { x.classList.remove("active"); });
+      renderTimeline();
+      syncAspect();
+      updateTimeUI();
+      setTab("video");
+      requestAnimationFrame(function () { drawPreview(); });
+      saveProject();
+      toast("تم تطبيق قالب «" + tpl.name + "» — ضيف مقاطعك");
+    };
+    if (!skipAsk && V.clips.length) {
+      overlayCard(
+        '<h3>ابدأ مشروع جديد بالقالب؟</h3><p>المشروع الحالي فيه ' + arNum(V.clips.length) + ' مقطع — هيتم استبداله بمشروع جديد فاضي بالقالب ده.</p>' +
+        '<div class="btn-row"><button class="btn gold" id="tplGo">ابدأ بالقالب</button><button class="btn ghost" id="tplNo">إلغاء</button></div>'
+      );
+      $2("#tplGo").onclick = function () { closeOverlay(); doIt(); };
+      $2("#tplNo").onclick = closeOverlay;
+      return;
+    }
+    doIt();
+  }
+
+  function removeTemplate() {
+    V.tpl = null;
+    V.texts = V.texts.filter(function (t) { return !t.tpl; });
+    drawPreview();
+    saveProject();
+    toast("تم إلغاء القالب");
+  }
+
+  function tplCardEl(item, custom) {
+    var card = document.createElement("div");
+    card.className = "tpl-card";
+    card.setAttribute("role", "button");
+    card.tabIndex = 0;
+    card.dataset.id = item.id;
+    var img = document.createElement("img");
+    img.className = "tpl-thumb";
+    img.alt = item.name;
+    img.loading = "lazy";
+    var nm = document.createElement("div");
+    nm.className = "tpl-name";
+    nm.textContent = item.name;
+    var mt = document.createElement("div");
+    mt.className = "tpl-meta";
+    mt.textContent = item.cat;
+    card.append(img, nm, mt);
+    if (custom) {
+      var del = document.createElement("span");
+      del.className = "tpl-del";
+      del.textContent = "×";
+      del.title = "حذف القالب";
+      del.onclick = function (ev) {
+        ev.stopPropagation();
+        deleteUserTpl(item.id);
+      };
+      card.append(del);
+    }
+    card.onclick = function () { openTplPreview(item); };
+    return card;
+  }
+
+  function tplThumbFor(item) {
+    if (item._thumb) return item._thumb;
+    var url = TPL.thumb(item.spec, 180, 320, 2.6);
+    item._thumb = url;
+    return url;
+  }
+
+  function renderGallery() {
+    var grid = $2("#tplGrid");
+    if (!grid) return;
+    var q = GAL.q.trim().toLowerCase();
+    var list = [];
+    if (GAL.cat === "قوالبي") {
+      list = userTpls.map(function (u) {
+        return { id: u.id, name: u.name, cat: "قالبي", spec: u.spec, custom: true };
+      });
+    } else {
+      list = TPL.LIST.filter(function (t) {
+        if (GAL.cat !== "الكل" && t.cat !== GAL.cat) return false;
+        return true;
+      });
+    }
+    if (q) {
+      list = list.filter(function (t) {
+        var hay = (t.name + " " + t.cat + " " + (t.spec ? (t.spec.lname + " " + t.spec.thname + " " + t.spec.cat) : "")).toLowerCase();
+        return hay.indexOf(q) >= 0;
+      });
+    }
+    GAL.items = list;
+    if (GAL.io) { try { GAL.io.disconnect(); } catch (e) {} }
+    grid.innerHTML = "";
+    var frag = document.createDocumentFragment();
+    list.forEach(function (it) {
+      frag.appendChild(tplCardEl(it, !!it.custom));
+    });
+    grid.appendChild(frag);
+    var cnt = $2("#tplCount");
+    if (cnt) cnt.textContent = arNum(list.length) + " قالب";
+    var empty = $2("#tplEmpty");
+    if (empty) empty.hidden = list.length > 0;
+
+    if ("IntersectionObserver" in window) {
+      GAL.io = new IntersectionObserver(function (ents) {
+        ents.forEach(function (en) {
+          if (!en.isIntersecting) return;
+          var card = en.target;
+          var id = card.dataset.id;
+          var it = GAL.items.filter(function (x) { return x.id === id; })[0];
+          if (!it) return;
+          var img = card.querySelector("img");
+          if (img && !img.src) img.src = tplThumbFor(it);
+          GAL.io.unobserve(card);
+        });
+      }, { root: null, rootMargin: "300px" });
+      $$("#tplGrid .tpl-card").forEach(function (c) { GAL.io.observe(c); });
+    } else {
+      $$("#tplGrid .tpl-card").forEach(function (card) {
+        var it = GAL.items.filter(function (x) { return x.id === card.dataset.id; })[0];
+        if (it) card.querySelector("img").src = tplThumbFor(it);
+      });
+    }
+  }
+
+  function openTplPreview(item) {
+    var spec = item.spec;
+    overlayCard(
+      '<h3>' + item.name + '</h3><p>' + item.cat + (spec.thname ? " · ثيم " + spec.thname : "") + '</p>' +
+      '<canvas id="tplPv" width="270" height="480" style="width:100%;max-width:270px;border-radius:14px;margin:10px auto 0;display:block;background:#000"></canvas>' +
+      '<div class="btn-row"><button class="btn gold" id="tplUse">استخدم القالب</button><button class="btn ghost" id="tplCancel">رجوع</button></div>'
+    );
+    var cv = $2("#tplPv");
+    var cx = cv.getContext("2d");
+    var t0 = performance.now();
+    var run = true;
+    (function loop2() {
+      if (!run) return;
+      var t = ((performance.now() - t0) / 1000) % 6;
+      TPL.render(cx, cv.width, cv.height, spec, t, 6, {
+        drawMain: function (c, x, y, w, h) { tplDrawClip(c, null, x, y, w, h); }
+      });
+      requestAnimationFrame(loop2);
+    })();
+    $2("#tplUse").onclick = function () { run = false; closeOverlay(); applyTemplate(item); };
+    $2("#tplCancel").onclick = function () { run = false; closeOverlay(); };
+  }
+
+  async function loadUserTpls() {
+    try {
+      var arr = await idbGet(TPL_KEY);
+      userTpls = Array.isArray(arr) ? arr : [];
+    } catch (e) { userTpls = []; }
+    var chip = $2('#tplCats [data-cat="قوالبي"]');
+    if (chip) chip.textContent = "قوالبي (" + arNum(userTpls.length) + ")";
+  }
+
+  async function persistUserTpls() {
+    try { await idbPut(TPL_KEY, userTpls); } catch (e) {}
+  }
+
+  function deleteUserTpl(id) {
+    overlayCard('<h3>حذف القالب؟</h3><p>القالب هيتشال من مكتبتك.</p><div class="btn-row"><button class="btn danger" id="dYes">احذف</button><button class="btn ghost" id="dNo">إلغاء</button></div>');
+    $2("#dYes").onclick = async function () {
+      userTpls = userTpls.filter(function (u) { return u.id !== id; });
+      await persistUserTpls();
+      closeOverlay();
+      renderGallery();
+      toast("تم حذف القالب");
+    };
+    $2("#dNo").onclick = closeOverlay;
+  }
+
+  function specFromProject() {
+    var spec;
+    if (V.tpl) spec = JSON.parse(JSON.stringify(V.tpl.spec));
+    else {
+      spec = TPL.makeSpec(TPL.LAYOUTS[0], TPL.THEMES[0], "rise");
+      spec.bg = { a: "#0B1220", b: "#1D2E4A" };
+      spec.decor = [{ k: "grad", y0: 0.5, y1: 1, a: 1 }];
+      spec.slot = { x: 0, y: 0, w: 1, h: 1 };
+      spec.radius = 0;
+      spec.layers = [];
+    }
+    spec.aspect = V.aspect;
+    var layers = [];
+    for (var i = 0; i < V.texts.length; i++) {
+      var tx = V.texts[i];
+      var role = tx.role || (i === 0 ? "title" : i === 1 ? "subtitle" : "badge");
+      layers.push({
+        role: role, text: tx.text, x: tx.x, y: tx.y,
+        size: (tx.size || 6) / 100, weight: role === "title" ? 800 : 500,
+        align: "center", style: "plain", anim: role === "title" ? "rise" : "fade"
+      });
+    }
+    if (!layers.length) {
+      layers = [
+        { role: "title", text: "عنوان العرض", x: 0.5, y: 0.78, size: 0.07, weight: 800, align: "center", style: "plain", anim: "rise" },
+        { role: "subtitle", text: "اكتب وصف قصير", x: 0.5, y: 0.86, size: 0.03, weight: 500, align: "center", style: "plain", anim: "fade" }
+      ];
+    }
+    spec.layers = layers;
+    return spec;
+  }
+
+  function saveAsTemplate() {
+    overlayCard(
+      '<h3>احفظ مشروعك كقالب</h3><p>التخطيط والألوان والنصوص هيتحفظوا في مكتبتك وتقدر تستخدمهم تاني.</p>' +
+      '<input class="textin" id="tplName" placeholder="اسم القالب…" maxlength="40" style="margin-top:10px">' +
+      '<div class="btn-row"><button class="btn gold" id="tplSave">حفظ</button><button class="btn ghost" id="tplCancel2">إلغاء</button></div>'
+    );
+    var inp = $2("#tplName");
+    inp.value = V.tpl ? V.tpl.name : "قالبي " + arNum(userTpls.length + 1);
+    inp.focus();
+    $2("#tplCancel2").onclick = closeOverlay;
+    $2("#tplSave").onclick = async function () {
+      var name = (inp.value || "").trim() || "قالب";
+      var item = {
+        id: "u" + Date.now().toString(36),
+        name: name,
+        created: Date.now(),
+        spec: specFromProject(),
+        logoBlob: V.tpl && V.tpl.logoBlob ? V.tpl.logoBlob : null
+      };
+      userTpls.unshift(item);
+      await persistUserTpls();
+      closeOverlay();
+      GAL.cat = "قوالبي";
+      buildCats();
+      renderGallery();
+      setTab("tpl");
+      toast("اتحفظ في «قوالبي»");
+    };
+  }
+
+  function buildCats() {
+    var box = $2("#tplCats");
+    if (!box) return;
+    box.innerHTML = "";
+    TPL.CATS.forEach(function (c) {
+      var b = document.createElement("button");
+      b.className = "chip" + (GAL.cat === c ? " gold" : "");
+      b.dataset.cat = c;
+      b.textContent = c === "قوالبي" ? "قوالبي (" + arNum(userTpls.length) + ")" : c;
+      b.onclick = function () {
+        GAL.cat = c;
+        buildCats();
+        renderGallery();
+        var g = $2("#tplGrid");
+        if (g) window.scrollTo({ top: Math.max(0, g.offsetTop - 90), behavior: "smooth" });
+      };
+      box.append(b);
+    });
+  }
+
+  function initGallery() {
+    loadUserTpls().then(function () {
+      buildCats();
+      renderGallery();
+    });
+    var s = $2("#tplSearch");
+    if (s) {
+      var tm = 0;
+      s.oninput = function () {
+        clearTimeout(tm);
+        tm = setTimeout(function () { GAL.q = s.value; renderGallery(); }, 180);
+      };
+    }
+    var sv = $2("#saveTplBtn");
+    if (sv) sv.onclick = saveAsTemplate;
+  }
+
+  // logo picking inside the template panel
+  function pickLogo() {
+    var inp = document.createElement("input");
+    inp.type = "file";
+    inp.accept = "image/*";
+    inp.onchange = function () {
+      var f = inp.files && inp.files[0];
+      if (!f) return;
+      if (!V.tpl) return;
+      var url = URL.createObjectURL(f);
+      var im = new Image();
+      im.onload = function () {
+        V.tpl.logoBlob = f;
+        V.tpl.logoImg = im;
+        V.tpl.logoUrl = url;
+        drawPreview();
+        saveProject();
+        openPanel("tpl");
+        toast("تم وضع الشعار");
+      };
+      im.src = url;
+    };
+    inp.click();
   }
   function startApp() {
     try {
@@ -21031,6 +22463,11 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
     try {
       syncAspect();
       updateTimeUI();
+      updateExportLabel();
+    } catch (e) {
+    }
+    try {
+      initGallery();
     } catch (e) {
     }
     try {
