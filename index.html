@@ -803,7 +803,7 @@ input[type=range]::-webkit-slider-thumb{width:13px;height:13px;background:var(--
 <div class="toast" id="toast"><div></div></div>
 
 <script>
-window.__APP_VERSION='v1.8.3';
+window.__APP_VERSION='v1.8.4';
 (function(){function hide(){var s=document.getElementById('splash');if(!s)return;s.classList.add('gone');setTimeout(function(){try{s.remove()}catch(e){}},650);}
 setTimeout(hide,1700);window.addEventListener('error',function(){setTimeout(hide,50)});})();
 </script>
@@ -20430,6 +20430,8 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       "تمام": [null, "OK"],
       "متوفر تحديث جديد": [null, "A new update is available"],
       "تنزيل": [null, "Download"],
+      "تعذّر تنزيل التحديث — جرّب «تحديث قسري» من الإعدادات": [null, "Couldn't download the update — try Force update in Settings"],
+      "تعذّر تفعيل التحديث — جرّب «تحديث قسري» من الإعدادات": [null, "Couldn't activate the update — try Force update in Settings"],
       "الملف اتصنع على جهازك — مفيش حاجة اترفعت على أي سيرفر.": ["تم إنشاء الملف على جهازك — لم يُرفع أي شيء إلى أي سيرفر.", "The file was made on your device — nothing was uploaded to any server."],
       "دخول النص (اختار نص)": ["دخول النص (اختر نصًا)", "Text in (pick a text)"],
       "المشروع الحالي فيه ": [null, "The current project has "],
@@ -22720,7 +22722,7 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
         <button class="btn ghost" id="setForce">\u062A\u062D\u062F\u064A\u062B \u0642\u0633\u0631\u064A</button>
       </div>
       </div>
-      <p class="hint" id="verHint" style="margin-top:6px">${window.__latestVersion && window.__latestVersion !== window.__APP_VERSION ? T("يوجد إصدار أحدث (" + window.__latestVersion + ") — اضغط «تحديث قسري»", "A newer version (" + window.__latestVersion + ') is available - press "Force update"') : ""}</p>
+      <p class="hint" id="verHint" style="margin-top:6px">${window.__latestVersion && window.__latestVersion !== window.__APP_VERSION ? T("يوجد إصدار أحدث (" + window.__latestVersion + ") — اضغط «تنزيل» أو «تحقق من التحديثات»", "A newer version (" + window.__latestVersion + ') is available - press "Download" or "Check for updates"') : ""}</p>
     </div>
     <div class="set-row"><span>\u0645\u0633\u0627\u062D\u0629 \u0627\u0644\u062A\u062E\u0632\u064A\u0646 \u0627\u0644\u0645\u0633\u062A\u062E\u062F\u0645\u0629</span><bdi class="set-val" id="setStore">${st}</bdi></div>
     <div class="set-grid">
@@ -22839,10 +22841,10 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
     };
     if (opts.action) {
       $2("#updGo").onclick = () => {
-        if (!UPD.waiting) return;
-        activateWaiting(UPD.waiting, opts.version);
+        const btn = $2("#updGo");
+        btn.disabled = true;
         $2("#updMsg").innerHTML = T("بننزّل الإصدار الجديد… الصفحة هتعيد تحميل نفسها لوحدها.", "Downloading the new version… the page will reload by itself.");
-        $2("#updGo").disabled = true;
+        downloadUpdate(null, opts.version || window.__latestVersion || "");
       };
     }
     try { L10N.walk(card); } catch (e) {}
@@ -22854,18 +22856,10 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       return;
     }
     openSettings('<span class="spin"></span> ' + T("بندوّر على تحديث…", "Checking for updates…"));
-    let found = null, version = "";
-    try {
-      await UPD.reg.update();
-      found = await waitInstalled(UPD.reg);
-      if (found && found.state === "installed") {
-        version = await swVersion(found);
-        UPD.waiting = found;
-      }
-    } catch (e) {
-      found = null;
-    }
-    if (found && found.state === "installed") {
+    await probeVersion();
+    const version = window.__latestVersion || "";
+    const found = version && version !== window.__APP_VERSION ? { state: "installed" } : null;
+    if (found) {
       openSettings(
         T("يوجد إصدار أحدث من البرنامج", "A newer version is available") + ' <bdi dir="ltr" class="set-val">' + (version || "") + "</bdi>",
         { cls: "new", action: T("تنزيل وتفعيل التحديث", "Download and activate update"), version }
@@ -22873,6 +22867,49 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
     } else {
       openSettings(T("انت على آخر إصدار (", "You are on the latest version (") + '<bdi dir="ltr" class="set-val">' + window.__APP_VERSION + "</bdi>)", { cls: "ok" });
     }
+  }
+  function swMsg(type, extra, timeoutMs) {
+    return new Promise((res) => {
+      let done = false;
+      const fin = (v) => {
+        if (done) return;
+        done = true;
+        res(v);
+      };
+      const sw = navigator.serviceWorker && navigator.serviceWorker.controller;
+      if (!sw) return fin(null);
+      try {
+        const ch = new MessageChannel();
+        ch.port1.onmessage = (e) => fin(e.data || null);
+        sw.postMessage(Object.assign({ type: type }, extra || {}), [ch.port2]);
+      } catch (e) {
+        return fin(null);
+      }
+      setTimeout(() => fin(null), timeoutMs || 8000);
+    });
+  }
+  async function downloadUpdate(btn, version) {
+    if (btn) btn.disabled = true;
+    if (!navigator.serviceWorker || !navigator.serviceWorker.controller) {
+      location.reload();
+      return;
+    }
+    const got = await swMsg("FETCH_UPDATE", { version: version || "" }, 25000);
+    if (!got || !got.ok) {
+      if (btn) btn.disabled = false;
+      toast(T("تعذّر تنزيل التحديث — جرّب «تحديث قسري» من الإعدادات", "Couldn't download the update — try Force update in Settings"));
+      return;
+    }
+    const done = await swMsg("APPLY_UPDATE", {}, 12000);
+    if (!done || !done.ok) {
+      if (btn) btn.disabled = false;
+      toast(T("تعذّر تفعيل التحديث — جرّب «تحديث قسري» من الإعدادات", "Couldn't activate the update — try Force update in Settings"));
+      return;
+    }
+    try {
+      sessionStorage.setItem("es-updated", version || got.version || "1");
+    } catch (e) {}
+    location.reload();
   }
   function showUpdateBar(version) {
     const bar = $2("#updBar");
@@ -22911,29 +22948,12 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
     const go = $2("#updBarGo");
     const x = $2("#updBarX");
     if (go) {
-      go.onclick = () => {
-        go.disabled = true;
-        if (UPD.waiting) {
-          activateWaiting(UPD.waiting, (UPD.ready && UPD.ready.version) || "");
-        } else {
-          hardRefresh();
-        }
-      };
+      go.onclick = () => downloadUpdate(go, (UPD.ready && UPD.ready.version) || window.__latestVersion || "");
     }
     if (x) x.onclick = () => hideUpdateBar(true);
   }
   async function autoCheck() {
-    if (!UPD.reg) return;
-    try {
-      await UPD.reg.update();
-      const w = await waitInstalled(UPD.reg);
-      if (w && w.state === "installed") {
-        const v = await swVersion(w);
-        UPD.waiting = w;
-        showUpdateBar(v);
-      }
-    } catch (e) {
-    }
+    await probeVersion();
   }
   try {
     wireUpdateBar();
@@ -22965,7 +22985,18 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
     } catch (e) {
     }
     if (updated) setTimeout(() => toast("\u062A\u0645 \u0627\u0644\u062A\u062D\u062F\u064A\u062B" + (updated !== "1" ? " \u0625\u0644\u0649 " + updated : "")), 900);
+    try {
+      navigator.serviceWorker.ready.then((reg) => {
+        const sw = reg.active;
+        if (sw) sw.postMessage({ type: "SEED_SHELL", version: window.__APP_VERSION });
+      });
+    } catch (e) {}
     setTimeout(autoCheck, 3e3);
+    try {
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) probeVersion();
+      });
+    } catch (e) {}
   }
   var DB_NAME = "elite-studio";
   var DB_STORE = "project";
