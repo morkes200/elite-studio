@@ -68,7 +68,13 @@ input,textarea,select{font-family:inherit;font-size:14px;color:var(--ink)}
 .brand .mark::after{content:"";position:absolute;inset:6px;border-radius:4px;
   border:1.6px solid var(--gold);border-left-color:transparent;border-bottom-color:transparent;transform:rotate(45deg)}
 .brand-name{font-weight:700;font-size:16px;letter-spacing:.3px;color:var(--gold-3);white-space:nowrap}
-.hbtn.lang{width:auto;min-width:42px;padding:0 10px;font-size:12.5px;font-weight:700;letter-spacing:.4px}
+.hbtn.gear{width:auto;min-width:0;height:38px;padding:0 14px 0 12px;display:inline-flex;align-items:center;gap:8px;
+  border-radius:12px;background:var(--surface,#111C2E);border:1px solid var(--line,rgba(255,255,255,.12));
+  color:var(--ink,#EDF2F9);font-size:12.5px;font-weight:600;cursor:pointer;transition:background .16s,border-color .16s}
+.hbtn.gear:hover{background:var(--surface-2,#16233A);border-color:var(--line-strong,rgba(255,255,255,.2))}
+.hbtn.gear:active{transform:scale(.97)}
+.hbtn.gear svg{width:17px;height:17px;flex:0 0 auto}
+@media(max-width:520px){ .hbtn.gear span{display:none} .hbtn.gear{padding:0 10px} }
 .tabs{margin-inline-start:auto;display:flex;gap:4px;padding:4px;border-radius:14px;
   background:rgba(255,255,255,.05);border:1px solid var(--line-2)}
 .tab{padding:7px 16px;border-radius:10px;color:var(--muted);font-weight:600;position:relative;transition:color .2s}
@@ -554,6 +560,23 @@ main{padding:16px 20px 20px}
 .tl-empty{font-size:12.5px;color:var(--dim)}
 .clip{border-radius:10px;border:1px solid var(--line-strong)}
 .clip.selected{border-color:var(--accent);box-shadow:0 0 0 1px rgba(216,177,94,.45)}
+.tl-inner{position:relative;padding:8px 0 8px;box-sizing:border-box}
+.timeline{overflow-x:auto;overflow-y:hidden;padding:0;min-height:0;background:var(--panel);border-style:solid!important;border-color:var(--line)!important;user-select:none;-webkit-user-select:none;touch-action:pan-x}
+.tl-track{background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.045) 0 1px,transparent 1px 64px);background-position:10px 0;background-repeat:repeat-x;border-radius:8px}
+.timeline-wrap{user-select:none;-webkit-user-select:none}
+.tl-ruler{position:relative;height:19px;margin:0 0 6px;direction:ltr}
+.tl-tick{position:absolute;bottom:0;width:1px;height:5px;background:var(--line-strong);opacity:.85}
+.tl-tick.major{height:9px;background:var(--dim);opacity:1}
+.tl-lbl{position:absolute;top:0;transform:translateX(-50%);font-size:10px;line-height:1;color:var(--dim);font-variant-numeric:tabular-nums;letter-spacing:.2px;direction:ltr}
+.tl-track{display:flex;gap:0;align-items:stretch;direction:ltr;min-height:66px}
+.tl-ph{position:absolute;top:0;bottom:0;width:2px;background:linear-gradient(180deg,var(--gold-2),var(--gold));z-index:7;cursor:ew-resize;box-shadow:0 0 0 1px rgba(6,11,20,.45),0 0 12px rgba(216,177,94,.6)}
+.tl-ph-grip{position:absolute;top:0;left:-5px;width:12px;height:11px;background:var(--gold-2);clip-path:polygon(0 0,100% 0,50% 100%)}
+.clip .dur{position:absolute;bottom:5px;left:5px;font-size:10px;font-weight:700;color:#fff;background:rgba(8,14,24,.74);border:1px solid rgba(255,255,255,.16);padding:1px 5px;border-radius:5px;direction:ltr;font-variant-numeric:tabular-nums;line-height:1.35}
+.clip .fade{position:absolute;top:4px;left:4px;font-size:9px;font-weight:700;color:#101B2C;background:rgba(216,177,94,.85);padding:1px 4px;border-radius:4px}
+.clip .thumb.strip{background-size:100% 100%;background-repeat:no-repeat;background-position:center}
+.clip .handle{width:12px;background:linear-gradient(180deg,var(--gold-2),var(--gold));box-shadow:inset 0 0 0 1px rgba(0,0,0,.22)}
+.clip .handle::after{width:2px;height:20px;border-radius:2px;background:rgba(12,22,38,.7);box-shadow:3px 0 0 rgba(12,22,38,.3),-3px 0 0 rgba(12,22,38,.3)}
+.tl-empty{width:100%;padding:28px 14px}
 .timebar span{font-size:11px;color:var(--dim)}
 input[type=range]::-webkit-slider-runnable-track{height:3px;background:linear-gradient(90deg,var(--accent) var(--fill,0%),rgba(255,255,255,.1) var(--fill,0%))}
 input[type=range]::-webkit-slider-thumb{width:13px;height:13px;background:var(--accent);border:0;box-shadow:0 0 0 3px color-mix(in srgb,var(--bg) 70%,transparent)}
@@ -562,9 +585,33 @@ input[type=range]::-webkit-slider-thumb{width:13px;height:13px;background:var(--
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-l);box-shadow:var(--shadow);padding:20px}
 .card h3{font-size:17px;font-weight:800;color:var(--ink)}
 .card p{font-size:13px;color:var(--muted)}
-.set-lbl{font-size:11.5px;font-weight:700;letter-spacing:.3px;color:var(--dim)}
+.set-lbl{font-size:11.5px;font-weight:700;letter-spacing:.3px;color:var(--dim);text-align:start}
+.set-block{text-align:start}
+.set-row{text-align:start}
+.toast{z-index:64}
 .set-val{color:var(--ink)}
 .set-block{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
+#overlayCard.wide{width:min(760px,100%)}
+.set-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 26px;align-items:start}
+.set-grid .set-block{margin-bottom:0}
+@media (max-width:820px){.set-grid{grid-template-columns:1fr}.set-grid .set-block{margin-bottom:16px}#overlayCard.wide{width:min(460px,100%)}}
+#overlayCard.wide .card h3{font-size:15px;margin:0 0 2px}
+#overlayCard.wide .set-block{padding-top:10px;margin-top:10px}
+#overlayCard.wide .upd-msg{margin:6px 0 0;min-height:18px;font-size:12.5px;line-height:1.5}
+#overlayCard.wide .seg button{height:30px;font-size:12px}
+#overlayCard.wide .set-lbl{margin-bottom:6px}
+#overlayCard.wide .hint{font-size:11px;line-height:1.5;margin-top:4px}
+#overlayCard.wide .btn-row{margin-top:8px;padding:6px 0 6px}
+#overlayCard.wide .set-foot{margin-top:8px;padding-top:8px;font-size:11.5px}
+#overlayCard.wide .upd-block .btn-row{justify-content:stretch}
+#overlayCard.wide .upd-block .btn-row .btn{flex:1}
+#overlayCard.wide .fmt-block{grid-column:1/-1}
+#overlayCard.wide .upd-line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#overlayCard.wide .upd-line .upd-msg{flex:1 1 240px;margin:0}
+#overlayCard.wide .upd-block .btn-row.upd-btns{position:static;margin:0;padding:0;background:transparent;flex:0 0 auto;justify-content:flex-end}
+#overlayCard.wide .upd-block .btn-row.upd-btns .btn{flex:0 0 auto}
+#overlayCard.wide .set-foot{margin-top:6px;padding-top:6px}
+#overlayCard.wide .set-row{padding-top:8px;margin-top:8px}
 .toast div{background:var(--surface);border:1px solid var(--line);color:var(--ink);font-size:12.5px;border-radius:12px}
 /* ---- photo tab ---- */
 #tab-photo{grid-template-columns:232px minmax(0,1fr)}
@@ -588,7 +635,7 @@ input[type=range]::-webkit-slider-thumb{width:13px;height:13px;background:var(--
     <button class="tab active" data-tab="video" id="tabVideoBtn">فيديو</button>
     <button class="tab" data-tab="photo" id="tabPhotoBtn">صور</button>
   </nav>
-  <button class="hbtn" id="gearBtn" aria-label="الإعدادات">
+  <button class="hbtn gear" id="gearBtn" aria-label="الإعدادات"><span>الإعدادات</span>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
       <circle cx="12" cy="12" r="3"/>
       <path d="M12 2.6l1.3 2.1 2.4-.5.6 2.4 2.2 1-1 2.2 1.5 1.9-1.7 1.8.4 2.4-2.4.7-.8 2.3-2.4-.6-2.1 1.3-1.6-1.9-2.4-.1-.3-2.4L2.4 15l1-2.2L2 10.9l1.7-1.8L3.3 6.7l2.4-.7L6.5 3.7l2.4.6z"/>
@@ -736,7 +783,7 @@ input[type=range]::-webkit-slider-thumb{width:13px;height:13px;background:var(--
 <div class="toast" id="toast"><div></div></div>
 
 <script>
-window.__APP_VERSION='v1.8.1';
+window.__APP_VERSION='v1.8.2';
 (function(){function hide(){var s=document.getElementById('splash');if(!s)return;s.classList.add('gone');setTimeout(function(){try{s.remove()}catch(e){}},650);}
 setTimeout(hide,1700);window.addEventListener('error',function(){setTimeout(hide,50)});})();
 </script>
@@ -20096,6 +20143,26 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       "عالية": "High", "متوسطة": "Medium", "خفيفة": "Low",
       "مقاس التصدير الافتراضي": "Default export size", "صيغة التصدير": "Export format",
       "أنت على آخر إصدار": "You're on the latest version",
+      "الإصدار الحالي": "Current version", "تحديث قسري": "Force update",
+      "اللغة / Language": "Language",
+      "Elite Studio — الإصدار": "Elite Studio — version",
+      "· النسخة الشغّالة دلوقتي": "· running build",
+      "عربي": "Arabic", "النسخة الشغّالة دلوقتي": "running build",
+      "يوجد إصدار أحدث": "A newer version is available",
+      "تم التحديث": "Updated", "جاري البحث": "Checking",
+      "GIF وMOV محتاجين البرنامج يفتح من لينك (أونلاين/محمل) عشان ffmpeg يشتغل. MP4 وWEBM شغالين عادي.":
+        "GIF and MOV need the app opened from a link (online or installed) so ffmpeg can run. MP4 and WEBM always work.",
+      "GIF: 13 إطار في الثانية، عرض 480px، من غير صوت. بيتعالج بـffmpeg.":
+        "GIF: 13 fps, 480px wide, no audio. Processed with ffmpeg.",
+      "MOV: H.264 + AAC بـffmpeg عشان يفتح على iPhone/Mac.":
+        "MOV: H.264 + AAC via ffmpeg so it opens on iPhone/Mac.",
+      "WEBM (VP9): بيتسجّل مباشر بنفس مدة الفيديو.": "WEBM (VP9): recorded live, same length as the video.",
+      "MP4 (H.264): الأسرع والأكثر توافقًا — من المحول مباشرة.": "MP4 (H.264): fastest and most compatible — straight from the encoder.",
+      "تحديثات البرنامج": "App updates", "مساحة التخزين المستخدمة": "Storage used",
+      "تحقق من التحديثات": "Check for updates", "مفيش بيانات محفوظة": "No saved data",
+      "غير متاح": "Not available", "جاري التحقق": "Checking",
+      "جهازك مش بيدعم معاينة الألوان — التعديلات البصرية بتظهر في الملف المصدّر بس":
+        "Your device can't preview colour adjustments — visual edits appear in the exported file only",
       // photo tab
       "فتح صورة": "Open photo", "تصدير JPG": "Export JPG", "قص الصورة": "Crop photo",
       // misc
@@ -20127,8 +20194,10 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
         if (!origText.has(n)) origText.set(n, n.nodeValue);
         var raw = origText.get(n);
         if (cur === "en") {
-          var tr = dict(raw);
-          if (tr && n.nodeValue !== tr) n.nodeValue = tr;
+          var mm = String(raw).match(/^(\s*)([\s\S]*?)(\s*)$/);
+          var tr = dict(mm ? mm[2] : raw);
+          var out = tr ? (mm ? mm[1] + tr + mm[3] : tr) : raw;
+          if (n.nodeValue !== out) n.nodeValue = out;
         } else if (n.nodeValue !== raw) {
           n.nodeValue = raw;
         }
@@ -20160,6 +20229,10 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       var html = document.documentElement;
       html.setAttribute("lang", cur === "en" ? "en" : "ar");
       html.setAttribute("dir", cur === "en" ? "ltr" : "rtl");
+      if (document.body) {
+        document.body.setAttribute("dir", cur === "en" ? "ltr" : "rtl");
+        document.body.style.direction = cur === "en" ? "ltr" : "rtl";
+      }
       try { localStorage.setItem(KEY, cur); } catch (e) {}
       var b = document.getElementById("langBtn");
       if (b) b.textContent = cur === "en" ? "ع" : "EN";
@@ -20808,9 +20881,159 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
     toast(V.clips.length ? "\u062A\u0645 \u062D\u0630\u0641 \u0627\u0644\u0645\u0642\u0637\u0639" : "\u0627\u0644\u062A\u0627\u064A\u0645 \u0644\u0627\u064A\u0646 \u0641\u0627\u0636\u064A \u2014 \u0636\u064A\u0641 \u0645\u0642\u0627\u0637\u0639 \u0644\u0644\u0628\u062F\u0621");
     saveSoon();
   }
-  var PX_PER_SEC = 26;
+  var PX_PER_SEC = 64;
   function selClip() {
     return V.clips.find((c) => c.id === V.selId) || null;
+  }
+  var TL_PAD = 10;
+  function fmtTick(t) {
+    const s2 = Math.max(0, t);
+    const m = Math.floor(s2 / 60);
+    const r = Math.floor(s2 % 60 + 1e-6);
+    return m + ":" + (r < 10 ? "0" : "") + r;
+  }
+  function syncPlayhead() {
+    const ph = $2("#tlPh");
+    if (!ph) return;
+    const total = totalDur(V.clips);
+    ph.style.left = (TL_PAD + Math.round(clamp3(V.playhead, 0, total) * PX_PER_SEC)) + "px";
+  }
+  function renderRuler(inner, total) {
+    const ruler = document.createElement("div");
+    ruler.className = "tl-ruler";
+    const px = PX_PER_SEC;
+    const labelStep = px >= 56 ? 1 : px * 2 >= 56 ? 2 : px * 5 >= 56 ? 5 : 10;
+    const minor = px >= 32 ? 0.5 : 1;
+    for (let t = 0; t <= total + 1e-6; t += minor) {
+      const x = TL_PAD + Math.round(t * px);
+      const isMajor = Math.abs(t / labelStep - Math.round(t / labelStep)) < 1e-6;
+      const tick = document.createElement("i");
+      tick.className = "tl-tick" + (isMajor ? " major" : "");
+      tick.style.left = x + "px";
+      ruler.appendChild(tick);
+      if (isMajor) {
+        const lb = document.createElement("b");
+        lb.className = "tl-lbl";
+        lb.textContent = fmtTick(t);
+        lb.style.left = x + "px";
+        ruler.appendChild(lb);
+      }
+    }
+    const endTick = document.createElement("i");
+    endTick.className = "tl-tick major";
+    endTick.style.left = (TL_PAD + Math.round(total * px)) + "px";
+    ruler.appendChild(endTick);
+    inner.appendChild(ruler);
+  }
+  function wireTlSeek(inner) {
+    let dragging = false;
+    const toTime = (clientX) => {
+      const r = inner.getBoundingClientRect();
+      const x = clientX - r.left - TL_PAD;
+      return clamp3(x / PX_PER_SEC, 0, totalDur(V.clips));
+    };
+    inner.addEventListener("pointerdown", (e) => {
+      if (e.target.closest(".clip") || e.target.closest(".clip-del")) return;
+      dragging = true;
+      try {
+        inner.setPointerCapture(e.pointerId);
+      } catch (err) {
+      }
+      setPlayhead(toTime(e.clientX));
+      syncPlayhead();
+    });
+    inner.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      setPlayhead(toTime(e.clientX));
+      syncPlayhead();
+    });
+    const up = () => {
+      dragging = false;
+    };
+    inner.addEventListener("pointerup", up);
+    inner.addEventListener("pointercancel", up);
+  }
+  var STRIP_BUSY = false;
+  async function makeStrip(clip) {
+    let v = null;
+    try {
+      const cw = Math.max(56, Math.round(outDur(clip) * PX_PER_SEC));
+      const k = Math.max(3, Math.min(14, Math.round(cw / 30)));
+      v = document.createElement("video");
+      v.src = clip.url;
+      v.muted = true;
+      v.playsInline = true;
+      v.preload = "auto";
+      await new Promise((res) => {
+        let done = false;
+        const fin = () => {
+          if (done) return;
+          done = true;
+          res();
+        };
+        v.onloadeddata = fin;
+        v.onerror = fin;
+        setTimeout(fin, 3500);
+      });
+      if (!v.videoWidth || !v.videoHeight) return null;
+      const H = 62;
+      const ar = v.videoWidth / v.videoHeight;
+      const FW = Math.max(20, Math.round(H * ar));
+      const cv = document.createElement("canvas");
+      cv.width = FW * k;
+      cv.height = H;
+      const ctx = cv.getContext("2d");
+      const t0 = clip.in || 0;
+      const span = Math.max(0.05, (clip.out || clip.dur || 1) - t0);
+      const vDur = v.duration || span + t0;
+      for (let i = 0; i < k; i++) {
+        const t = Math.min(t0 + (span * (i + 0.5)) / k, Math.max(0, vDur - 0.05));
+        await seekTo(v, t);
+        try {
+          ctx.drawImage(v, i * FW, 0, FW, H);
+        } catch (err) {
+        }
+      }
+      ctx.fillStyle = "rgba(6,11,20,.55)";
+      for (let i = 1; i < k; i++) ctx.fillRect(i * FW, 0, 1, H);
+      const url = cv.toDataURL("image/jpeg", 0.6);
+      return url && url.length > 300 ? { url, fw: FW, k } : null;
+    } catch (e) {
+      return null;
+    } finally {
+      if (v) {
+        try {
+          v.removeAttribute("src");
+          v.load();
+        } catch (e) {
+        }
+      }
+    }
+  }
+  function applyStrip(clip, strip) {
+    const el = $2("#timeline") && $2("#timeline").querySelector('.clip[data-id="' + clip.id + '"] .thumb');
+    if (!el || !strip) return;
+    el.style.backgroundImage = "url(" + strip.url + ")";
+    el.classList.add("strip");
+  }
+  function ensureStrips() {
+    if (STRIP_BUSY) return;
+    const next = V.clips.find((c) => !c.strip && !c.stripFailed && c.url);
+    if (!next) return;
+    STRIP_BUSY = true;
+    makeStrip(next).then((strip) => {
+      STRIP_BUSY = false;
+      if (strip) {
+        next.strip = strip;
+        applyStrip(next, strip);
+      } else {
+        next.stripFailed = true;
+      }
+      ensureStrips();
+    }).catch(() => {
+      STRIP_BUSY = false;
+      next.stripFailed = true;
+    });
   }
   function renderTimeline() {
     const tl = $2("#timeline");
@@ -20820,7 +21043,15 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       tl.innerHTML = '<div class="tl-empty">\u0645\u0641\u064A\u0634 \u0645\u0642\u0627\u0637\u0639 \u0644\u0633\u0647 \u2014 \u0627\u0636\u063A\u0637 \xAB\u0625\u0636\u0627\u0641\u0629 \u0645\u0642\u0627\u0637\u0639\xBB</div>';
       return;
     }
-    let acc = 0;
+    const total = totalDur(V.clips);
+    const inner = document.createElement("div");
+    inner.className = "tl-inner";
+    inner.style.width = (TL_PAD * 2 + Math.max(260, Math.round(total * PX_PER_SEC))) + "px";
+    tl.appendChild(inner);
+    renderRuler(inner, total);
+    const track = document.createElement("div");
+    track.className = "tl-track";
+    inner.appendChild(track);
     V.clips.forEach((c, i) => {
       const d = outDur(c);
       const el = document.createElement("div");
@@ -20829,32 +21060,39 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       const cw = Math.max(56, Math.round(d * PX_PER_SEC));
       el.style.width = cw + "px";
       if (cw < 92) el.classList.add("narrow");
-      el.innerHTML = `<div class="thumb" style="background-image:url(${c.thumb})"></div><div class="veil"></div>
+      el.innerHTML = `<div class="thumb"></div><div class="veil"></div>
+       <div class="dur">${fmt(d)}</div>
        ${c.speed !== 1 ? `<div class="spd">${c.speed}\xD7</div>` : ""}
-       <div class="meta"><span>${fmt(d)}</span><span>${c.fadeIn || c.fadeOut ? "\u0641\u064A\u062F" : ""}</span></div>`;
+       ${c.fadeIn || c.fadeOut ? `<div class="fade">\u0641\u064A\u062F</div>` : ""}`;
+      const th = el.querySelector(".thumb");
+      if (c.strip) {
+        th.style.backgroundImage = "url(" + c.strip.url + ")";
+        th.classList.add("strip");
+      } else if (c.thumb) {
+        th.style.backgroundImage = "url(" + c.thumb + ")";
+      }
       if (c.id === V.selId) {
         const hl = document.createElement("div");
         hl.className = "handle l";
         const hr = document.createElement("div");
         hr.className = "handle r";
-        const dl = document.createElement("button");
-        dl.className = "clip-del";
-        dl.setAttribute("aria-label", "\u062D\u0630\u0641 \u0627\u0644\u0645\u0642\u0637\u0639");
-        dl.innerHTML = '<svg viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9.5 7V4.8h5V7"/><path d="M6.4 7l.9 12.2h9.4L17.6 7"/><path d="M10.2 11v5M13.8 11v5"/></svg>';
-        dl.onclick = (ev) => {
-          ev.stopPropagation();
-          confirmDelete(c);
-        };
-        el.append(hl, hr, dl);
+        el.append(hl, hr);
         wireTrim(hl, c, "in");
         wireTrim(hr, c, "out");
       }
       wireClip(el, c, i);
-      tl.appendChild(el);
-      acc += d;
+      track.appendChild(el);
     });
+    const ph = document.createElement("div");
+    ph.className = "tl-ph";
+    ph.id = "tlPh";
+    ph.innerHTML = '<span class="tl-ph-grip"></span>';
+    inner.appendChild(ph);
+    wireTlSeek(inner);
+    syncPlayhead();
+    ensureStrips();
     syncDelBtn();
-    const sel = tl.querySelector(".clip.selected");
+    const sel = track.querySelector(".clip.selected");
     if (sel) tl.scrollLeft = sel.offsetLeft - tl.clientWidth / 2 + sel.offsetWidth / 2;
   }
   function syncDelBtn() {
@@ -20869,7 +21107,7 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       const w = Math.max(56, Math.round(outDur(c) * PX_PER_SEC));
       el.style.width = w + "px";
       el.classList.toggle("narrow", w < 92);
-      const m = el.querySelector(".meta span");
+      const m = el.querySelector(".dur");
       if (m) m.textContent = fmt(outDur(c));
     });
   }
@@ -20968,6 +21206,8 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
     const up = () => {
       if (!active) return;
       active = false;
+      clip.strip = null;
+      clip.stripFailed = false;
       renderTimeline();
       if (V.panel === "trim") openPanel("trim");
       setPlayhead(clipStart(clip) + (which === "in" ? 0 : outDur(clip)));
@@ -21235,6 +21475,9 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
     const sc = $2("#scrub");
     sc.value = total > 0 ? Math.round(V.playhead / total * 1e3) : 0;
     sc.style.setProperty("--fill", (total > 0 ? V.playhead / total * 100 : 0) + "%");
+    try {
+      syncPlayhead();
+    } catch (e) {}
   }
   function pauseOthers(keep) {
     V.clips.forEach((c) => {
@@ -21850,7 +22093,14 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
     toast("\u062A\u0645 \u062D\u0630\u0641 \u0627\u0644\u0645\u0642\u0637\u0639");
   }
   function overlayCard(html) {
+    setTimeout(() => {
+      try {
+        const c = $2("#overlayCard");
+        if (c) L10N.walk(c);
+      } catch (e) {}
+    }, 0);
     $2("#overlay").hidden = false;
+    $2("#overlayCard").classList.remove("wide");
     $2("#overlayCard").innerHTML = html;
     return $2("#overlayCard");
   }
@@ -22149,16 +22399,20 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
     } catch (e) {}
   }
   function arVer(v) {
-    return String(v || "").replace(/^v/i, "").replace(/[0-9]/g, (d) => "\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669"[d]);
+    return String(v || "").replace(/^v/i, "").replace(/[0-9]/g, (d) => "٠١٢٣٤٥٦٧٨٩"[d]);
+  }
+  function T(ar, en) {
+    return L10N.lang === "en" ? en : ar;
   }
   async function storageText() {
     try {
-      if (!navigator.storage || !navigator.storage.estimate) return "\u063A\u064A\u0631 \u0645\u062A\u0627\u062D";
+      if (!navigator.storage || !navigator.storage.estimate) return T("غير متاح", "Not available");
       const e = await navigator.storage.estimate();
       const used = e.usage || 0;
-      return used > 0 ? arNum(mb(used)) + " \u0645\u064A\u062C\u0627" : "\u0645\u0641\u064A\u0634 \u0628\u064A\u0627\u0646\u0627\u062A \u0645\u062D\u0641\u0648\u0638\u0629";
+      if (used <= 0) return L10N.lang === "en" ? "No saved data" : "\u0645\u0641\u064A\u0634 \u0628\u064A\u0627\u0646\u0627\u062A \u0645\u062D\u0641\u0648\u0638\u0629";
+      return L10N.lang === "en" ? mb(used) + " MB" : arNum(mb(used)) + " \u0645\u064A\u062C\u0627";
     } catch (e) {
-      return "\u063A\u064A\u0631 \u0645\u062A\u0627\u062D";
+      return T("غير متاح", "Not available");
     }
   }
   function segMark(root, attr, val) {
@@ -22170,17 +22424,20 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
     const st = await storageText();
     const card = overlayCard(`
     <h3>\u0627\u0644\u0625\u0639\u062F\u0627\u062F\u0627\u062A</h3>
-    <div class="set-block">
+    <div class="set-block upd-block">
       <div class="set-lbl">\u062A\u062D\u062F\u064A\u062B\u0627\u062A \u0627\u0644\u0628\u0631\u0646\u0627\u0645\u062C</div>
-      <div class="upd-msg ${opts.cls || ""}" id="updMsg">${status || '\u0627\u0644\u0625\u0635\u062F\u0627\u0631 \u0627\u0644\u062D\u0627\u0644\u064A <bdi dir="ltr" class="set-val">' + window.__APP_VERSION + "</bdi>"}</div>
+      <div class="upd-line">
+      <div class="upd-msg ${opts.cls || ""}" id="updMsg">${status || T("الإصدار الحالي", "Current version") + ' <bdi dir="ltr" class="set-val">' + window.__APP_VERSION + "</bdi>"}</div>
       ${opts.action ? `<button class="btn gold" id="updGo">${opts.action}</button>` : ""}
-      <div class="btn-row" style="margin-top:8px">
+      <div class="btn-row upd-btns">
         <button class="btn" id="setCheck">\u062A\u062D\u0642\u0642 \u0645\u0646 \u0627\u0644\u062A\u062D\u062F\u064A\u062B\u0627\u062A</button>
         <button class="btn ghost" id="setForce">\u062A\u062D\u062F\u064A\u062B \u0642\u0633\u0631\u064A</button>
       </div>
-      <p class="hint" id="verHint" style="margin-top:6px">${window.__latestVersion && window.__latestVersion !== window.__APP_VERSION ? "\u064A\u0648\u062C\u062F \u0625\u0635\u062F\u0627\u0631 \u0623\u062D\u062F\u062B (" + window.__latestVersion + ") \u2014 \u0627\u0636\u063A\u0637 \u00AB\u062A\u062D\u062F\u064A\u062B \u0642\u0633\u0631\u064A\u00BB" : ""}</p>
+      </div>
+      <p class="hint" id="verHint" style="margin-top:6px">${window.__latestVersion && window.__latestVersion !== window.__APP_VERSION ? T("يوجد إصدار أحدث (" + window.__latestVersion + ") — اضغط «تحديث قسري»", "A newer version (" + window.__latestVersion + ') is available - press "Force update"') : ""}</p>
     </div>
     <div class="set-row"><span>\u0645\u0633\u0627\u062D\u0629 \u0627\u0644\u062A\u062E\u0632\u064A\u0646 \u0627\u0644\u0645\u0633\u062A\u062E\u062F\u0645\u0629</span><bdi class="set-val" id="setStore">${st}</bdi></div>
+    <div class="set-grid">
     <div class="set-block">
       <div class="set-lbl">\u0627\u0644\u0644\u063a\u0629 / Language</div>
       <div class="seg" id="segL">
@@ -22205,15 +22462,17 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
         <button data-s="1080">1080p</button><button data-s="720">720p</button><button data-s="480">480p</button>
       </div>
     </div>
-    <div class="set-block">
+    <div class="set-block fmt-block">
       <div class="set-lbl">\u0635\u064A\u063A\u0629 \u0627\u0644\u062A\u0635\u062F\u064A\u0631</div>
       <div class="seg" id="segF">
         <button data-f="mp4">MP4</button><button data-f="webm">WEBM</button><button data-f="gif"${ffWeb() ? "" : " disabled"}>GIF</button><button data-f="mov"${ffWeb() ? "" : " disabled"}>MOV</button>
       </div>
       <p class="hint" id="fmtHint"></p>
     </div>
+    </div>
     <div class="btn-row"><button class="btn ghost" id="setClose">\u0631\u062C\u0648\u0639</button></div>
-    <div class="set-foot">Elite Studio \u2014 \u0627\u0644\u0625\u0635\u062F\u0627\u0631 <bdi dir="ltr">${arVer(window.__APP_VERSION)}</bdi> \u00B7 \u0627\u0644\u0646\u0633\u062E\u0629 \u0627\u0644\u0634\u063A\u0651\u0627\u0644\u0629 \u062F\u0644\u0648\u0642\u062A\u064A</div>`);
+    <div class="set-foot">Elite Studio — ${T("الإصدار", "version")} <bdi dir="ltr">${L10N.lang === "en" ? window.__APP_VERSION : arVer(window.__APP_VERSION)}</bdi> · ${T("النسخة الشغّالة دلوقتي", "the build running now")}</div>`);
+    card.classList.add("wide");
     $2("#setClose").onclick = closeOverlay;
     $2("#setCheck").onclick = () => {
       $2("#setCheck").disabled = true;
@@ -22271,15 +22530,15 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       if (!h) return;
       const f = V.settings.format || "mp4";
       if (!ffWeb()) {
-        h.textContent = "GIF \u0648MOV \u0645\u062D\u062A\u0627\u062C\u064A\u0646 \u0627\u0644\u0628\u0631\u0646\u0627\u0645\u062C \u064A\u0641\u062A\u062D \u0645\u0646 \u0644\u064A\u0646\u0643 (\u0623\u0648\u0646\u0644\u0627\u064A\u0646/\u0645\u062D\u0645\u0644) \u0639\u0634\u0627\u0646 ffmpeg \u064A\u0634\u062A\u063A\u0644. MP4 \u0648WEBM \u0634\u063A\u0627\u0644\u064A\u0646 \u0639\u0627\u062F\u064A.";
+        h.textContent = T("GIF وMOV محتاجين البرنامج يفتح من لينك (أونلاين/محمل) عشان ffmpeg يشتغل. MP4 وWEBM شغالين عادي.", "GIF and MOV need the app opened from a link (online or uploaded) so ffmpeg can run. MP4 and WEBM work either way.");
       } else if (f === "gif") {
-        h.textContent = "GIF: 13 \u0625\u0637\u0627\u0631 \u0641\u064A \u0627\u0644\u062B\u0627\u0646\u064A\u0629\u060C \u0639\u0631\u0636 480px\u060C \u0645\u0646 \u063A\u064A\u0631 \u0635\u0648\u062A. \u0628\u064A\u062A\u0639\u0627\u0644\u062C \u0628\u0640ffmpeg.";
+        h.textContent = T("GIF: 13 إطار في الثانية، عرض 480px، من غير صوت. بيتعالج بـffmpeg.", "GIF: 13 frames per second, 480px wide, no sound. Processed with ffmpeg.");
       } else if (f === "mov") {
-        h.textContent = "MOV: H.264 + AAC \u0628\u0640ffmpeg \u0639\u0634\u0627\u0646 \u064A\u0641\u062A\u062D \u0639\u0644\u0649 iPhone/Mac.";
+        h.textContent = T("MOV: H.264 + AAC بـffmpeg عشان يفتح على iPhone/Mac.", "MOV: H.264 + AAC through ffmpeg so it opens on iPhone/Mac.");
       } else if (f === "webm") {
-        h.textContent = "WEBM (VP9): \u0628\u064A\u062A\u0633\u062C\u0651\u0644 \u0645\u0628\u0627\u0634\u0631 \u0628\u0646\u0641\u0633 \u0645\u062F\u0629 \u0627\u0644\u0641\u064A\u062F\u064A\u0648.";
+        h.textContent = T("WEBM (VP9): بيتسجّل مباشر بنفس مدة الفيديو.", "WEBM (VP9): recorded live at the same length as the video.");
       } else {
-        h.textContent = "MP4 (H.264): \u0627\u0644\u0623\u0633\u0631\u0639 \u0648\u0627\u0644\u0623\u0643\u062B\u0631 \u062A\u0648\u0627\u0641\u0642\u064B\u0627 \u2014 \u0645\u0646 \u0627\u0644\u0645\u062D\u0648\u0644 \u0645\u0628\u0627\u0634\u0631\u0629.";
+        h.textContent = T("MP4 (H.264): الأسرع والأكثر توافقًا — من المحول مباشرة.", "MP4 (H.264): fastest and most compatible, straight from the encoder.");
       }
     };
     fmtHint();
@@ -22296,18 +22555,19 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       $2("#updGo").onclick = () => {
         if (!UPD.waiting) return;
         activateWaiting(UPD.waiting, opts.version);
-        $2("#updMsg").innerHTML = "\u0628\u0646\u0646\u0632\u0651\u0644 \u0627\u0644\u0625\u0635\u062F\u0627\u0631 \u0627\u0644\u062C\u062F\u064A\u062F\u2026 \u0627\u0644\u0635\u0641\u062D\u0629 \u0647\u062A\u0639\u064A\u062F \u062A\u062D\u0645\u064A\u0644 \u0646\u0641\u0633\u0647\u0627 \u0644\u0648\u062D\u062F\u0647\u0627.";
+        $2("#updMsg").innerHTML = T("بننزّل الإصدار الجديد… الصفحة هتعيد تحميل نفسها لوحدها.", "Downloading the new version… the page will reload by itself.");
         $2("#updGo").disabled = true;
       };
     }
+    try { L10N.walk(card); } catch (e) {}
     return card;
   }
   async function checkNow() {
     if (!UPD.reg) {
-      openSettings("\u0627\u0644\u062A\u062D\u062F\u064A\u062B\u0627\u062A \u0628\u062A\u0634\u062A\u063A\u0644 \u0644\u0645\u0627 \u0627\u0644\u062A\u0637\u0628\u064A\u0642 \u064A\u0641\u062A\u062D \u0645\u0646 \u0627\u0644\u0644\u064A\u0646\u0643. \u0627\u0644\u0646\u0633\u062E\u0629 \u0627\u0644\u0645\u0641\u062A\u0648\u062D\u0629 \u062F\u0644\u0648\u0642\u062A\u064A \u0645\u0644\u0641 \u0645\u062D\u0644\u064A\u060C \u0641\u0645\u0641\u064A\u0634 \u062A\u062D\u062F\u064A\u062B \u062A\u0644\u0642\u0627\u0626\u064A.");
+      openSettings(T("التحديثات بتشتغل لما التطبيق يفتح من اللينك. النسخة المفتوحة دلوقتي ملف محلي، فمفيش تحديث تلقائي.", "Updates work when the app is opened from its link. The copy open now is a local file, so there is no automatic update."));
       return;
     }
-    openSettings('<span class="spin"></span> \u0628\u0646\u062F\u0648\u0651\u0631 \u0639\u0644\u0649 \u062A\u062D\u062F\u064A\u062B\u2026');
+    openSettings('<span class="spin"></span> ' + T("بندوّر على تحديث…", "Checking for updates…"));
     let found = null, version = "";
     try {
       await UPD.reg.update();
@@ -22321,11 +22581,11 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
     }
     if (found && found.state === "installed") {
       openSettings(
-        '\u064A\u0648\u062C\u062F \u0625\u0635\u062F\u0627\u0631 \u0623\u062D\u062F\u062B \u0645\u0646 \u0627\u0644\u0628\u0631\u0646\u0627\u0645\u062C <bdi dir="ltr" class="set-val">' + (version || "") + "</bdi>",
-        { cls: "new", action: "\u062A\u0646\u0632\u064A\u0644 \u0648\u062A\u0641\u0639\u064A\u0644 \u0627\u0644\u062A\u062D\u062F\u064A\u062B", version }
+        T("يوجد إصدار أحدث من البرنامج", "A newer version is available") + ' <bdi dir="ltr" class="set-val">' + (version || "") + "</bdi>",
+        { cls: "new", action: T("تنزيل وتفعيل التحديث", "Download and activate update"), version }
       );
     } else {
-      openSettings('\u0627\u0646\u062A \u0639\u0644\u0649 \u0622\u062E\u0631 \u0625\u0635\u062F\u0627\u0631 (<bdi dir="ltr" class="set-val">' + window.__APP_VERSION + "</bdi>)", { cls: "ok" });
+      openSettings(T("انت على آخر إصدار (", "You are on the latest version (") + '<bdi dir="ltr" class="set-val">' + window.__APP_VERSION + "</bdi>)", { cls: "ok" });
     }
   }
   async function autoCheck() {
