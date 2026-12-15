@@ -5,6 +5,22 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0A1424">
 <title>Elite Studio</title>
+<script>
+/* STAGE 0b: keep the shell exactly as tall as the visible viewport */
+(function(){
+  var el = document.documentElement;
+  function setH(){
+    var a = document.activeElement;
+    if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return; /* do not collapse for the keyboard */
+    var h = window.innerHeight || el.clientHeight;
+    if (h > 200) el.style.setProperty('--app-h', h + 'px');
+  }
+  setH();
+  window.addEventListener('resize', setH, {passive:true});
+  window.addEventListener('orientationchange', function(){ setTimeout(setH, 120); });
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', setH, {passive:true});
+})();
+</script>
 <script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('es-theme')||'dark')}catch(e){document.documentElement.setAttribute('data-theme','dark')}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <style>
@@ -308,6 +324,16 @@ input[type=range]::-moz-range-thumb{width:15px;height:15px;border:0;border-radiu
 .set-row{display:flex;align-items:center;justify-content:space-between;gap:10px;
   padding:12px 0;border-top:1px solid var(--line-2);font-size:13.5px}
 .set-val{color:var(--gold-2);font-weight:600;font-variant-numeric:tabular-nums}
+.set-acc{margin:4px 0 10px;border:1px solid var(--line-2);border-radius:12px;overflow:hidden;background:rgba(255,255,255,.02);grid-column:1/-1}
+.set-acc-h{display:flex;align-items:center;gap:8px;width:100%;padding:10px 12px;background:transparent;border:0;color:var(--ink);font:inherit;font-size:12.5px;text-align:start;cursor:pointer}
+.set-acc-t{font-weight:700;flex:0 0 auto}
+.set-acc-v{flex:1 1 auto;min-width:0;font-size:11.5px;font-weight:500;color:var(--gold-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.set-acc-i{flex:0 0 auto;font-style:normal;color:var(--muted);transition:transform .18s}
+.set-acc-h.open .set-acc-i{transform:rotate(180deg)}
+.set-acc-body{padding:6px 12px 10px;border-top:1px solid var(--line-2)}
+.set-exit{margin-top:16px;padding-top:14px;border-top:1px solid var(--line-2);display:flex;justify-content:flex-start}
+.set-exit-btn{color:var(--muted)}
+.set-exit-btn:hover{color:var(--ink)}
 .set-foot{margin-top:14px;padding-top:12px;border-top:1px solid var(--line-2);
   text-align:center;font-size:11.5px;color:var(--muted);letter-spacing:.3px}
 .seg{display:flex;gap:6px;background:rgba(255,255,255,.04);padding:4px;border-radius:12px}
@@ -637,6 +663,32 @@ input[type=range]::-webkit-slider-thumb{width:13px;height:13px;background:var(--
    ============================================================ */
 
 @media (max-width: 899px) {
+  /* ---- STAGE 0b: the shell is exactly the visible viewport ---- */
+  html, body {
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  body {
+    position: fixed; inset: 0; width: 100%;
+    display: flex; flex-direction: column;
+    height: var(--app-h, 100dvh);
+  }
+  .topbar { flex: 0 0 auto; min-width: 0; }
+  main { min-width: 0; }
+  #tab-video, #tab-photo, .stage-wrap, .stage, .timeline-wrap, .side { min-width: 0; }
+  .stage, .stage canvas, .timeline, .tl-inner { max-width: 100%; }
+  main {
+    flex: 1 1 auto; min-height: 0; height: auto !important;
+    margin: 0; width: 100%; max-width: none;
+    padding: 0 10px calc(6px + env(safe-area-inset-bottom));
+  }
+  .side { padding-bottom: 0; }
+  .stage-wrap { flex: 1 1 0; }
+  .stage { flex: 1 1 0; }
+  .timeline-wrap { flex: 0 1 auto; min-height: 0; }
   html, body { overflow-x: hidden; }
 
   /* ---- top bar: compact, one row that always fits ---- */
@@ -682,7 +734,7 @@ input[type=range]::-webkit-slider-thumb{width:13px;height:13px;background:var(--
   }
   .stage { flex: 1 1 auto; min-height: 0; width: 100%; height: auto; }
   .stage canvas { width: 100%; height: 100%; object-fit: contain; }
-  .stage-empty { padding: 16px; font-size: 13px; line-height: 1.7; }
+  .stage-empty { padding: 16px 16px 58px; font-size: 13px; line-height: 1.7; }
   .stage-empty b { font-size: 15px; }
   .play-fab { width: 42px; height: 42px; inset-inline-start: 10px; bottom: 10px; }
   .timebar { margin-top: 2px; }
@@ -704,18 +756,16 @@ input[type=range]::-webkit-slider-thumb{width:13px;height:13px;background:var(--
   /* ---- tool rail: one scrolling row at the bottom ---- */
   .side { flex: 0 0 auto; display: block; min-height: 0; padding-bottom: env(safe-area-inset-bottom); }
   .tools {
-    display: flex; flex-direction: row; flex-wrap: nowrap;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 6px; padding: 2px 0 4px;
-    overflow-x: auto; overflow-y: hidden;
-    scroll-snap-type: x proximity;
-    -webkit-overflow-scrolling: touch;
+    overflow: visible;
     scrollbar-width: none;
   }
   .tools::-webkit-scrollbar { display: none; }
   .tool {
-    flex: 0 0 64px; width: 64px; height: 56px; min-height: 56px;
-    scroll-snap-align: start;
-    font-size: 10.5px; gap: 4px; border-radius: 12px;
+    flex: none; width: auto; min-width: 0; height: 52px; min-height: 52px;
+    font-size: 10px; gap: 3px; border-radius: 12px; padding: 4px 2px;
   }
   .tool svg { width: 19px; height: 19px; }
   .side .actions { display: none; }
@@ -756,20 +806,69 @@ input[type=range]::-webkit-slider-thumb{width:13px;height:13px;background:var(--
   #sheet input[type="range"] { height: 30px; }
   #sheet input[type="range"]::-webkit-slider-thumb { width: 18px; height: 18px; margin-top: -7px; }
 
+
+@media (max-width: 899px) and (max-height: 720px) {
+  .topbar { height: calc(46px + env(safe-area-inset-top)); }
+  main { padding-bottom: calc(4px + env(safe-area-inset-bottom)); }
+  .timeline-wrap { padding: 6px 10px 8px; }
+  .tl-track { min-height: 42px; }
+  .tl-inner { padding: 4px 0; }
+  .tl-ruler { height: 14px; }
+  .tool { height: 50px; min-height: 50px; font-size: 10px; }
+  .tool svg { width: 18px; height: 18px; }
+  .stage-wrap { padding: 6px; }
+  .stage-empty { padding: 10px; font-size: 12px; line-height: 1.6; }
+  .stage-empty b { font-size: 14px; }
+  .timebar { font-size: 11px; }
+}
+  /* ---- settings: one line per row, everything visible without scrolling ---- */
+  #overlayCard { padding: 10px 12px 12px; }
+  #overlay { padding: 8px; }
+  #overlayCard { max-height: calc(100dvh - 16px); }
+  #overlayCard h3 { font-size: 15px; margin: 0 0 10px; }
+  #overlayCard .set-block { display: flex; align-items: center; justify-content: space-between; gap: 5px; flex-wrap: nowrap; margin: 0 0 4px; }
+  #overlayCard .set-lbl { flex: 0 1 auto; max-width: 47%; min-width: 0; margin: 0; font-size: 11px; line-height: 1.2; }
+  #overlayCard .set-block .seg { flex: 1 1 auto; min-width: 0; max-width: 52%; padding: 2px; gap: 3px; }
+  #overlayCard .seg button { height: 26px; padding: 0 3px; font-size: 10.5px; white-space: nowrap; }
+  #overlayCard .fmt-block .hint { display: none; }
+  #overlayCard .hint:empty { display: none; }
+  #overlayCard .upd-block { display: block; margin-bottom: 6px; }
+  #overlayCard .upd-block .set-lbl { margin: 0 0 2px; max-width: none; font-size: 10.5px; }
+  #overlayCard .upd-line { display: flex; align-items: center; gap: 5px; flex-wrap: nowrap; }
+  #overlayCard .upd-msg { margin: 0; min-height: 0; font-size: 10.5px; line-height: 1.3; flex: 1 1 38%; min-width: 0; }
+  #overlayCard .upd-btns { display: flex; gap: 4px; flex: 1 1 58%; min-width: 0; }
+  #overlayCard .upd-btns .btn { flex: 1 1 auto; height: 26px; font-size: 10.5px; padding: 0 4px; white-space: nowrap; }
+  #overlayCard .set-row { font-size: 11px; padding: 2px 0; margin-bottom: 4px; }
+  #overlayCard .hint { font-size: 10.5px; line-height: 1.4; margin-top: 2px; }
+  #overlayCard .set-acc { margin: 2px 0 4px; border: 1px solid var(--line-2); border-radius: 10px; overflow: hidden; }
+  #overlayCard .set-acc-h { display: flex; align-items: center; gap: 6px; width: 100%; padding: 7px 9px; background: transparent; border: 0; color: var(--ink); font: inherit; font-size: 11.5px; text-align: start; }
+  #overlayCard .set-acc-t { font-weight: 700; flex: 0 0 auto; }
+  #overlayCard .set-acc-v { flex: 1 1 auto; min-width: 0; font-size: 10.5px; font-weight: 500; color: var(--gold-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #overlayCard .set-acc-i { flex: 0 0 auto; font-style: normal; color: var(--muted); transition: transform .18s; }
+  #overlayCard .set-acc-h.open .set-acc-i { transform: rotate(180deg); }
+  #overlayCard .set-acc-body { padding: 2px 9px 6px; border-top: 1px solid var(--line-2); }
+  #overlayCard .set-acc-body .set-block { margin: 0 0 2px; }
+  #overlayCard .set-acc-body .set-lbl { font-size: 10px; line-height: 1.15; }
+  #overlayCard .set-acc-body .seg button { height: 24px; font-size: 10px; }
+  #overlayCard .set-acc-body { padding: 3px 8px 4px; }
+  #overlayCard .set-exit { margin-top: 2px; padding-top: 8px; border-top: 1px solid var(--line-2); display: flex; justify-content: flex-start; }
+  #overlayCard .set-exit-btn { height: 30px; font-size: 11px; padding: 0 12px; color: var(--muted); }
+  #overlayCard .btn-row { margin-top: 2px; }
+  #overlayCard .btn-row .btn { height: 32px; font-size: 11.5px; }
   /* ---- dialogs / settings on a phone ---- */
   .overlay { padding: 10px; align-items: flex-end; }
   #overlayCard {
     width: 100%; max-width: 100%;
-    max-height: 88dvh; overflow-y: auto;
+    max-height: calc(100dvh - 14px); overflow-y: auto;
     border-radius: 18px 18px 0 0;
-    padding: 16px 14px calc(16px + env(safe-area-inset-bottom));
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
   }
-  #overlayCard .btn { min-height: 38px; }
+  #overlayCard .btn { min-height: 32px; }
   #overlayCard .btn-row { position: static; background: transparent; padding: 8px 0 0; }
 
   /* ---- update bar ---- */
   .upd-bar {
-    top: auto; bottom: calc(env(safe-area-inset-bottom) + 76px);
+    top: auto; bottom: calc(env(safe-area-inset-bottom) + 132px);
     width: calc(100vw - 20px); transform: translate(-50%, 8px);
   }
   .upd-bar.show { transform: translate(-50%, 0); }
@@ -961,7 +1060,7 @@ input[type=range]::-webkit-slider-thumb{width:13px;height:13px;background:var(--
 <div class="toast" id="toast"><div></div></div>
 
 <script>
-window.__APP_VERSION='v1.8.5';
+window.__APP_VERSION = 'v1.8.6';
 (function(){function hide(){var s=document.getElementById('splash');if(!s)return;s.classList.add('gone');setTimeout(function(){try{s.remove()}catch(e){}},650);}
 setTimeout(hide,1700);window.addEventListener('error',function(){setTimeout(hide,50)});})();
 </script>
@@ -22841,11 +22940,17 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       if (!r.ok) return;
       const v = (await r.text()).trim();
       if (v) window.__latestVersion = v;
-      if (v && v !== window.__APP_VERSION && location.protocol.startsWith("http")) showUpdateBar(v);
+      if (v && newerVer(v, window.__APP_VERSION) && location.protocol.startsWith("http")) showUpdateBar(v);
     } catch (e) {}
   }
   function arVer(v) {
     return String(v || "").replace(/^v/i, "").replace(/[0-9]/g, (d) => "٠١٢٣٤٥٦٧٨٩"[d]);
+  }
+  function newerVer(a, b) {
+    var x = String(a || "").replace(/^v/i, "").split(".").map(Number);
+    var y = String(b || "").replace(/^v/i, "").split(".").map(Number);
+    for (var i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); }
+    return false;
   }
   function T(ar, en) {
     return L10N.lang === "en" ? en : ar;
@@ -22865,6 +22970,32 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
     if (!root) return;
     [...root.querySelectorAll("button")].forEach((b) => b.classList.toggle("on", b.dataset[attr] === String(val)));
   }
+  function doExit() {
+    try { window.close(); } catch (e) {}
+    setTimeout(function () {
+      if (window.closed) return;
+      var standalone = false;
+      try { standalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true; } catch (e) {}
+      if (standalone) toast(T("\u0644\u0625\u063A\u0644\u0627\u0642 \u0627\u0644\u0628\u0631\u0646\u0627\u0645\u062C \u0627\u0633\u062A\u062E\u062F\u0645 \u0632\u0631 \u0627\u0644\u0631\u062C\u0648\u0639 \u0623\u0648 \u0632\u0631 \u0627\u0644\u0625\u063A\u0644\u0627\u0642 \u0641\u064A \u0627\u0644\u0647\u0627\u062A\u0641", "To close the app use the phone's back button or its close button"), 5200);
+      else toast(T("\u0627\u0644\u0645\u062A\u0635\u0641\u062D \u0645\u0646\u0639 \u0627\u0644\u0625\u063A\u0644\u0627\u0642 \u2014 \u0627\u0642\u0641\u0644 \u0627\u0644\u062A\u0628\u0648\u064A\u0628 \u0645\u0646 \u0627\u0644\u0645\u062A\u0635\u0641\u062D", "The browser blocked closing - close this tab in the browser"), 5200);
+    }, 260);
+  }
+  function askExit() {
+    var card = overlayCard(`
+    <h3>${T("\u0627\u0644\u062E\u0631\u0648\u062C \u0645\u0646 \u0627\u0644\u0628\u0631\u0646\u0627\u0645\u062C", "Exit the app")}</h3>
+    <p class="hint">${T("\u0641\u064A \u0645\u0642\u0627\u0637\u0639 \u0641\u064A \u0627\u0644\u0645\u0634\u0631\u0648\u0639. \u0644\u0648 \u062E\u0631\u062C\u062A \u0647\u062A\u0641\u0642\u062F \u0627\u0644\u062A\u0639\u062F\u064A\u0644\u0627\u062A \u063A\u064A\u0631 \u0627\u0644\u0645\u062D\u0641\u0648\u0638\u0629.", "The project has clips. Exiting now loses unsaved changes.")}</p>
+    <div class="btn-row">
+      <button class="btn gold" id="exYes">${T("\u062E\u0631\u0648\u062C", "Exit")}</button>
+      <button class="btn ghost" id="exNo">${T("\u0631\u062C\u0648\u0639", "Back")}</button>
+    </div>`);
+    card.querySelector("#exNo").onclick = function () { openSettings(); };
+    card.querySelector("#exYes").onclick = function () { doExit(); };
+  }
+  function exitApp() {
+    var hasWork = false;
+    try { hasWork = (V.clips && V.clips.length > 0) || (typeof P !== "undefined" && P && P.img); } catch (e) {}
+    if (hasWork) askExit(); else doExit();
+  }
   async function openSettings(status, opts) {
     opts = opts || {};
     const st = await storageText();
@@ -22880,7 +23011,7 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
         <button class="btn ghost" id="setForce">\u062A\u062D\u062F\u064A\u062B \u0642\u0633\u0631\u064A</button>
       </div>
       </div>
-      <p class="hint" id="verHint" style="margin-top:6px">${window.__latestVersion && window.__latestVersion !== window.__APP_VERSION ? T("يوجد إصدار أحدث (" + window.__latestVersion + ") — اضغط «تنزيل» أو «تحقق من التحديثات»", "A newer version (" + window.__latestVersion + ') is available - press "Download" or "Check for updates"') : ""}</p>
+      <p class="hint" id="verHint" style="margin-top:6px">${window.__latestVersion && newerVer(window.__latestVersion, window.__APP_VERSION) ? T("يوجد إصدار أحدث (" + window.__latestVersion + ") — اضغط «تنزيل» أو «تحقق من التحديثات»", "A newer version (" + window.__latestVersion + ') is available - press "Download" or "Check for updates"') : ""}</p>
     </div>
     <div class="set-row"><span>\u0645\u0633\u0627\u062D\u0629 \u0627\u0644\u062A\u062E\u0632\u064A\u0646 \u0627\u0644\u0645\u0633\u062A\u062E\u062F\u0645\u0629</span><bdi class="set-val" id="setStore">${st}</bdi></div>
     <div class="set-grid">
@@ -22896,30 +23027,55 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
         <button data-t="dark">\u063A\u0627\u0645\u0642</button><button data-t="light">\u0641\u0627\u062A\u062D</button>
       </div>
     </div>
+    <div class="set-acc" id="setAcc">
+      <button type="button" class="set-acc-h" id="setAccH" aria-expanded="false">
+        <span class="set-acc-t">\u0627\u0644\u062A\u0635\u062F\u064A\u0631</span>
+        <b class="set-acc-v" id="setAccV"></b>
+        <i class="set-acc-i">\u25BE</i>
+      </button>
+      <div class="set-acc-body" id="setAccBody" hidden>
     <div class="set-block">
-      <div class="set-lbl">\u062C\u0648\u062F\u0629 \u0627\u0644\u062A\u0635\u062F\u064A\u0631 \u0627\u0644\u0627\u0641\u062A\u0631\u0627\u0636\u064A\u0629</div>
-      <div class="seg" id="segQ">
-        <button data-q="high">\u0639\u0627\u0644\u064A\u0629</button><button data-q="medium">\u0645\u062A\u0648\u0633\u0637\u0629</button><button data-q="low">\u062E\u0641\u064A\u0641\u0629</button>
+          <div class="set-lbl">\u062C\u0648\u062F\u0629 \u0627\u0644\u062A\u0635\u062F\u064A\u0631 \u0627\u0644\u0627\u0641\u062A\u0631\u0627\u0636\u064A\u0629</div>
+          <div class="seg" id="segQ">
+            <button data-q="high">\u0639\u0627\u0644\u064A\u0629</button><button data-q="medium">\u0645\u062A\u0648\u0633\u0637\u0629</button><button data-q="low">\u062E\u0641\u064A\u0641\u0629</button>
+          </div>
+        </div>
+        <div class="set-block">
+          <div class="set-lbl">\u0645\u0642\u0627\u0633 \u0627\u0644\u062A\u0635\u062F\u064A\u0631 \u0627\u0644\u0627\u0641\u062A\u0631\u0627\u0636\u064A</div>
+          <div class="seg" id="segS">
+            <button data-s="1080">1080p</button><button data-s="720">720p</button><button data-s="480">480p</button>
+          </div>
+        </div>
+        <div class="set-block fmt-block">
+          <div class="set-lbl">\u0635\u064A\u063A\u0629 \u0627\u0644\u062A\u0635\u062F\u064A\u0631</div>
+          <div class="seg" id="segF">
+            <button data-f="mp4">MP4</button><button data-f="webm">WEBM</button><button data-f="gif"${ffWeb() ? "" : " disabled"}>GIF</button><button data-f="mov"${ffWeb() ? "" : " disabled"}>MOV</button>
+          </div>
+          <p class="hint" id="fmtHint"></p>
+        </div>
       </div>
-    </div>
-    <div class="set-block">
-      <div class="set-lbl">\u0645\u0642\u0627\u0633 \u0627\u0644\u062A\u0635\u062F\u064A\u0631 \u0627\u0644\u0627\u0641\u062A\u0631\u0627\u0636\u064A</div>
-      <div class="seg" id="segS">
-        <button data-s="1080">1080p</button><button data-s="720">720p</button><button data-s="480">480p</button>
-      </div>
-    </div>
-    <div class="set-block fmt-block">
-      <div class="set-lbl">\u0635\u064A\u063A\u0629 \u0627\u0644\u062A\u0635\u062F\u064A\u0631</div>
-      <div class="seg" id="segF">
-        <button data-f="mp4">MP4</button><button data-f="webm">WEBM</button><button data-f="gif"${ffWeb() ? "" : " disabled"}>GIF</button><button data-f="mov"${ffWeb() ? "" : " disabled"}>MOV</button>
-      </div>
-      <p class="hint" id="fmtHint"></p>
     </div>
     </div>
     <div class="btn-row"><button class="btn ghost" id="setClose">\u0631\u062C\u0648\u0639</button></div>
-    <div class="set-foot">Elite Studio — ${T("الإصدار", "version")} <bdi dir="ltr">${L10N.lang === "en" ? window.__APP_VERSION : arVer(window.__APP_VERSION)}</bdi> · ${T("النسخة الشغّالة دلوقتي", "the build running now")}</div>`);
+    <div class="set-exit"><button class="btn ghost set-exit-btn" id="setExit">${T("\u062E\u0631\u0648\u062C \u0645\u0646 \u0627\u0644\u0628\u0631\u0646\u0627\u0645\u062C", "Exit")}</button></div>`);
     card.classList.add("wide");
     $2("#setClose").onclick = closeOverlay;
+    $2("#setExit").onclick = function () { exitApp(); };
+    (function () {
+      var h = $2("#setAccH"), bd = $2("#setAccBody"), vb = $2("#setAccV");
+      function sum() {
+        var on = [...bd.querySelectorAll(".seg .on")].map(function (x) { return x.textContent.trim(); });
+        vb.textContent = on.join(" \u00b7 ");
+      }
+      sum();
+      h.onclick = function () {
+        bd.hidden = !bd.hidden;
+        h.setAttribute("aria-expanded", bd.hidden ? "false" : "true");
+        h.classList.toggle("open", !bd.hidden);
+      };
+      bd.addEventListener("click", function () { setTimeout(sum, 0); });
+      try { $2("#setAcc").__sum = sum; } catch (e) {}
+    })();
     $2("#setCheck").onclick = () => {
       $2("#setCheck").disabled = true;
       probeVersion().then(() => checkNow());
@@ -22971,6 +23127,7 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       saveSoon();
     };
     segMark($2("#segF"), "f", V.settings.format || "mp4");
+    setTimeout(function () { var a = $2("#setAcc"); if (a && a.__sum) a.__sum(); }, 0);
     const fmtHint = () => {
       const h = $2("#fmtHint");
       if (!h) return;
