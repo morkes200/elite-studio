@@ -1,4 +1,4 @@
-const VERSION='v1.8.1';
+const VERSION='v1.8.2';
 const CACHE='elite-studio-'+VERSION;
 const SHELL=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 const NET_TIMEOUT=4000;
