@@ -618,6 +618,21 @@ main{padding:16px 20px 20px}
 .list{gap:6px}
 .li{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-s);font-size:12.5px;padding:9px 11px}
 .textin{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-s);font-size:13px;padding:10px 12px}
+#sheet.sheet-audio .row{margin:0 0 2px}
+#sheet.sheet-audio .row label{font-size:11.5px}
+#sheet.sheet-audio .hint{margin-top:4px}
+.tl-audio{position:relative;height:34px;margin:8px 0 2px;border-radius:10px;
+  background:rgba(255,255,255,.03);border:1px dashed rgba(201,162,74,.28)}
+.tl-ablk{position:absolute;top:3px;bottom:3px;border-radius:8px;display:flex;align-items:center;
+  padding:0 12px;overflow:hidden;touch-action:none;cursor:grab;
+  background:linear-gradient(180deg,rgba(201,162,74,.30),rgba(201,162,74,.16));
+  border:1px solid rgba(201,162,74,.55)}
+.tl-aname{font-size:10.5px;color:var(--gold-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  flex:1 1 auto;min-width:0;pointer-events:none}
+.tl-ah{position:absolute;top:0;bottom:0;width:14px;display:grid;place-items:center;cursor:ew-resize}
+.tl-ah.l{inset-inline-start:0}
+.tl-ah.r{inset-inline-end:0}
+.tl-ah::after{content:"";width:3px;height:14px;border-radius:2px;background:rgba(246,231,190,.7)}
 .fx-clear{font-size:11px;line-height:1;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.045);
   border:1px solid var(--line);color:var(--muted);transition:color .15s,border-color .15s,background .15s}
 .fx-clear:hover{color:var(--danger);border-color:rgba(224,133,127,.45);background:rgba(224,133,127,.10)}
@@ -1376,6 +1391,9 @@ input[type="range"]::-webkit-slider-thumb{
         <button class="tool" data-panel="fx">
           <svg viewBox="0 0 24 24"><path d="M5 3.5l2.2 5.3L12.5 11l-5.3 2.2L5 18.5 2.8 13.2 0 11l2.8-2.2z" transform="translate(3 0)"/><path d="M17.5 13l1.4 3.3 3.3 1.4-3.3 1.4-1.4 3.3-1.4-3.3-3.3-1.4 3.3-1.4z"/></svg>
           تأثيرات</button>
+        <button class="tool" data-panel="audio">
+          <svg viewBox="0 0 24 24"><path d="M9 17.5V6.2l9.5-1.9v11.2"/><circle cx="6.4" cy="17.8" r="2.6"/><circle cx="15.9" cy="15.9" r="2.6"/></svg>
+          الصوت</button>
         <button class="tool tool-del" id="delBtn">
           <svg viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9.5 7V4.8h5V7"/><path d="M6.4 7l.9 12.2h9.4L17.6 7"/><path d="M10.2 11v5M13.8 11v5"/></svg>
           حذف</button>
@@ -1432,7 +1450,8 @@ input[type="range"]::-webkit-slider-thumb{
   </section>
 </main>
 
-<input type="file" id="fileGallery" accept="video/*" multiple hidden>
+<input type="file" id="fileAudio" accept="audio/*,video/*" hidden>
+    <input type="file" id="fileGallery" accept="video/*" multiple hidden>
 <input type="file" id="fileCam" accept="video/*" capture="environment" hidden>
 <input type="file" id="filePhoto" accept="image/*" hidden>
 
@@ -1456,7 +1475,7 @@ input[type="range"]::-webkit-slider-thumb{
 <div class="toast" id="toast"><div></div></div>
 
 <script>
-window.__APP_VERSION='v1.9.3';
+window.__APP_VERSION='v1.9.4';
 (function(){function hide(){var s=document.getElementById('splash');if(!s)return;s.classList.add('gone');setTimeout(function(){try{s.remove()}catch(e){}},650);}
 setTimeout(hide,1700);window.addEventListener('error',function(){setTimeout(hide,50)});})();
 </script>
@@ -19469,6 +19488,60 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       setTimeout(finish, 2500);
     });
   }
+  function mixMusic(buf, m, total) {
+    if (!buf || !m || !m.buf) return buf;
+    var SR = buf.sampleRate;
+    var L = buf.getChannelData(0), R = buf.getChannelData(1);
+    var src = m.buf;
+    var sL = src.getChannelData(0);
+    var sR = src.numberOfChannels > 1 ? src.getChannelData(1) : sL;
+    var span = Math.min(m.dur, Math.max(0, total - m.start));
+    var s0 = Math.round(m.start * SR), off = Math.round(m.offset * SR);
+    var n = Math.round(span * SR);
+    var lim = Math.min(n, src.length - off, L.length - s0);
+    var v = m.vol == null ? 1 : m.vol, fi = m.fadeIn || 0, fo = m.fadeOut || 0;
+    // peak of the clip mix and peak of the music as it would land
+    var pm = 0, pu = 0;
+    for (var j0 = 0; j0 < L.length; j0++) {
+      var a0 = L[j0] < 0 ? -L[j0] : L[j0], b0 = R[j0] < 0 ? -R[j0] : R[j0];
+      if (a0 > pm) pm = a0;
+      if (b0 > pm) pm = b0;
+    }
+    for (var i0 = 0; i0 < lim; i0++) {
+      var t0 = i0 / SR, g0 = v;
+      if (fi > 0 && t0 < fi) g0 *= t0 / fi;
+      if (fo > 0 && t0 > span - fo) g0 *= Math.max(0, (span - t0) / fo);
+      var sa = sL[off + i0] * g0, sb = sR[off + i0] * g0;
+      if (sa < 0) sa = -sa;
+      if (sb < 0) sb = -sb;
+      if (sa > pu) pu = sa;
+      if (sb > pu) pu = sb;
+    }
+    var CEIL = 0.985;
+    var mg = 1;
+    if (pu > 0 && pm + pu > CEIL) {
+      var room = CEIL - pm;
+      mg = room > 0 ? room / pu : 0;
+    }
+    m.exportGain = mg;
+    for (var i = 0; i < lim; i++) {
+      var t = i / SR, g = v * mg;
+      if (fi > 0 && t < fi) g *= t / fi;
+      if (fo > 0 && t > span - fo) g *= Math.max(0, (span - t) / fo);
+      var o = s0 + i, si = off + i;
+      L[o] += sL[si] * g;
+      R[o] += sR[si] * g;
+    }
+    // soft knee above 0.93 instead of a hard clip
+    var K = 0.93, S = 1 - K;
+    for (var j = 0; j < L.length; j++) {
+      var xl = L[j], xr = R[j];
+      if (xl > K) xl = K + S * Math.tanh((xl - K) / S); else if (xl < -K) xl = -K - S * Math.tanh((-xl - K) / S);
+      if (xr > K) xr = K + S * Math.tanh((xr - K) / S); else if (xr < -K) xr = -K - S * Math.tanh((-xr - K) / S);
+      L[j] = xl; R[j] = xr;
+    }
+    return buf;
+  }
   async function buildAudio(clips, total, onPhase) {
     const SR = 48e3;
     const octx = new OfflineAudioContext(2, 1, SR);
@@ -19510,7 +19583,7 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
     }
     return out;
   }
-  async function exportVideo({ clips, texts, aspect, fps = 30, drawFrame: drawFrame2, onProgress, shouldCancel, quality = "high", maxSide = 1080, audio = true }) {
+  async function exportVideo({ clips, texts, aspect, fps = 30, drawFrame: drawFrame2, onProgress, shouldCancel, quality = "high", maxSide = 1080, audio = true, music = null }) {
     const size = ASPECTS[aspect] || ASPECTS["9:16"];
     const short = Math.min(size.w, size.h);
     const k = maxSide && maxSide < short ? maxSide / short : 1;
@@ -19549,6 +19622,9 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
         audioBuf = await buildAudio(clips, total, null);
       } catch (e) {
         audioBuf = null;
+      }
+      if (audioBuf && music) {
+        try { mixMusic(audioBuf, music, total); } catch (e) {}
       }
     }
     await output.start();
@@ -19591,7 +19667,7 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
   // src/photo.js
   var $ = (s, r = document) => r.querySelector(s);
   var clamp2 = (v, a, b) => Math.min(b, Math.max(a, v));
-  var fmtSize = (b) => b > 1048576 ? (b / 1048576).toFixed(1) + " \u0645\u064A\u062C\u0627" : Math.round(b / 1024) + " \u0643\u064A\u0644\u0648";
+  var fmtSize = (b) => b > 1048576 ? (b / 1048576).toFixed(1) + (typeof L10N !== "undefined" && L10N.lang === "en" ? " MB" : " \u0645\u064A\u062C\u0627") : Math.round(b / 1024) + (typeof L10N !== "undefined" && L10N.lang === "en" ? " KB" : " \u0643\u064A\u0644\u0648");
   var RATIOS = {
     original: null,
     "1:1": 1,
@@ -20772,6 +20848,22 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       "ابدأ بإضافة مقطع": "Start by adding a clip",
       "استورد من الكاميرا أو من معرض الموبايل، ثم رتّب المقاطع على التايم لاين.": "Import from the camera or your phone gallery, then arrange clips on the timeline.",
       "إضافة مقاطع": "Add clips",
+      "الصوت": "Audio",
+      "اختيار ملف صوتي": "Choose an audio file",
+      "تلاشي الدخول": "Fade in",
+      "تلاشي الخروج": "Fade out",
+      "بداية الصوت على التايم لاين": "Audio starts at",
+      "مدة الصوت": "Audio length",
+      "تغيير الملف": "Change file",
+      "إزالة الصوت": "Remove audio",
+      "تمت إضافة الصوت": "Audio added",
+      "تمت إزالة الصوت": "Audio removed",
+      "الطول الكامل": "Full length",
+      "المستخدم منه": "using",
+      "مش قادر أقرأ الصوت من الملف ده": "Can't read the audio from this file",
+      "المتصفح ده مش بيدعم الصوت": "This browser can't play audio",
+      "استخرج الصوت من الفيديو بعدين — جرب ملف mp3 أو m4a": "Extracting audio from a video comes later — try an mp3 or m4a file",
+      "mp3 ، m4a ، aac ، wav — من جهازك، بدون إنترنت": "mp3, m4a, aac, wav — from your device, no internet",
       "استورد من الكاميرا أو من معرض الموبايل،": "Import from the camera or your gallery,",
       "ورتب المقاطع على التايم لاين.": "then arrange the clips on the timeline.",
       "الفيديو ده مش بيتعرض على الجهاز ده — جرّب تصدّره H.264": "This video can't be previewed on this device — try exporting it as H.264",
@@ -20862,6 +20954,22 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       "ابدأ بإضافة مقطع": [null, "Start by adding a clip"],
       "استورد من الكاميرا أو من معرض الموبايل، ثم رتّب المقاطع على التايم لاين.": [null, "Import from the camera or your phone gallery, then arrange clips on the timeline."],
       "إضافة مقاطع": [null, "Add clips"],
+      "الصوت": [null, "Audio"],
+      "اختيار ملف صوتي": [null, "Choose an audio file"],
+      "تلاشي الدخول": [null, "Fade in"],
+      "تلاشي الخروج": [null, "Fade out"],
+      "بداية الصوت على التايم لاين": [null, "Audio starts at"],
+      "مدة الصوت": [null, "Audio length"],
+      "تغيير الملف": [null, "Change file"],
+      "إزالة الصوت": [null, "Remove audio"],
+      "تمت إضافة الصوت": [null, "Audio added"],
+      "تمت إزالة الصوت": [null, "Audio removed"],
+      "الطول الكامل": [null, "Full length"],
+      "المستخدم منه": [null, "using"],
+      "مش قادر أقرأ الصوت من الملف ده": [null, "Can't read the audio from this file"],
+      "المتصفح ده مش بيدعم الصوت": [null, "This browser can't play audio"],
+      "استخرج الصوت من الفيديو بعدين — جرب ملف mp3 أو m4a": [null, "Extracting audio from a video comes later — try an mp3 or m4a file"],
+      "mp3 ، m4a ، aac ، wav — من جهازك، بدون إنترنت": [null, "mp3, m4a, aac, wav — from your device, no internet"],
       "اسحب الصورة لتظبيط القص": ["اسحب الصورة لضبط القص", "Drag the frame to adjust the crop"],
       "الفيديو ده مش بيتعرض على الجهاز ده — جرّب تصدّره H.264": ["هذا الفيديو لا يُعرض على هذا الجهاز — جرّب تصديره بصيغة H.264", "This video can't be previewed on this device — try exporting it as H.264"],
       "التايم لاين": [null, "Timeline"],
@@ -21197,7 +21305,7 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
     const m = Math.floor(s / 60), r = Math.floor(s % 60);
     return m + ":" + String(r).padStart(2, "0");
   };
-  var fmtSize2 = (b) => b > 1048576 ? (b / 1048576).toFixed(1) + " \u0645\u064A\u062C\u0627" : Math.round(b / 1024) + " \u0643\u064A\u0644\u0648";
+  var fmtSize2 = (b) => b > 1048576 ? (b / 1048576).toFixed(1) + (typeof L10N !== "undefined" && L10N.lang === "en" ? " MB" : " \u0645\u064A\u062C\u0627") : Math.round(b / 1024) + (typeof L10N !== "undefined" && L10N.lang === "en" ? " KB" : " \u0643\u064A\u0644\u0648");
   var V = {
     clips: [],
     selId: null,
@@ -21209,7 +21317,8 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
     playing: false,
     raf: 0,
     panel: null,
-    textSelId: null
+    textSelId: null,
+    music: null
   };
   var GL;
   var ROT;
@@ -21981,6 +22090,56 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       next.stripFailed = true;
     });
   }
+  function audioRow(total) {
+    const m = V.music;
+    const row = document.createElement("div");
+    row.className = "tl-audio";
+    const blk = document.createElement("div");
+    blk.className = "tl-ablk";
+    const span = Math.min(m.dur, Math.max(0.2, total - m.start));
+    blk.style.left = Math.round(TL_PAD + m.start * PX_PER_SEC) + "px";
+    blk.style.width = Math.max(34, Math.round(span * PX_PER_SEC)) + "px";
+    const nl = document.createElement("span");
+    nl.className = "tl-ah l";
+    const nr = document.createElement("span");
+    nr.className = "tl-ah r";
+    const nm = document.createElement("span");
+    nm.className = "tl-aname";
+    nm.textContent = "\u266A " + (m.name || "");
+    blk.append(nl, nm, nr);
+    let mode = null, sx = 0, s0 = 0, o0 = 0, d0 = 0;
+    blk.addEventListener("pointerdown", (e) => {
+      const t = e.target;
+      mode = t === nl ? "l" : t === nr ? "r" : "m";
+      sx = e.clientX;
+      s0 = m.start;
+      o0 = m.offset;
+      d0 = m.dur;
+      try { blk.setPointerCapture(e.pointerId); } catch (err) {}
+      e.preventDefault();
+      stop();
+    });
+    blk.addEventListener("pointermove", (e) => {
+      if (!mode) return;
+      const dx = (e.clientX - sx) / PX_PER_SEC;
+      const tot = totalDur(V.clips);
+      if (mode === "m") {
+        m.start = clamp3(s0 + dx, 0, Math.max(0, tot - Math.min(m.dur, tot)));
+      } else if (mode === "l") {
+        const d = clamp3(dx, -m.offset, d0 - 0.3);
+        m.offset = o0 + d;
+        m.start = clamp3(s0 + d, 0, tot - 0.3);
+        m.dur = Math.max(0.3, d0 - d);
+      } else {
+        m.dur = clamp3(d0 + dx, 0.3, Math.min(m.buf.duration - m.offset, tot - m.start));
+      }
+      renderTimeline();
+    });
+    blk.addEventListener("pointerup", () => { if (mode) { mode = null; saveSoon(); } });
+    blk.addEventListener("pointercancel", () => { mode = null; });
+    row.appendChild(blk);
+    return row;
+  }
   function renderTimeline() {
     const tl = $2("#timeline");
     syncDelBtn();
@@ -21998,6 +22157,7 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
     const track = document.createElement("div");
     track.className = "tl-track";
     inner.appendChild(track);
+    if (V.music) inner.appendChild(audioRow(total));
     V.clips.forEach((c, i) => {
       const d = outDur(c);
       const el = document.createElement("div");
@@ -22450,7 +22610,95 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       } else drawPreview();
     } else drawPreview();
     updateTimeUI();
+    stopMusic();
+    if (V.playing) startMusic(V.playhead);
   }
+  var AC = null;
+  function audioCtx() {
+    try {
+      AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+      if (AC.state === "suspended") AC.resume();
+    } catch (e) {}
+    return AC;
+  }
+  var MUS = { src: null, gain: null };
+  function stopMusic() {
+    if (MUS.src) {
+      try { MUS.src.onended = null; MUS.src.stop(); } catch (e) {}
+      try { MUS.src.disconnect(); } catch (e) {}
+      MUS.src = null;
+    }
+  }
+  function musicSpan() {
+    if (!V.music) return 0;
+    return Math.min(V.music.dur, Math.max(0, totalDur(V.clips) - V.music.start));
+  }
+  function musicEnv(m, t) {
+    var g = m.vol == null ? 1 : m.vol;
+    var fi = m.fadeIn || 0, fo = m.fadeOut || 0;
+    if (fi > 0 && t < fi) g *= t / fi;
+    if (fo > 0 && t > m.dur - fo) g *= Math.max(0, (m.dur - t) / fo);
+    return Math.max(0, g);
+  }
+  function startMusic(from) {
+    stopMusic();
+    var m = V.music;
+    if (!m || !m.buf) return;
+    var ac = audioCtx();
+    if (!ac) return;
+    var span = musicSpan();
+    if (span <= 0.02) return;
+    var into = Math.max(0, from - m.start);
+    if (into >= span - 0.02) return;
+    var src = ac.createBufferSource();
+    src.buffer = m.buf;
+    var g = ac.createGain();
+    src.connect(g);
+    g.connect(ac.destination);
+    var now = ac.currentTime + 0.03;
+    var left = span - into;
+    var v = m.vol == null ? 1 : m.vol;
+    var fi = m.fadeIn || 0, fo = m.fadeOut || 0;
+    g.gain.cancelScheduledValues(now);
+    g.gain.setValueAtTime(musicEnv(m, into), now);
+    if (fi > 0 && into < fi) g.gain.linearRampToValueAtTime(v, now + Math.min(fi - into, left));
+    if (fo > 0) {
+      var foStart = Math.max(0, (m.dur - fo) - into);
+      if (foStart < left) {
+        g.gain.setValueAtTime(v, now + foStart);
+        g.gain.linearRampToValueAtTime(0, now + left);
+      }
+    }
+    try { src.start(now, m.offset + into, left); } catch (e) { return; }
+    MUS.src = src;
+    MUS.gain = g;
+  }
+  async function loadMusicFile(file) {
+    if (!file) return;
+    var ac = audioCtx();
+    if (!ac) { toast("\u0627\u0644\u0645\u062A\u0635\u0641\u062D \u062F\u0647 \u0645\u0634 \u0628\u064A\u062F\u0639\u0645 \u0627\u0644\u0635\u0648\u062A"); return; }
+    var buf = null;
+    try {
+      var ab = await file.arrayBuffer();
+      buf = await ac.decodeAudioData(ab.slice(0));
+    } catch (e) { buf = null; }
+    if (!buf) {
+      toast(/video\//.test(file.type || "") ? "\u0627\u0633\u062A\u062E\u0631\u062C \u0627\u0644\u0635\u0648\u062A \u0645\u0646 \u0627\u0644\u0641\u064A\u062F\u064A\u0648 \u0628\u0639\u062F\u064A\u0646 \u2014 \u062C\u0631\u0651\u0628 \u0645\u0644\u0641 mp3 \u0623\u0648 m4a" : "\u0645\u0634 \u0642\u0627\u062F\u0631 \u0623\u0642\u0631\u0623 \u0627\u0644\u0635\u0648\u062A \u0645\u0646 \u0627\u0644\u0645\u0644\u0641 \u062F\u0647");
+      return;
+    }
+    var total = totalDur(V.clips) || buf.duration;
+    V.music = {
+      name: file.name, bytes: file, buf: buf,
+      start: 0, offset: 0,
+      dur: Math.min(buf.duration, total),
+      vol: 1, fadeIn: 0, fadeOut: 0
+    };
+    renderTimeline();
+    if (V.panel === "audio") openPanel("audio");
+    saveProject();
+    toast("\u062A\u0645\u062A \u0625\u0636\u0627\u0641\u0629 \u0627\u0644\u0635\u0648\u062A");
+  }
+  window.__loadMusic = loadMusicFile;
   function play() {
     if (!V.clips.length) {
       toast("\u0636\u064A\u0641 \u0645\u0642\u0637\u0639 \u0627\u0644\u0623\u0648\u0644");
@@ -22463,6 +22711,7 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
     V.playing = true;
     $2("#playIcon").innerHTML = '<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>';
     startClip(pos.clip, pos.local);
+    startMusic(V.playhead);
     V.last = performance.now();
     V.raf = requestAnimationFrame(loop);
   }
@@ -22478,6 +22727,7 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
   }
   function stop() {
     V.playing = false;
+    stopMusic();
     cancelAnimationFrame(V.raf);
     V.clips.forEach((c) => c.el.pause());
     $2("#playIcon").innerHTML = '<path d="M8 5v14l11-7z"/>';
@@ -22581,6 +22831,7 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
   }
   function openPanelInner(name) {
     V.panel = name;
+    { const sh = $2("#sheet"); if (sh) sh.classList.remove("sheet-audio"); }
     $$(".tool").forEach((b) => b.classList.toggle("active", b.dataset.panel === name));
     const sheet = $2("#sheet");
     const clip = selClip();
@@ -22599,7 +22850,7 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
     };
     sheet.append(xBtn);
     if (wasHidden) setTimeout(() => sheet.scrollIntoView({ behavior: "smooth", block: "nearest" }), 60);
-    if (!clip && name !== "text" && name !== "tpl" && name !== "fx") {
+    if (!clip && name !== "text" && name !== "tpl" && name !== "fx" && name !== "audio") {
       sheet.innerHTML = '<h4>\u0627\u062E\u062A\u0627\u0631 \u0645\u0642\u0637\u0639 \u0645\u0646 \u0627\u0644\u062A\u0627\u064A\u0645 \u0644\u0627\u064A\u0646 \u0627\u0644\u0623\u0648\u0644</h4><p class="hint">\u0627\u0636\u063A\u0637 \u0639\u0644\u0649 \u0623\u064A \u0645\u0642\u0637\u0639 \u0641\u064A \u0627\u0644\u062A\u0627\u064A\u0645 \u0644\u0627\u064A\u0646\u060C \u0648\u0628\u0639\u062F\u0647\u0627 \u0627\u062E\u062A\u0627\u0631 \u0627\u0644\u0623\u062F\u0627\u0629.</p>';
       return;
     }
@@ -22609,6 +22860,63 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       return h;
     };
     try { L10N.walk(sheet); } catch (e) {}
+    if (name === "audio") {
+      const total = totalDur(V.clips);
+      const m = V.music;
+      sheet.classList.add("sheet-audio");
+      sheet.append(head("\u0627\u0644\u0635\u0648\u062A", m ? m.name : ""));
+      const pick = () => { const f = $2("#fileAudio"); if (f) f.click(); };
+      if (!m) {
+        const row = document.createElement("div");
+        row.className = "btn-row";
+        const b = document.createElement("button");
+        b.className = "btn gold";
+        b.textContent = "\u0627\u062E\u062A\u064A\u0627\u0631 \u0645\u0644\u0641 \u0635\u0648\u062A\u064A";
+        b.onclick = () => { tap(b); pick(); };
+        row.append(b);
+        sheet.append(row);
+        const hint = document.createElement("p");
+        hint.className = "hint";
+        hint.textContent = "mp3 \u060C m4a \u060C aac \u060C wav \u2014 \u0645\u0646 \u062C\u0647\u0627\u0632\u0643\u060C \u0628\u062F\u0648\u0646 \u0625\u0646\u062A\u0631\u0646\u062A";
+        sheet.append(hint);
+        try { L10N.walk(sheet); } catch (e) {}
+        return;
+      }
+      const maxStart = Math.max(0, total - 0.5);
+      const maxDur = Math.max(0.5, Math.min(m.buf.duration - m.offset, total - m.start));
+      const refresh = () => { renderTimeline(); if (V.playing) { stopMusic(); startMusic(V.playhead); } saveSoon(); };
+      sheet.append(mkRange("\u0627\u0644\u0635\u0648\u062A", Math.round((m.vol == null ? 1 : m.vol) * 100), 0, 150, 1, (v) => { m.vol = v / 100; refresh(); }, (v) => Math.round(v) + "%"));
+      sheet.append(mkRange("\u062A\u0644\u0627\u0634\u064A \u0627\u0644\u062F\u062E\u0648\u0644", m.fadeIn || 0, 0, 5, 0.1, (v) => { m.fadeIn = v; refresh(); }, (v) => (+v).toFixed(1) + " " + L10N.t("\u062B")));
+      sheet.append(mkRange("\u062A\u0644\u0627\u0634\u064A \u0627\u0644\u062E\u0631\u0648\u062C", m.fadeOut || 0, 0, 5, 0.1, (v) => { m.fadeOut = v; refresh(); }, (v) => (+v).toFixed(1) + " " + L10N.t("\u062B")));
+      sheet.append(mkRange("\u0628\u062F\u0627\u064A\u0629 \u0627\u0644\u0635\u0648\u062A \u0639\u0644\u0649 \u0627\u0644\u062A\u0627\u064A\u0645 \u0644\u0627\u064A\u0646", m.start, 0, maxStart, 0.1, (v) => { m.start = v; refresh(); }, (v) => fmt(v)));
+      sheet.append(mkRange("\u0645\u062F\u0629 \u0627\u0644\u0635\u0648\u062A", m.dur, 0.5, Math.max(0.5, maxDur), 0.1, (v) => { m.dur = v; refresh(); }, (v) => fmt(v)));
+      const row = document.createElement("div");
+      row.className = "btn-row";
+      const bCh = document.createElement("button");
+      bCh.className = "btn ghost";
+      bCh.textContent = "\u062A\u063A\u064A\u064A\u0631 \u0627\u0644\u0645\u0644\u0641";
+      bCh.onclick = () => { tap(bCh); pick(); };
+      const bDel = document.createElement("button");
+      bDel.className = "btn danger";
+      bDel.textContent = "\u0625\u0632\u0627\u0644\u0629 \u0627\u0644\u0635\u0648\u062A";
+      bDel.onclick = () => {
+        tap(bDel);
+        stopMusic();
+        V.music = null;
+        renderTimeline();
+        saveProject();
+        toast("\u062A\u0645\u062A \u0625\u0632\u0627\u0644\u0629 \u0627\u0644\u0635\u0648\u062A");
+        openPanel("audio");
+      };
+      row.append(bCh, bDel);
+      sheet.append(row);
+      const hint = document.createElement("p");
+      hint.className = "hint";
+      hint.textContent = L10N.t("\u0627\u0644\u0637\u0648\u0644 \u0627\u0644\u0643\u0627\u0645\u0644") + " " + fmt(m.buf.duration) + " " + L10N.t("\u062B") + " \u2014 " + L10N.t("\u0627\u0644\u0645\u0633\u062A\u062E\u062F\u0645 \u0645\u0646\u0647") + " " + fmt(m.dur) + " " + L10N.t("\u062B");
+      sheet.append(hint);
+      try { L10N.walk(sheet); } catch (e) {}
+      return;
+    }
     if (name === "trim") {
       sheet.append(head("\u0642\u0635 \u0627\u0644\u0645\u0642\u0637\u0639", fmt(outDur(clip)) + " " + L10N.t("ثانية")));
       sheet.append(mkRange("\u0627\u0644\u0628\u062F\u0627\u064A\u0629", clip.in.toFixed(2), 0, clip.dur, 0.01, (v) => {
@@ -23152,6 +23460,7 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
         aspect: V.aspect,
         quality: V.settings.quality,
         maxSide: V.settings.maxSide,
+        music: V.music,
         drawFrame,
         onProgress: (p, phase) => setP(clamp3(p, 0, 1), phase),
         shouldCancel: () => cancelFlag
@@ -23239,6 +23548,11 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
     };
     $2("#fileCam").onchange = (e) => {
       addFiles(e.target.files);
+      e.target.value = "";
+    };
+    const fAudio = $2("#fileAudio");
+    if (fAudio) fAudio.onchange = (e) => {
+      loadMusicFile(e.target.files && e.target.files[0]);
       e.target.value = "";
     };
     const delBtn = $2("#delBtn");
