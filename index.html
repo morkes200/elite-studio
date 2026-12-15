@@ -577,6 +577,20 @@ main{padding:16px 20px 20px}
 .clip .handle{width:12px;background:linear-gradient(180deg,var(--gold-2),var(--gold));box-shadow:inset 0 0 0 1px rgba(0,0,0,.22)}
 .clip .handle::after{width:2px;height:20px;border-radius:2px;background:rgba(12,22,38,.7);box-shadow:3px 0 0 rgba(12,22,38,.3),-3px 0 0 rgba(12,22,38,.3)}
 .tl-empty{width:100%;padding:28px 14px}
+.upd-bar{position:fixed;top:74px;left:50%;transform:translate(-50%,-8px);z-index:60;display:flex;align-items:center;gap:10px;
+  width:min(540px,calc(100vw - 28px));padding:10px 12px;border-radius:14px;background:var(--surface);border:1px solid rgba(216,177,94,.5);
+  box-shadow:0 14px 34px rgba(4,9,17,.5);opacity:0;transition:opacity .18s ease,transform .18s ease}
+.upd-bar.show{opacity:1;transform:translate(-50%,0)}
+body.has-updbar .toast{top:136px}
+.upd-bar[hidden]{display:none}
+.upd-bar-ic{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:rgba(216,177,94,.14);color:var(--accent);flex:0 0 auto}
+.upd-bar-ic svg{width:17px;height:17px}
+.upd-bar-txt{flex:1;font-size:13px;font-weight:600;color:var(--ink);line-height:1.4}
+.upd-bar-go{flex:0 0 auto;height:30px;padding:0 14px;font-size:12.5px}
+.upd-bar-x{flex:0 0 auto;width:26px;height:26px;border-radius:8px;background:transparent;border:1px solid var(--line);color:var(--dim);font-size:15px;line-height:1;cursor:pointer}
+.upd-bar-x:hover{color:var(--ink);border-color:var(--line-strong)}
+@media (max-width:560px){.upd-bar{top:64px;gap:8px;padding:9px 10px}.upd-bar-txt{font-size:12px}.upd-bar-go{height:28px;padding:0 10px}}
+
 .timebar span{font-size:11px;color:var(--dim)}
 input[type=range]::-webkit-slider-runnable-track{height:3px;background:linear-gradient(90deg,var(--accent) var(--fill,0%),rgba(255,255,255,.1) var(--fill,0%))}
 input[type=range]::-webkit-slider-thumb{width:13px;height:13px;background:var(--accent);border:0;box-shadow:0 0 0 3px color-mix(in srgb,var(--bg) 70%,transparent)}
@@ -619,6 +633,12 @@ input[type=range]::-webkit-slider-thumb{width:13px;height:13px;background:var(--
 </head>
 <body>
 
+<div class="upd-bar" id="updBar" hidden>
+  <span class="upd-bar-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10"/><path d="M8 11.5 12 15.5 16 11.5"/><path d="M4.5 17.5v1A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5v-1"/></svg></span>
+  <span class="upd-bar-txt">متوفر تحديث جديد</span>
+  <button class="btn gold upd-bar-go" id="updBarGo" type="button">تنزيل</button>
+  <button class="upd-bar-x" id="updBarX" type="button" aria-label="إغلاق">×</button>
+</div>
 <div class="splash" id="splash">
   <div class="splash-inner">
     <svg viewBox="0 0 320 64" preserveAspectRatio="none" aria-hidden="true">
@@ -783,7 +803,7 @@ input[type=range]::-webkit-slider-thumb{width:13px;height:13px;background:var(--
 <div class="toast" id="toast"><div></div></div>
 
 <script>
-window.__APP_VERSION='v1.8.2';
+window.__APP_VERSION='v1.8.3';
 (function(){function hide(){var s=document.getElementById('splash');if(!s)return;s.classList.add('gone');setTimeout(function(){try{s.remove()}catch(e){}},650);}
 setTimeout(hide,1700);window.addEventListener('error',function(){setTimeout(hide,50)});})();
 </script>
@@ -19257,7 +19277,6 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
     ];
     // standalone in / out effects — each one used on its own
     var CLIP_FX = [
-      { id: "auto", name: "بدون" },
       { id: "none", name: "بدون" },
       { id: "fade", name: "فيد" },
       { id: "zoom", name: "زوم" },
@@ -20170,11 +20189,274 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       "ضيف مقطع الأول": "Add a clip first", "مفيش مقاطع للتصدير": "No clips to export",
       "جاري الاستيراد…": "Importing…"
     };
+    var MAP2 = {
+      "تم": [null, "Done"],
+      "إلغاء": [null, "Cancel"],
+      "الإعدادات": [null, "Settings"],
+      "غير متاح": [null, "Not available"],
+      "قوالبي": [null, "My templates"],
+      "فيديو": [null, "Video"],
+      "صور": [null, "Photos"],
+      "ابدأ بإضافة مقطع": [null, "Start by adding a clip"],
+      "اسحب الصورة لتظبيط القص": ["اسحب الصورة لضبط القص", "Drag the frame to adjust the crop"],
+      "الفيديو ده مش بيتعرض على الجهاز ده — جرّب تصدّره H.264": ["هذا الفيديو لا يُعرض على هذا الجهاز — جرّب تصديره بصيغة H.264", "This video can't be previewed on this device — try exporting it as H.264"],
+      "التايم لاين": [null, "Timeline"],
+      "+ كاميرا": [null, "+ Camera"],
+      "+ إضافة مقاطع": [null, "+ Add clips"],
+      "مفيش مقاطع لسه — اضغط «إضافة مقاطع»": ["لا توجد مقاطع بعد — اضغط «إضافة مقاطع»", "No clips yet — tap “Add clips”"],
+      "تصدير MP4": [null, "Export MP4"],
+      "فتح صورة": [null, "Open photo"],
+      "تصدير JPG": [null, "Export JPG"],
+      "جاري الاستيراد…": [null, "Importing…"],
+      "الإصدار": [null, "Version"],
+      "رجوع": [null, "Back"],
+      "حذف": [null, "Delete"],
+      "تعديل": [null, "Adjust"],
+      "تأثيرات": [null, "Effects"],
+      "تجهيز الصوت": [null, "Preparing audio"],
+      "كتابة الملف": [null, "Writing file"],
+      "بنسجّل WEBM…": ["جارٍ تسجيل WEBM…", "Recording WEBM…"],
+      "معالجة الملف…": [null, "Processing file…"],
+      "كل تأثير لوحده — بيشتغل مع أي قالب": ["كل تأثير مستقل — يعمل مع أي مشروع", "Every effect on its own — works with any project"],
+      "فلتر الصورة": [null, "Image filter"],
+      "دخول المقطع": [null, "Clip in"],
+      "خروج المقطع": [null, "Clip out"],
+      "مدة الانتقال": [null, "Transition duration"],
+      "دخول النص": [null, "Text in"],
+      "خروج النص": [null, "Text out"],
+      "مدة حركة النص": [null, "Text motion duration"],
+      "إزالة": [null, "Remove"],
+      "إزالة كل التأثيرات": [null, "Remove all effects"],
+      "طبّق على كل النصوص": [null, "Apply to all texts"],
+      "دخول وخروج كل واحد لوحده، ومدة لكل واحد. الانتقال بين المقاطع = خروج مقطع + دخول اللي بعده.": ["الدخول والخروج منفصلان، ولكل منهما مدة. الانتقال بين المقاطع = خروج المقطع ثم دخول الذي يليه.", "In and out are separate, each with its own duration. A clip change = the outgoing clip's out effect, then the incoming clip's in effect."],
+      "تمت إزالة التأثير": [null, "Effect removed"],
+      "اتشالت كل التأثيرات": ["تمت إزالة كل التأثيرات", "All effects removed"],
+      "نص على الفيديو": [null, "Text on video"],
+      "اكتب النص هنا…": [null, "Type your text here…"],
+      "+ إضافة نص": [null, "+ Add text"],
+      "الحجم": [null, "Size"],
+      "قص المقطع": [null, "Trim clip"],
+      "البداية": [null, "Start"],
+      "النهاية": [null, "End"],
+      "تقسيم عند المؤشر": [null, "Split at playhead"],
+      "حذف المقطع": [null, "Delete clip"],
+      "إلغاء القص": [null, "Reset trim"],
+      "سرعة المقطع": [null, "Clip speed"],
+      "فيد الدخول والخروج": [null, "Fade in / out"],
+      "فيد الدخول": [null, "Fade in"],
+      "فيد الخروج": [null, "Fade out"],
+      "بدون فيد": [null, "No fade"],
+      "تدوير المقطع": [null, "Rotate clip"],
+      "زي ما هو": ["كما هو", "As is"],
+      "مقاس الفيديو": [null, "Video size"],
+      "توسيط الصورة": [null, "Center image"],
+      "تعديلات الصورة": [null, "Image adjustments"],
+      "السطوع": [null, "Brightness"],
+      "التباين": [null, "Contrast"],
+      "التشبع": [null, "Saturation"],
+      "الحِدّة": [null, "Sharpness"],
+      "إرجاع الأصل": [null, "Reset"],
+      "اختر مقطع من التايم لاين الأول": ["اختر مقطعًا من التايم لاين أولًا", "Select a clip on the timeline first"],
+      "اختار مقطع من التايم لاين الأول": ["اختر مقطعًا من التايم لاين أولًا", "Select a clip on the timeline first"],
+      "تحديثات البرنامج": [null, "App updates"],
+      "مساحة التخزين المستخدمة": [null, "Storage used"],
+      "الإصدار الحالي": [null, "Current version"],
+      "النسخة الشغّالة دلوقتي": ["النسخة قيد التشغيل الآن", "running build"],
+      "تم التحديث": [null, "Updated"],
+      "GIF وMOV محتاجين البرنامج يفتح من لينك (أونلاين/محمل) عشان ffmpeg يشتغل. MP4 وWEBM شغالين عادي.": ["GIF وMOV يحتاجان فتح البرنامج من رابط (أونلاين أو محمّل) لكي يعمل ffmpeg. MP4 وWEBM يعملان دائمًا.", "GIF and MOV need the app opened from a link (online or installed) so ffmpeg can run. MP4 and WEBM always work."],
+      "GIF: 13 إطار في الثانية، عرض 480px، من غير صوت. بيتعالج بـffmpeg.": ["GIF: 13 إطارًا في الثانية، عرض 480px، بدون صوت. تتم المعالجة بـffmpeg.", "GIF: 13 fps, 480px wide, no audio. Processed with ffmpeg."],
+      "MOV: H.264 + AAC بـffmpeg عشان يفتح على iPhone/Mac.": ["MOV: H.264 + AAC عبر ffmpeg ليفتح على iPhone/Mac.", "MOV: H.264 + AAC via ffmpeg so it opens on iPhone/Mac."],
+      "WEBM (VP9): بيتسجّل مباشر بنفس مدة الفيديو.": ["WEBM (VP9): يُسجَّل مباشرة بطول الفيديو نفسه.", "WEBM (VP9): recorded live, same length as the video."],
+      "MP4 (H.264): الأسرع والأكثر توافقًا — من المحول مباشرة.": [null, "MP4 (H.264): fastest and most compatible — straight from the encoder."],
+      "مفيش بيانات محفوظة": ["لا توجد بيانات محفوظة", "No saved data"],
+      "حط فيديوك هنا": ["ضع الفيديو هنا", "Drop your video here"],
+      "تم إلغاء التصدير": [null, "Export cancelled"],
+      "ضيف مقطع الأول": ["أضف مقطعًا أولًا", "Add a clip first"],
+      "مفيش مقاطع للتصدير": ["لا توجد مقاطع للتصدير", "No clips to export"],
+      "تم حذف المقطع": [null, "Clip deleted"],
+      "مقفول": ["مقفل", "Locked"],
+      "الكل": [null, "All"],
+      "مونتاج فيديو وتعديل صور": [null, "Video editing and photo retouching"],
+      "تشغيل": [null, "Play"],
+      "افتح صورة": ["فتح صورة", "Open photo"],
+      "قص، دوّر، عدّل، وصدّر JPG.": ["قص، دوّر، عدّل، وصدّر بصيغة JPG.", "Crop, rotate, adjust, and export as JPG."],
+      "تعديلات": [null, "Adjustments"],
+      "قص": [null, "Trim"],
+      "سرعة": [null, "Speed"],
+      "فيد": [null, "Fade"],
+      "نص": [null, "Text"],
+      "تدوير": [null, "Rotate"],
+      "مقاس": [null, "Size"],
+      "استورد من الكاميرا أو من معرض الموبايل،": [null, "Import from the camera or your gallery,"],
+      "ورتب المقاطع على التايم لاين.": ["ورتب المقاطع على التايم لاين.", "then arrange the clips on the timeline."],
+      "تصدير WEBM": [null, "Export WEBM"],
+      "تصدير GIF": [null, "Export GIF"],
+      "تصدير MOV": [null, "Export MOV"],
+      "جاري التصدير…": [null, "Exporting…"],
+      "تجهيز المشروع": [null, "Preparing project"],
+      "تجميع الصوت": [null, "Mixing audio"],
+      "معالجة الفيديو": [null, "Rendering video"],
+      "الفيديو جاهز": [null, "Your video is ready"],
+      "تنزيل الفيديو": [null, "Download video"],
+      "مشاركة": [null, "Share"],
+      "التصدير وقف": [null, "Export stopped"],
+      "الملف اتصنع على جهازك": ["تم إنشاء الملف على جهازك", "The file was made on your device"],
+      "بدون": [null, "None"],
+      "افتراضي": [null, "Default"],
+      "دافي": [null, "Warm"],
+      "بارد": [null, "Cool"],
+      "زاهي": [null, "Vivid"],
+      "أبيض وأسود": [null, "B&W"],
+      "قديم": [null, "Vintage"],
+      "باهت": [null, "Faded"],
+      "ليلي": [null, "Night"],
+      "زوم": [null, "Zoom"],
+      "انزلاق": [null, "Slide"],
+      "مسح": [null, "Wipe"],
+      "جليتش": [null, "Glitch"],
+      "وميض": [null, "Flash"],
+      "دوران": [null, "Spin"],
+      "بلور": [null, "Blur"],
+      "طلعان": [null, "Rise"],
+      "بوب": [null, "Pop"],
+      "نطة": [null, "Bounce"],
+      "كتابة": [null, "Typing"],
+      "جلو": [null, "Glow"],
+      "اللون": [null, "Color"],
+      "اسحب النص نفسه على المعاينة لتحديد مكانه.": [null, "Drag the text on the preview to place it."],
+      "ريلز": [null, "Reels"],
+      "مربع": [null, "Square"],
+      "عريض": [null, "Wide"],
+      "التحقق من التحديثات": [null, "Check for updates"],
+      "المظهر": [null, "Appearance"],
+      "غامق": [null, "Dark"],
+      "فاتح": [null, "Light"],
+      "جودة التصدير الافتراضية": [null, "Default export quality"],
+      "عالية": [null, "High"],
+      "متوسطة": [null, "Medium"],
+      "خفيفة": [null, "Low"],
+      "مقاس التصدير الافتراضي": [null, "Default export size"],
+      "صيغة التصدير": [null, "Export format"],
+      "أنت على آخر إصدار": ["أنت على أحدث إصدار", "You're on the latest version"],
+      "تحديث قسري": [null, "Force update"],
+      "اللغة / Language": [null, "Language"],
+      "Elite Studio — الإصدار": [null, "Elite Studio — version"],
+      "· النسخة الشغّالة دلوقتي": ["· النسخة قيد التشغيل الآن", "· running build"],
+      "عربي": [null, "Arabic"],
+      "يوجد إصدار أحدث": [null, "A newer version is available"],
+      "جاري البحث": [null, "Checking"],
+      "تحقق من التحديثات": [null, "Check for updates"],
+      "جاري التحقق": [null, "Checking"],
+      "جهازك مش بيدعم معاينة الألوان — التعديلات البصرية بتظهر في الملف المصدّر بس": ["جهازك لا يدعم معاينة الألوان — التعديلات البصرية تظهر في الملف المصدَّر فقط", "Your device can't preview colour adjustments — visual edits appear in the exported file only"],
+      "جهازك مش بيدعم معاينة الألوان — التعديلات البصرية بتظهر في الملف المصدَّر بس": ["جهازك لا يدعم معاينة الألوان — التعديلات البصرية تظهر في الملف المصدَّر فقط", "Your device can't preview colour adjustments — visual edits appear in the exported file only"],
+      "قص الصورة": [null, "Crop photo"],
+      "ملف": [null, "File"],
+      "جاري تحويل الفيديو (HEVC)…": [null, "Converting video (HEVC)…"],
+      "جاري تحويل الفيديو…": [null, "Converting video…"],
+      "اتحوّل «": ["تم التحويل «", "Converted «"],
+      "الملف ده صورة — افتحه من تاب «صور» عشان تقصّه وتعدّله": ["هذا الملف صورة — افتحه من تبويب «صور» لقصّه وتعديله", "This file is a photo — open it from the Photos tab to crop and adjust it"],
+      "» مش ملف فيديو": ["» ليس ملف فيديو", "» is not a video file"],
+      "جاري قراءة المقاطع…": [null, "Reading clips…"],
+      "جاري استيراد «": [null, "Importing «"],
+      "حجم «": [null, "Size «"],
+      " ميجا). قصّه الأول أو صدّره بجودة أقل.": [" ميجا). اقصصه أولًا أو صدّره بجودة أقل.", " MB). Trim it first or export at a lower quality."],
+      "التحويل محتاج نسخة الويب — افتح البرنامج من اللينك عشان أقدر أحوّل «": ["التحويل يحتاج نسخة الويب — افتح البرنامج من الرابط حتى يمكن تحويل «", "Conversion needs the web version — open the app from its link so I can convert «"],
+      "الملف كبير على التحويل جوه المتصفح (": ["الملف كبير على التحويل داخل المتصفح (", "The file is too large to convert in the browser ("],
+      " ميجا) — صغّره أو حوّله على الكمبيوتر.": [" ميجا) — صغّره أو حوّله على الحاسوب.", " MB) — shrink it or convert it on a computer."],
+      "اتلغى التحويل": ["تم إلغاء التحويل", "Conversion cancelled"],
+      "مش قادر أفتح «": ["تعذّر فتح «", "Can't open «"],
+      "صيغة غير معروفة": [null, "Unknown format"],
+      ") ولا حوّله. جرّب ملف تاني.": [") ولا تحويله. جرّب ملفًا آخر.", ") or convert it. Try another file."],
+      "تمت إضافة مقطع واحد إلى التايم لاين": ["تمت إضافة مقطع واحد إلى التايم لاين", "One clip added to the timeline"],
+      "إلى التايم لاين": ["إلى التايم لاين", "to the timeline"],
+      "التايم لاين فاضي — ضيف مقاطع للبدء": ["التايم لاين فارغ — أضف مقاطع للبدء", "Timeline is empty — add clips to start"],
+      "إغلاق": [null, "Close"],
+      "أسرع طريقة: اسحب المقبضين الذهبيين على طرفي المقطع في التايم لاين. «تقسيم» بيقص عند مؤشر التشغيل.": ["أسرع طريقة: اسحب المقبضين الذهبيين على طرفي المقطع في التايم لاين. «تقسيم» يقطع عند مؤشر التشغيل.", "Fastest way: drag the two gold handles at the clip edges on the timeline. Split cuts at the playhead."],
+      "المدة بعد التغيير: ": ["المدة بعد التغيير: ", "Duration after change: "],
+      "الصوت بيتسرّع أو بيبطأ مع الصورة.": ["تتغير سرعة الصوت مع الصورة.", "Audio speeds up or slows down with the picture."],
+      "الفيد بيظهر في المعاينة وفي الملف المصدَّر بنفس الشكل.": ["يظهر الفيد في المعاينة وفي الملف المصدَّر بالشكل نفسه.", "The fade looks the same in the preview and the exported file."],
+      "نص جديد": [null, "New text"],
+      "اسحب النص نفسه على المعاينة لتحديد مكانه. النص بيظهر من أول الفيديو لآخره.": ["اسحب النص نفسه على المعاينة لتحديد مكانه. يظهر النص من بداية الفيديو إلى نهايته.", "Drag the text on the preview to place it. The text shows from the start of the video to the end."],
+      "التدوير بيغيّر اتجاه الصورة قبل القص، فالمقاس بيتظبط تلقائي.": ["التدوير يغيّر اتجاه الصورة قبل القص، فيُضبط المقاس تلقائيًا.", "Rotation changes the image direction before cropping, so the size adjusts automatically."],
+      "المعاينة دي هي اللي هتتصدّر بالظبط.": ["هذه المعاينة هي ما سيُصدَّر تمامًا.", "This preview is exactly what gets exported."],
+      "اسحب الصورة على المعاينة": [null, "Drag the frame on the preview"],
+      "فوق/تحت/يمين/شمال عشان تختار إيه اللي يفضل جوه الكادر — كده مش هتقطع الهدوم ولا الموديل.": ["فوق/تحت/يمين/شمال لاختيار ما يبقى داخل الكادر — بذلك لن تقطع الملابس أو الموديل.", "up/down/left/right to choose what stays inside the frame — so you don't cut off the clothes or the model."],
+      "بتتطبق على المقطع المحدد": ["تُطبَّق على المقطع المحدد", "Applies to the selected clip"],
+      "رجع": ["رجوع", "Back"],
+      "إزالة التأثير": [null, "Remove effect"],
+      " (اختار نص)": [" (اختر نصًا)", " (pick a text)"],
+      "حرّك مؤشر التشغيل جوه المقطع وبعدها اضغط تقسيم": ["حرّك مؤشر التشغيل داخل المقطع ثم اضغط «تقسيم»", "Move the playhead inside the clip, then press Split"],
+      "تم التقسيم إلى مقطعين": [null, "Split into two clips"],
+      "GIF بيحتاج ffmpeg وهو مش متاح لما البرنامج مفتوح كملف من الجهاز": ["GIF يحتاج ffmpeg وهو غير متاح عندما يُفتح البرنامج كملف من الجهاز", "GIF needs ffmpeg, which isn't available when the app is opened as a local file"],
+      "MOV بيحتاج ffmpeg وهو مش متاح لما البرنامج مفتوح كملف من الجهاز": ["MOV يحتاج ffmpeg وهو غير متاح عندما يُفتح البرنامج كملف من الجهاز", "MOV needs ffmpeg, which isn't available when the app is opened as a local file"],
+      "تم إلغاء المشاركة": [null, "Share cancelled"],
+      "الوضع الفاتح": [null, "Light mode"],
+      "الوضع الغامق": [null, "Dark mode"],
+      "يوجد إصدار أحدث (": [null, "A newer version ("],
+      ") — اضغط «تحديث قسري»": [") — اضغط «تحديث قسري»", ") is available — press “Force update”"],
+      "بننزّل الإصدار الجديد… الصفحة هتعيد تحميل نفسها لوحدها.": ["جارٍ تنزيل الإصدار الجديد… ستُعيد الصفحة تحميل نفسها تلقائيًا.", "Downloading the new version… the page will reload by itself."],
+      "التحديثات بتشتغل لما التطبيق يفتح من اللينك. النسخة المفتوحة دلوقتي ملف محلي، فمفيش تحديث تلقائي.": ["تعمل التحديثات عند فتح التطبيق من الرابط. النسخة المفتوحة الآن ملف محلي، فلا يوجد تحديث تلقائي.", "Updates work when the app is opened from its link. The copy open now is a local file, so there is no automatic update."],
+      "بندوّر على تحديث…": ["جارٍ البحث عن تحديث…", "Checking for updates…"],
+      "يوجد إصدار أحدث من البرنامج": [null, "A newer version of the app is available"],
+      "تنزيل وتفعيل التحديث": [null, "Download and activate update"],
+      "انت على آخر إصدار (": ["أنت على أحدث إصدار (", "You are on the latest version ("],
+      "مقطع": [null, "clip"],
+      "تم استرجاع مشروعك المحفوظ — ": [null, "Your saved project was restored — "],
+      "تصدير ": [null, "Export "],
+      "المتصفح ده مش بيدعم تسجيل WEBM": ["هذا المتصفح لا يدعم تسجيل WEBM", "This browser doesn't support WEBM recording"],
+      "WEBM مش مدعوم على المتصفح ده": ["WEBM غير مدعوم في هذا المتصفح", "WEBM isn't supported in this browser"],
+      "تم تطبيق قالب «": [null, "Template applied «"],
+      "» — ضيف مقاطعك": ["» — أضف مقاطعك", "» — add your clips"],
+      "ابدأ مشروع جديد بالقالب؟": [null, "Start a new project with the template?"],
+      "ابدأ بالقالب": [null, "Start with template"],
+      "تم إلغاء القالب": [null, "Template cancelled"],
+      "حذف القالب": [null, "Delete template"],
+      "استخدم القالب": [null, "Use template"],
+      "حذف القالب؟": [null, "Delete template?"],
+      "القالب هيتشال من مكتبتك.": ["سيُحذف القالب من مكتبتك.", "The template will be removed from your library."],
+      "احذف": ["حذف", "Delete"],
+      "تم حذف القالب": [null, "Template deleted"],
+      "عنوان العرض": [null, "Show title"],
+      "اكتب وصف قصير": [null, "Write a short description"],
+      "احفظ مشروعك كقالب": [null, "Save your project as a template"],
+      "التخطيط والألوان والنصوص هيتحفظوا في مكتبتك وتقدر تستخدمهم تاني.": ["سيُحفظ التخطيط والألوان والنصوص في مكتبتك ويمكنك استخدامها لاحقًا.", "The layout, colours and texts are saved to your library so you can use them again."],
+      "حفظ": [null, "Save"],
+      "اتحفظ في «قوالبي»": ["تم الحفظ في «قوالبي»", "Saved to My templates"],
+      "تم وضع الشعار": [null, "Logo placed"],
+      "حصل خطأ في التشغيل — حدّث الصفحة": ["حدث خطأ أثناء التشغيل — حدّث الصفحة", "A playback error occurred — reload the page"],
+      "ثانية": [null, "sec"],
+      "ث": [null, "s"],
+      "(فاضي)": [null, "(empty)"],
+      "تمام": [null, "OK"],
+      "متوفر تحديث جديد": [null, "A new update is available"],
+      "تنزيل": [null, "Download"],
+      "الملف اتصنع على جهازك — مفيش حاجة اترفعت على أي سيرفر.": ["تم إنشاء الملف على جهازك — لم يُرفع أي شيء إلى أي سيرفر.", "The file was made on your device — nothing was uploaded to any server."],
+      "دخول النص (اختار نص)": ["دخول النص (اختر نصًا)", "Text in (pick a text)"],
+      "المشروع الحالي فيه ": [null, "The current project has "],
+      " مقطع — هيتم استبداله بمشروع جديد فاضي بالقالب ده.": [" مقطع — سيُستبدل بمشروع جديد فارغ بهذا القالب.", " clips — it will be replaced by a new empty project with this template."],
+      "اسم القالب…": [null, "Template name…"],
+      "الشعار": [null, "Logo"]
+    };
     var origText = new WeakMap();
     var origAttr = new WeakMap();
+    var REV = (function () {
+      var o = {};
+      Object.keys(MAP2).forEach(function (k) {
+        var e = MAP2[k];
+        if (e && e[0] && e[1] && !o[e[0]]) o[e[0]] = e[1];
+      });
+      return o;
+    })();
     function dict(s) {
       var k = String(s).trim();
-      return MAP[k] || null;
+      var e = MAP2[k];
+      if (cur === "en") {
+        if (e && e[1]) return e[1];
+        if (REV[k]) return REV[k];
+        return MAP[k] || null;
+      }
+      if (e && e[0]) return e[0];
+      return null;
     }
     function walk(root) {
       if (!root) return;
@@ -20193,14 +20475,10 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
         var n = nodes[i];
         if (!origText.has(n)) origText.set(n, n.nodeValue);
         var raw = origText.get(n);
-        if (cur === "en") {
-          var mm = String(raw).match(/^(\s*)([\s\S]*?)(\s*)$/);
-          var tr = dict(mm ? mm[2] : raw);
-          var out = tr ? (mm ? mm[1] + tr + mm[3] : tr) : raw;
-          if (n.nodeValue !== out) n.nodeValue = out;
-        } else if (n.nodeValue !== raw) {
-          n.nodeValue = raw;
-        }
+        var mm = String(raw).match(/^(\s*)([\s\S]*?)(\s*)$/);
+        var tr = dict(mm ? mm[2] : raw);
+        var out = tr ? (mm ? mm[1] + tr + mm[3] : tr) : raw;
+        if (n.nodeValue !== out) n.nodeValue = out;
       }
       var els = root.querySelectorAll ? root.querySelectorAll("[placeholder],[title],[aria-label]") : [];
       for (var j = 0; j < els.length; j++) {
@@ -20210,18 +20488,14 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
           if (!el.hasAttribute(a)) return;
           if (store[a] == null) store[a] = el.getAttribute(a);
           var o = store[a];
-          if (cur === "en") {
-            var t2 = dict(o);
-            if (t2 && el.getAttribute(a) !== t2) el.setAttribute(a, t2);
-          } else if (el.getAttribute(a) !== o) {
-            el.setAttribute(a, o);
-          }
+          var t2 = dict(o);
+          var want = t2 || o;
+          if (el.getAttribute(a) !== want) el.setAttribute(a, want);
         });
         origAttr.set(el, store);
       }
     }
     function t(s) {
-      if (cur !== "en") return s;
       return dict(s) || s;
     }
     function apply(l) {
@@ -20265,7 +20539,7 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
     texts: [],
     playhead: 0,
     settings: { quality: "high", maxSide: 1080, format: "mp4" },
-    fx: { filter: "none", clipIn: "auto", clipOut: "auto", clipDur: 0.5, txtDur: 0.5 },
+    fx: { filter: "none", clipIn: "none", clipOut: "none", clipDur: 0.5, txtDur: 0.5 },
     playing: false,
     raf: 0,
     panel: null,
@@ -20303,7 +20577,7 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
     if (!btn) return;
     const old = btn.innerHTML;
     btn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
-      stroke-linecap="round" stroke-linejoin="round" style="stroke-dasharray:30;stroke-dashoffset:30;animation:draw2 .4s ease forwards"><path d="M4 12.5l5.2 5.2L20 6.5"/></svg><span>${label || "\u062A\u0645"}</span>`;
+      stroke-linecap="round" stroke-linejoin="round" style="stroke-dasharray:30;stroke-dashoffset:30;animation:draw2 .4s ease forwards"><path d="M4 12.5l5.2 5.2L20 6.5"/></svg><span>${label || L10N.t("تم")}</span>`;
     setTimeout(() => {
       if (btn.isConnected) btn.innerHTML = old;
     }, 1400);
@@ -20845,7 +21119,7 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
   function confirmDelete(clip) {
     overlayCard(`
     <h3>\u062D\u0630\u0641 \u0627\u0644\u0645\u0642\u0637\u0639</h3>
-    <p>\u0647\u062A\u0634\u064A\u0644 \xAB${shortName(clip.name)}\xBB \u0645\u0646 \u0627\u0644\u062A\u0627\u064A\u0645 \u0644\u0627\u064A\u0646.<br>\u0627\u0644\u0645\u0644\u0641 \u0627\u0644\u0623\u0635\u0644\u064A \u0639\u0644\u0649 \u062C\u0647\u0627\u0632\u0643 \u0645\u0634 \u0647\u064A\u062A\u0623\u062B\u0631.</p>
+    <p>${T("سيتم حذف", "This will remove")} «${shortName(clip.name)}» ${T("من التايم لاين.", "from the timeline.")}<br>${T("لن يتأثر الملف الأصلي على جهازك.", "The original file on your device is not affected.")}</p>
     <div class="btn-row">
       <button class="btn danger" id="delYes">\u062D\u0630\u0641</button>
       <button class="btn ghost" id="delNo">\u0631\u062C\u0648\u0639</button>
@@ -21063,7 +21337,7 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       el.innerHTML = `<div class="thumb"></div><div class="veil"></div>
        <div class="dur">${fmt(d)}</div>
        ${c.speed !== 1 ? `<div class="spd">${c.speed}\xD7</div>` : ""}
-       ${c.fadeIn || c.fadeOut ? `<div class="fade">\u0641\u064A\u062F</div>` : ""}`;
+       ${c.fadeIn || c.fadeOut ? `<div class="fade">${L10N.t("فيد")}</div>` : ""}`;
       const th = el.querySelector(".thumb");
       if (c.strip) {
         th.style.backgroundImage = "url(" + c.strip.url + ")";
@@ -21092,6 +21366,9 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
     syncPlayhead();
     ensureStrips();
     syncDelBtn();
+    try {
+      L10N.walk(tl);
+    } catch (e) {}
     const sel = track.querySelector(".clip.selected");
     if (sel) tl.scrollLeft = sel.offsetLeft - tl.clientWidth / 2 + sel.offsetWidth / 2;
   }
@@ -21629,7 +21906,7 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
     });
     return row;
   }
-  function openPanel(name) {
+  function openPanelInner(name) {
     V.panel = name;
     $$(".tool").forEach((b) => b.classList.toggle("active", b.dataset.panel === name));
     const sheet = $2("#sheet");
@@ -21660,7 +21937,7 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
     };
     try { L10N.walk(sheet); } catch (e) {}
     if (name === "trim") {
-      sheet.append(head("\u0642\u0635 \u0627\u0644\u0645\u0642\u0637\u0639", fmt(outDur(clip)) + " \u062B\u0627\u0646\u064A\u0629"));
+      sheet.append(head("\u0642\u0635 \u0627\u0644\u0645\u0642\u0637\u0639", fmt(outDur(clip)) + " " + L10N.t("ثانية")));
       sheet.append(mkRange("\u0627\u0644\u0628\u062F\u0627\u064A\u0629", clip.in.toFixed(2), 0, clip.dur, 0.01, (v) => {
         clip.in = Math.min(v, clip.out - 0.2);
         setPlayhead(clipStart(clip));
@@ -21706,13 +21983,13 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       sheet.append(hint);
     }
     if (name === "speed") {
-      sheet.append(head("\u0633\u0631\u0639\u0629 \u0627\u0644\u0645\u0642\u0637\u0639", "\u0627\u0644\u0645\u062F\u0629 \u0628\u0639\u062F \u0627\u0644\u062A\u063A\u064A\u064A\u0631: " + fmt(outDur(clip))));
+      sheet.append(head("\u0633\u0631\u0639\u0629 \u0627\u0644\u0645\u0642\u0637\u0639", T("المدة بعد التغيير: ", "Duration after change: ") + fmt(outDur(clip))));
       const seg = document.createElement("div");
       seg.className = "seg";
       [0.5, 0.75, 1, 1.5, 2].forEach((sp) => {
         const b = document.createElement("button");
         b.className = "btn" + (clip.speed === sp ? " on" : "");
-        b.textContent = sp === 0.5 ? "\u0660.\u0665\xD7" : sp === 0.75 ? "\u0660.\u0667\u0665\xD7" : sp === 1 ? "\u0661\xD7" : sp === 1.5 ? "\u0661.\u0665\xD7" : "\u0662\xD7";
+        b.textContent = (L10N.lang === "en" ? String(sp) : arNum(sp)) + "\xD7";
         b.onclick = () => {
           tap(b);
           clip.speed = sp;
@@ -21734,12 +22011,12 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
         clip.fadeIn = v;
         drawPreview();
         renderTimeline();
-      }, (v) => v > 0 ? (+v).toFixed(2) + " \u062B" : "\u0645\u0642\u0641\u0648\u0644"));
+      }, (v) => v > 0 ? (+v).toFixed(2) + " " + L10N.t("ث") : L10N.t("مقفول")));
       sheet.append(mkRange("\u0641\u064A\u062F \u0627\u0644\u062E\u0631\u0648\u062C", clip.fadeOut.toFixed(2), 0, Math.min(2, outDur(clip) / 2), 0.05, (v) => {
         clip.fadeOut = v;
         drawPreview();
         renderTimeline();
-      }, (v) => v > 0 ? (+v).toFixed(2) + " \u062B" : "\u0645\u0642\u0641\u0648\u0644"));
+      }, (v) => v > 0 ? (+v).toFixed(2) + " " + L10N.t("ث") : L10N.t("مقفول")));
       const row = document.createElement("div");
       row.className = "btn-row";
       const b = document.createElement("button");
@@ -21766,7 +22043,7 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
         V.texts.forEach((t) => {
           const li = document.createElement("div");
           li.className = "li";
-          li.innerHTML = `<span class="grow">${(t.text || "(\u0641\u0627\u0636\u064A)").slice(0, 22)}</span>`;
+          li.innerHTML = `<span class="grow">${(t.text || L10N.t("(فاضي)")).slice(0, 22)}</span>`;
           const pick = document.createElement("button");
           pick.textContent = "\u062A\u0639\u062F\u064A\u0644";
           pick.onclick = () => {
@@ -21789,7 +22066,7 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
           list.append(li);
         });
       };
-      sheet.append(head("\u0646\u0635 \u0639\u0644\u0649 \u0627\u0644\u0641\u064A\u062F\u064A\u0648", V.texts.length + " \u0646\u0635"));
+      sheet.append(head("\u0646\u0635 \u0639\u0644\u0649 \u0627\u0644\u0641\u064A\u062F\u064A\u0648", L10N.lang === "en" ? V.texts.length + (V.texts.length === 1 ? " text" : " texts") : V.texts.length + " نص"));
       const total = totalDur(V.clips);
       let cur = V.texts.find((t) => t.id === V.textSelId) || V.texts[0];
       const inp = document.createElement("textarea");
@@ -21982,15 +22259,15 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       sheet.append(mkLbl("فلتر الصورة", () => { V.fx.filter = "none"; }));
       sheet.append(segOf(FX.FILTERS, V.fx.filter || "none", (id) => { V.fx.filter = id; }));
 
-      sheet.append(mkLbl("دخول المقطع", () => { V.fx.clipIn = "auto"; }));
-      sheet.append(segOf(FX.CLIP_FX, V.fx.clipIn || "auto", (id) => { V.fx.clipIn = id; }));
-      sheet.append(mkLbl("خروج المقطع", () => { V.fx.clipOut = "auto"; }));
-      sheet.append(segOf(FX.CLIP_FX, V.fx.clipOut || "auto", (id) => { V.fx.clipOut = id; }));
+      sheet.append(mkLbl("دخول المقطع", () => { V.fx.clipIn = "none"; }));
+      sheet.append(segOf(FX.CLIP_FX, V.fx.clipIn === "auto" ? "none" : V.fx.clipIn || "none", (id) => { V.fx.clipIn = id; }));
+      sheet.append(mkLbl("خروج المقطع", () => { V.fx.clipOut = "none"; }));
+      sheet.append(segOf(FX.CLIP_FX, V.fx.clipOut === "auto" ? "none" : V.fx.clipOut || "none", (id) => { V.fx.clipOut = id; }));
       sheet.append(mkRange("مدة الانتقال", V.fx.clipDur || 0.5, 0.2, 2, 0.1, (v) => {
         V.fx.clipDur = v;
         drawPreview();
         saveSoon();
-      }, (v) => (+v).toFixed(1) + " \u062B"));
+      }, (v) => (+v).toFixed(1) + " " + L10N.t("ث")));
 
       const cur = V.texts.find((t) => t.id === V.textSelId) || V.texts.find((t) => t.tpl) || V.texts[0];
       sheet.append(mkLbl("دخول النص" + (cur ? ": " + String(cur.text || "").slice(0, 12) : " (\u0627\u062E\u062A\u0627\u0631 \u0646\u0635)"), cur ? () => { cur.inFx = "auto"; } : null));
@@ -22002,7 +22279,7 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
         V.fx.txtDur = v;
         drawPreview();
         saveSoon();
-      }, (v) => (+v).toFixed(1) + " \u062B"));
+      }, (v) => (+v).toFixed(1) + " " + L10N.t("ث")));
 
       if (cur) {
         const row2 = document.createElement("div");
@@ -22048,6 +22325,14 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       hint.textContent = "دخول وخروج كل واحد لوحده، ومدة لكل واحد. الانتقال بين المقاطع = خروج مقطع + دخول اللي بعده.";
       sheet.append(hint);
     }
+  }
+  function openPanel(name) {
+    const out = openPanelInner(name);
+    try {
+      const sh = $2("#sheet");
+      if (sh && !sh.hidden) L10N.walk(sh);
+    } catch (e) {}
+    return out;
   }
   function splitAtPlayhead() {
     const pos = clipAt(V.playhead);
@@ -22184,7 +22469,7 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       if (!fg) return;
       fg.style.strokeDashoffset = String(364.4 * (1 - p));
       $2("#pct").textContent = Math.round(p * 100) + "%";
-      if (phase) $2("#expPhase").textContent = phase;
+      if (phase) $2("#expPhase").textContent = L10N.t(phase);
     };
     try {
       const xfmt = V.settings.format || "mp4";
@@ -22219,7 +22504,7 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       const card2 = overlayCard(`
       <div class="done-ico"><svg viewBox="0 0 24 24"><path d="M4 12.5l5.2 5.2L20 6.5"/></svg></div>
       <h3>\u0627\u0644\u0641\u064A\u062F\u064A\u0648 \u062C\u0627\u0647\u0632</h3>
-      <p>${fmt(total)} \u062B\u0627\u0646\u064A\u0629 \xB7 <span class="num-ltr">${ASPECTS[V.aspect].w}\xD7${ASPECTS[V.aspect].h}</span> \xB7 ${fmtSize2(blob.size)}</p>
+      <p>${fmt(total)} ${L10N.t("ثانية")} · <span class="num-ltr">${ASPECTS[V.aspect].w}\xD7${ASPECTS[V.aspect].h}</span> \xB7 ${fmtSize2(blob.size)}</p>
       ${ext === "gif"
         ? `<img src="${url2}" style="width:100%;border-radius:14px;margin-top:12px;background:#000">`
         : `<video id="doneVid" src="${url2}" poster="${poster}" controls playsinline preload="auto"
@@ -22396,6 +22681,7 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       if (!r.ok) return;
       const v = (await r.text()).trim();
       if (v) window.__latestVersion = v;
+      if (v && v !== window.__APP_VERSION && location.protocol.startsWith("http")) showUpdateBar(v);
     } catch (e) {}
   }
   function arVer(v) {
@@ -22588,6 +22874,54 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       openSettings(T("انت على آخر إصدار (", "You are on the latest version (") + '<bdi dir="ltr" class="set-val">' + window.__APP_VERSION + "</bdi>)", { cls: "ok" });
     }
   }
+  function showUpdateBar(version) {
+    const bar = $2("#updBar");
+    if (!bar) return;
+    UPD.ready = { version: version || "" };
+    try {
+      if (sessionStorage.getItem("es-updbar") === "1") return;
+    } catch (e) {}
+    bar.hidden = false;
+    try {
+      document.body.classList.add("has-updbar");
+    } catch (e) {}
+    try {
+      L10N.walk(bar);
+    } catch (e) {}
+    requestAnimationFrame(() => bar.classList.add("show"));
+  }
+  function hideUpdateBar(remember) {
+    const bar = $2("#updBar");
+    if (bar) {
+      bar.classList.remove("show");
+      try {
+        document.body.classList.remove("has-updbar");
+      } catch (e) {}
+      setTimeout(() => {
+        bar.hidden = true;
+      }, 200);
+    }
+    if (remember) {
+      try {
+        sessionStorage.setItem("es-updbar", "1");
+      } catch (e) {}
+    }
+  }
+  function wireUpdateBar() {
+    const go = $2("#updBarGo");
+    const x = $2("#updBarX");
+    if (go) {
+      go.onclick = () => {
+        go.disabled = true;
+        if (UPD.waiting) {
+          activateWaiting(UPD.waiting, (UPD.ready && UPD.ready.version) || "");
+        } else {
+          hardRefresh();
+        }
+      };
+    }
+    if (x) x.onclick = () => hideUpdateBar(true);
+  }
   async function autoCheck() {
     if (!UPD.reg) return;
     try {
@@ -22596,11 +22930,14 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       if (w && w.state === "installed") {
         const v = await swVersion(w);
         UPD.waiting = w;
-        activateWaiting(w, v);
+        showUpdateBar(v);
       }
     } catch (e) {
     }
   }
+  try {
+    wireUpdateBar();
+  } catch (e) {}
   async function initUpdates() {
     if (!("serviceWorker" in navigator) || !location.protocol.startsWith("http")) {
       UPD.reg = null;
@@ -22681,7 +23018,7 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
         playhead: V.playhead,
         selId: V.selId,
         settings: { quality: V.settings.quality, maxSide: V.settings.maxSide, format: V.settings.format || "mp4" },
-        fx: { filter: (V.fx && V.fx.filter) || "none", clipIn: (V.fx && V.fx.clipIn) || "auto", clipOut: (V.fx && V.fx.clipOut) || "auto", clipDur: (V.fx && V.fx.clipDur) || 0.5, txtDur: (V.fx && V.fx.txtDur) || 0.5 },
+        fx: { filter: (V.fx && V.fx.filter) || "none", clipIn: (V.fx && V.fx.clipIn) || "none", clipOut: (V.fx && V.fx.clipOut) || "none", clipDur: (V.fx && V.fx.clipDur) || 0.5, txtDur: (V.fx && V.fx.txtDur) || 0.5 },
         tpl: V.tpl ? { id: V.tpl.id, name: V.tpl.name, spec: V.tpl.spec, logoBlob: V.tpl.logoBlob || null } : null,
         texts: V.texts.map((t) => Object.assign({}, t)),
         clips: V.clips.map((c) => ({
@@ -22758,7 +23095,9 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       V.aspect = data.aspect || "9:16";
       V.texts = Array.isArray(data.texts) ? data.texts : [];
       V.settings = Object.assign({ quality: "high", maxSide: 1080, format: "mp4" }, data.settings || {});
-      V.fx = Object.assign({ filter: "none", clipIn: "auto", clipOut: "auto", clipDur: 0.5, txtDur: 0.5 }, data.fx || {});
+      V.fx = Object.assign({ filter: "none", clipIn: "none", clipOut: "none", clipDur: 0.5, txtDur: 0.5 }, data.fx || {});
+    if (V.fx.clipIn === "auto") V.fx.clipIn = "none";
+    if (V.fx.clipOut === "auto") V.fx.clipOut = "none";
       V.selId = data.selId && V.clips.some((c) => c.id === data.selId) ? data.selId : (V.clips[0] ? V.clips[0].id : null);
       // one-time migration: the template gallery is gone, so drop any template
       // that older saved projects still carry (and its template text layers)
