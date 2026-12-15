@@ -22,9 +22,19 @@
   if (window.visualViewport) window.visualViewport.addEventListener('resize', setH, {passive:true});
 })();
 </script>
-<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('es-theme')||'dark')}catch(e){document.documentElement.setAttribute('data-theme','dark')}</script>
+<script>window.__SPLASH_T0=Date.now();try{var __t=localStorage.getItem('es-theme')||'dark';document.documentElement.setAttribute('data-theme',__t);document.documentElement.style.backgroundColor=(__t==='light'?'#FAFAFB':'#0B0B0D');}catch(e){document.documentElement.setAttribute('data-theme','dark');document.documentElement.style.backgroundColor='#0B0B0D'}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Elite Studio">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preload" href="vendor/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="vendor/fonts/cairo-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:'Cairo';font-style:normal;font-weight:200 1000;font-display:swap;
 src:url(vendor/fonts/cairo-arabic.woff2) format('woff2');
@@ -35,6 +45,8 @@ unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304
 @font-face{font-family:'Cairo';font-style:normal;font-weight:200 1000;font-display:swap;
 src:url(vendor/fonts/cairo-latin.woff2) format('woff2');
 unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
+@font-face{font-family:'CairoSplash';font-style:normal;font-weight:200 1000;font-display:block;src:url(vendor/fonts/cairo-arabic.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0898-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC;}
+@font-face{font-family:'CairoSplash';font-style:normal;font-weight:200 1000;font-display:block;src:url(vendor/fonts/cairo-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
 
 
 
@@ -922,7 +934,7 @@ input[type="range"]::-webkit-slider-thumb{
 /* ---- 6. splash -------------------------------------------- */
 .splash{
   position:fixed; inset:0; z-index:95; display:grid; place-items:center;
-  background:#070709; transition:opacity .4s ease, visibility .4s;
+  background:#0B0B0D; transition:opacity .45s var(--ds-ease), visibility .45s;
 }
 .splash::before{
   content:""; position:absolute; inset:0;
@@ -939,10 +951,12 @@ input[type="range"]::-webkit-slider-thumb{
 #splash .splash-mark svg{width:100% !important; height:100% !important; display:block; overflow:visible}
 @keyframes markIn{from{opacity:0; transform:scale(.92)} to{opacity:1; transform:none}}
 .splash-name{
+  font-family:'CairoSplash','Cairo','Noto Sans Arabic','Segoe UI',system-ui,sans-serif;
   margin-top:20px; font-size:23px; font-weight:800; letter-spacing:-.01em; color:var(--ds-ink);
   animation:rise .5s var(--ds-ease) .12s both;
 }
 .splash-sub{
+  font-family:'CairoSplash','Cairo','Noto Sans Arabic','Segoe UI',system-ui,sans-serif;
   margin-top:8px; font-size:12.5px; font-weight:600; letter-spacing:.04em; color:#A9A49A;
   animation:rise .5s var(--ds-ease) .2s both;
 }
@@ -978,6 +992,7 @@ input[type="range"]::-webkit-slider-thumb{
     var(--ds-bg);
 }
 [data-theme="light"] .splash{background:#FAFAFB}
+[data-theme="light"] .splash::before{background:radial-gradient(620px 380px at 50% 38%, rgba(233,180,76,.14), transparent 70%)}
 [data-theme="light"] .topbar{background:rgba(255,255,255,.86)}
 [data-theme="light"] .timeline{background:#F7F7F9}
 [data-theme="light"] #sheet{background:linear-gradient(180deg,#FFFFFF,#F4F4F7)}
@@ -1412,7 +1427,7 @@ input[type="range"]::-webkit-slider-thumb{
 <div class="toast" id="toast"><div></div></div>
 
 <script>
-window.__APP_VERSION='v1.9.0';
+window.__APP_VERSION='v1.9.1';
 (function(){function hide(){var s=document.getElementById('splash');if(!s)return;s.classList.add('gone');setTimeout(function(){try{s.remove()}catch(e){}},650);}
 setTimeout(hide,1700);window.addEventListener('error',function(){setTimeout(hide,50)});})();
 </script>
@@ -21218,7 +21233,13 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       }, 600);
     };
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    setTimeout(hide, reduce ? 300 : 1500);
+    const t0 = window.__SPLASH_T0 || Date.now();
+    const minMs = reduce ? 250 : 900;
+    const beat = () => Math.max(0, minMs - (Date.now() - t0));
+    const finish = () => setTimeout(hide, beat());
+    if (document.readyState === "complete") finish();
+    else window.addEventListener("load", finish, { once: true });
+    setTimeout(hide, reduce ? 500 : 2800);
     splash.addEventListener("click", hide);
     if (GL.mode !== "gl") setTimeout(() => toast("\u062C\u0647\u0627\u0632\u0643 \u0645\u0634 \u0628\u064A\u062F\u0639\u0645 \u0645\u0639\u0627\u064A\u0646\u0629 \u0627\u0644\u0623\u0644\u0648\u0627\u0646 \u2014 \u0627\u0644\u062A\u0639\u062F\u064A\u0644\u0627\u062A \u0627\u0644\u0628\u0635\u0631\u064A\u0629 \u0628\u062A\u0638\u0647\u0631 \u0641\u064A \u0627\u0644\u0645\u0644\u0641 \u0627\u0644\u0645\u0635\u062F\u064E\u0651\u0631 \u0628\u0633"), 2400);
   }
