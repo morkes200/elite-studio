@@ -629,6 +629,164 @@ input[type=range]::-webkit-slider-thumb{width:13px;height:13px;background:var(--
 .toast div{background:var(--surface);border:1px solid var(--line);color:var(--ink);font-size:12.5px;border-radius:12px}
 /* ---- photo tab ---- */
 #tab-photo{grid-template-columns:232px minmax(0,1fr)}
+
+/* ============================================================
+   STAGE 0 — phone layout fix (no visual redesign)
+   The app becomes a fixed shell: top bar / preview / timeline /
+   tool rail, nothing scrolls sideways, panels are bottom sheets.
+   ============================================================ */
+
+@media (max-width: 899px) {
+  html, body { overflow-x: hidden; }
+
+  /* ---- top bar: compact, one row that always fits ---- */
+  .topbar {
+    height: calc(52px + env(safe-area-inset-top));
+    padding: env(safe-area-inset-top) 10px 0;
+    gap: 8px;
+    flex-wrap: nowrap;
+    position: sticky;
+  }
+  .topbar .brand { flex: 0 0 auto; min-width: 0; order: 1; }
+  .brand-name { display: none; }
+  .topbar .tabs { order: 2; margin-inline-start: auto; padding: 3px; gap: 2px; border-radius: 11px; }
+  .tab { height: 28px; padding: 0 12px; font-size: 12px; border-radius: 8px; }
+  .top-actions { order: 3; flex: 0 0 auto; }
+  .btn-export.top-export {
+    height: 32px; padding: 0 12px; font-size: 12.5px; border-radius: 9px;
+    gap: 6px; white-space: nowrap; width: auto;
+  }
+  .btn-export .arw { display: none; }
+  .hbtn.gear, .topbar .hbtn {
+    order: 4; flex: 0 0 auto; width: 34px; height: 34px; padding: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .hbtn.gear span { display: none; }
+
+  /* ---- shell: no page scroll, inner areas own their scrolling ---- */
+  main {
+    max-width: none;
+    padding: 0 10px 8px;
+    height: calc(100dvh - 52px - env(safe-area-inset-top));
+    overflow: hidden;
+  }
+  #tab-video, #tab-photo {
+    display: flex; flex-direction: column; gap: 8px;
+    height: 100%; min-height: 0; overflow: hidden;
+  }
+
+  /* ---- preview fills what is left ---- */
+  .stage-wrap {
+    flex: 1 1 auto; min-height: 0; padding: 8px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .stage { flex: 1 1 auto; min-height: 0; width: 100%; height: auto; }
+  .stage canvas { width: 100%; height: 100%; object-fit: contain; }
+  .stage-empty { padding: 16px; font-size: 13px; line-height: 1.7; }
+  .stage-empty b { font-size: 15px; }
+  .play-fab { width: 42px; height: 42px; inset-inline-start: 10px; bottom: 10px; }
+  .timebar { margin-top: 2px; }
+
+  /* ---- timeline: fixed strip, touch sized ---- */
+  .timeline-wrap { flex: 0 0 auto; padding: 8px 10px 10px; }
+  .tl-head { margin-bottom: 6px; }
+  .timeline { min-height: 0; padding: 6px; }
+  .tl-track { min-height: 54px; }
+  .tl-inner { padding: 6px 0 6px; }
+  .tl-ruler { height: 16px; margin-bottom: 4px; }
+  .clip .handle { width: 18px; }
+  .clip .handle::after { height: 22px; }
+  .tl-ph { width: 3px; }
+  .tl-ph::before { content: ""; position: absolute; inset: -6px -9px; }
+  .tl-ph-grip { left: -6px; width: 14px; height: 13px; }
+  .tl-empty { padding: 18px 10px; font-size: 12px; }
+
+  /* ---- tool rail: one scrolling row at the bottom ---- */
+  .side { flex: 0 0 auto; display: block; min-height: 0; padding-bottom: env(safe-area-inset-bottom); }
+  .tools {
+    display: flex; flex-direction: row; flex-wrap: nowrap;
+    gap: 6px; padding: 2px 0 4px;
+    overflow-x: auto; overflow-y: hidden;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .tools::-webkit-scrollbar { display: none; }
+  .tool {
+    flex: 0 0 64px; width: 64px; height: 56px; min-height: 56px;
+    scroll-snap-align: start;
+    font-size: 10.5px; gap: 4px; border-radius: 12px;
+  }
+  .tool svg { width: 19px; height: 19px; }
+  .side .actions { display: none; }
+
+  /* ---- panels: bottom sheet ---- */
+  #sheet {
+    position: fixed; inset: auto 0 0 0; top: auto;
+    width: 100%; max-width: none; max-height: 72dvh;
+    border-radius: 18px 18px 0 0;
+    border: 1px solid var(--line); border-bottom: 0;
+    padding: 10px 14px calc(16px + env(safe-area-inset-bottom));
+    overflow-y: auto; z-index: 70;
+    box-shadow: 0 -22px 60px rgba(0, 0, 0, .62);
+  }
+  #sheet[hidden] { display: none; }
+  #sheet h4 {
+    position: sticky; top: -10px; z-index: 3;
+    display: flex; flex-direction: column; gap: 3px;
+    background: var(--sheet-bg); padding-block: 10px 8px; padding-inline-end: 46px; padding-inline-start: 0; margin: -10px 0 8px;
+    font-size: 13px; border-bottom: 1px solid var(--line);
+    white-space: normal; overflow: visible; text-overflow: clip;
+  }
+  #sheet h4 .sub { font-size: 11px; line-height: 1.4; white-space: normal; }
+  #sheet .row { flex-wrap: wrap; }
+  #sheet .row label { min-width: 0; flex: 1 1 auto; }
+  #sheet .row .val { flex: 0 0 auto; }
+  #sheet .row input[type="range"] { flex: 1 1 100%; order: 3; }
+  #sheet::after {
+    content: ""; position: fixed; inset-inline: 0; bottom: 0; height: 0;
+  }
+  .sheet-x {
+    position: sticky; top: 0; z-index: 4;
+    margin-inline-start: auto; margin-bottom: -34px;
+    width: 32px; height: 32px; display: grid; place-items: center;
+    border-radius: 10px; font-size: 19px; line-height: 1;
+  }
+  #sheet .seg button, #sheet .seg .btn { min-height: 38px; font-size: 12.5px; }
+  #sheet input[type="range"] { height: 30px; }
+  #sheet input[type="range"]::-webkit-slider-thumb { width: 18px; height: 18px; margin-top: -7px; }
+
+  /* ---- dialogs / settings on a phone ---- */
+  .overlay { padding: 10px; align-items: flex-end; }
+  #overlayCard {
+    width: 100%; max-width: 100%;
+    max-height: 88dvh; overflow-y: auto;
+    border-radius: 18px 18px 0 0;
+    padding: 16px 14px calc(16px + env(safe-area-inset-bottom));
+  }
+  #overlayCard .btn { min-height: 38px; }
+  #overlayCard .btn-row { position: static; background: transparent; padding: 8px 0 0; }
+
+  /* ---- update bar ---- */
+  .upd-bar {
+    top: auto; bottom: calc(env(safe-area-inset-bottom) + 76px);
+    width: calc(100vw - 20px); transform: translate(-50%, 8px);
+  }
+  .upd-bar.show { transform: translate(-50%, 0); }
+  body.has-updbar .toast { top: calc(58px + env(safe-area-inset-top)); }
+
+  /* ---- splash ---- */
+  .splash svg { width: min(230px, 68vw); height: 54px; }
+  .splash .logo { font-size: 25px; }
+}
+
+/* very small phones */
+@media (max-width: 374px) {
+  .tab { padding: 0 9px; font-size: 11.5px; }
+  .btn-export.top-export { padding: 0 10px; font-size: 12px; }
+  .tool { flex-basis: 58px; width: 58px; }
+}
+
 </style>
 </head>
 <body>
@@ -803,7 +961,7 @@ input[type=range]::-webkit-slider-thumb{width:13px;height:13px;background:var(--
 <div class="toast" id="toast"><div></div></div>
 
 <script>
-window.__APP_VERSION='v1.8.4';
+window.__APP_VERSION='v1.8.5';
 (function(){function hide(){var s=document.getElementById('splash');if(!s)return;s.classList.add('gone');setTimeout(function(){try{s.remove()}catch(e){}},650);}
 setTimeout(hide,1700);window.addEventListener('error',function(){setTimeout(hide,50)});})();
 </script>
