@@ -1,78 +1,238 @@
-const VERSION='v1.8.3';
-const CACHE='elite-studio-'+VERSION;
-const SHELL=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
-const NET_TIMEOUT=4000;
+/* Elite Studio service worker.
+   The installed build keeps running until the user presses "تنزيل" in the update bar.
+   Navigation and index.html are cache-first from the shell cache; the update path is
+   FETCH_UPDATE (download into a pending cache) + APPLY_UPDATE (promote it). */
 
-self.addEventListener('message',e=>{const d=e.data||{};
-  if(d.type==='SKIP_WAITING')self.skipWaiting();
-  if(d.type==='GET_VERSION'&&e.ports[0])e.ports[0].postMessage(VERSION);});
+const VERSION = 'v1.8.4';
+const SHELL = 'elite-studio-shell';
+const PENDING = 'elite-studio-pending';
+const ASSETS = ['./manifest.webmanifest', './icon-192.png', './icon-512.png'];
+const NET_TIMEOUT = 5000;
 
-self.addEventListener('install',e=>{
-  self.skipWaiting();
-  e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL).catch(()=>{})));
-});
-
-self.addEventListener('activate',e=>{
-  e.waitUntil(
-    caches.keys()
-      .then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k))))
-      .then(()=>self.clients.claim())
-  );
-});
-
-function isDoc(req,url){
-  return req.mode==='navigate' ||
-    url.pathname.endsWith('/') ||
-    url.pathname.endsWith('/index.html') ||
-    url.pathname.endsWith('/version.txt');
+function verOf(html) {
+  const m = String(html || '').match(/__APP_VERSION\s*=\s*'([^']+)'/);
+  return m ? m[1] : '';
 }
 
-function isStatic(url){
+async function shellHit() {
+  const c = await caches.open(SHELL);
+  return (await c.match('./index.html', { ignoreSearch: true })) ||
+    (await c.match('index.html', { ignoreSearch: true })) || null;
+}
+
+async function readCachedVersion() {
+  try {
+    const hit = await shellHit();
+    if (!hit) return '';
+    return verOf(await hit.clone().text());
+  } catch (e) {
+    return '';
+  }
+}
+
+async function adoptShell() {
+  const c = await caches.open(SHELL);
+  if (await shellHit()) return;
+  const keys = await caches.keys();
+  for (const k of keys) {
+    if (k === SHELL || k === PENDING) continue;
+    try {
+      const old = await caches.open(k);
+      const hit = (await old.match('./index.html', { ignoreSearch: true })) ||
+        (await old.match('index.html', { ignoreSearch: true }));
+      if (hit) {
+        await c.put('index.html', hit.clone());
+        return;
+      }
+    } catch (e) {}
+  }
+}
+
+self.addEventListener('install', (e) => {
+  e.waitUntil((async () => {
+    try {
+      const c = await caches.open(SHELL);
+      await Promise.all(ASSETS.map(async (u) => {
+        try {
+          if (!(await c.match(u))) await c.add(u);
+        } catch (err) {}
+      }));
+      await adoptShell();
+    } catch (err) {}
+  })());
+});
+
+self.addEventListener('activate', (e) => {
+  e.waitUntil((async () => {
+    try {
+      await self.clients.claim();
+    } catch (err) {}
+  })());
+});
+
+self.addEventListener('message', (e) => {
+  const d = e.data || {};
+  const port = e.ports && e.ports[0];
+  const reply = (o) => {
+    if (!port) return;
+    try {
+      port.postMessage(o);
+    } catch (err) {}
+  };
+  if (d.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+    return;
+  }
+  if (d.type === 'GET_VERSION') {
+    e.waitUntil(readCachedVersion().then((v) => reply({ version: v })));
+    return;
+  }
+  if (d.type === 'CHECK_UPDATE') {
+    e.waitUntil((async () => {
+      const current = await readCachedVersion();
+      let latest = '';
+      try {
+        const r = await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' });
+        if (r && r.ok) latest = (await r.text()).trim();
+      } catch (err) {}
+      reply({ current, latest, hasUpdate: !!(latest && latest !== current) });
+    })());
+    return;
+  }
+  if (d.type === 'SEED_SHELL') {
+    e.waitUntil((async () => {
+      try {
+        if (await shellHit()) return reply({ ok: true, skipped: true });
+        const r = await fetch('index.html?t=' + Date.now(), { cache: 'no-store' });
+        if (!r || !r.ok) return reply({ ok: false });
+        const txt = await r.text();
+        if (d.version && verOf(txt) !== d.version) return reply({ ok: false, mismatch: verOf(txt) });
+        const c = await caches.open(SHELL);
+        await c.put('index.html', new Response(txt, {
+          status: 200,
+          headers: { 'Content-Type': 'text/html; charset=utf-8' }
+        }));
+        reply({ ok: true, version: verOf(txt) });
+      } catch (err) {
+        reply({ ok: false });
+      }
+    })());
+    return;
+  }
+  if (d.type === 'FETCH_UPDATE') {
+    e.waitUntil((async () => {
+      try {
+        const r = await fetch('index.html?t=' + Date.now(), { cache: 'no-store' });
+        if (!r || !r.ok) return reply({ ok: false });
+        const txt = await r.text();
+        const c = await caches.open(PENDING);
+        await c.put('index.html', new Response(txt, {
+          status: 200,
+          headers: { 'Content-Type': 'text/html; charset=utf-8' }
+        }));
+        reply({ ok: true, version: verOf(txt) });
+      } catch (err) {
+        reply({ ok: false });
+      }
+    })());
+    return;
+  }
+  if (d.type === 'APPLY_UPDATE') {
+    e.waitUntil((async () => {
+      try {
+        const p = await caches.open(PENDING);
+        const hit = await p.match('index.html', { ignoreSearch: true });
+        if (!hit) return reply({ ok: false });
+        const c = await caches.open(SHELL);
+        await c.put('index.html', hit.clone());
+        await caches.delete(PENDING);
+        reply({ ok: true, version: verOf(await hit.clone().text()) });
+      } catch (err) {
+        reply({ ok: false });
+      }
+    })());
+    return;
+  }
+});
+
+function isStatic(url) {
   return url.pathname.includes('/vendor/') ||
     /\.(png|jpg|jpeg|webp|svg|woff2?|ttf|otf|wasm|gz|mp4)$/i.test(url.pathname);
 }
 
-function networkFirst(req,timeoutMs){
-  const ctrl = typeof AbortController!=='undefined' ? new AbortController() : null;
-  const timer = ctrl ? setTimeout(()=>{try{ctrl.abort()}catch(e){}},timeoutMs) : null;
-  const opts = ctrl ? {signal:ctrl.signal,cache:'no-store'} : {cache:'no-store'};
-  return fetch(req,opts).then(res=>{
-    if(timer)clearTimeout(timer);
-    if(res && res.ok){
-      const copy=res.clone();
-      caches.open(CACHE).then(c=>c.put(req,copy)).catch(()=>{});
+function serveShell(req) {
+  return (async () => {
+    try {
+      const hit = await shellHit();
+      if (hit) return hit;
+      const res = await fetch(req, { cache: 'no-store' });
+      if (res && res.ok) {
+        try {
+          const c = await caches.open(SHELL);
+          await c.put('index.html', res.clone());
+        } catch (err) {}
+      }
+      return res;
+    } catch (err) {
+      try {
+        const hit = await shellHit();
+        if (hit) return hit;
+      } catch (e) {}
+      return new Response('offline', { status: 503, headers: { 'Content-Type': 'text/plain' } });
     }
-    return res;
-  }).catch(()=>{
-    if(timer)clearTimeout(timer);
-    return caches.match(req,{ignoreSearch:true})
-      .then(hit=>hit||caches.match('./index.html'))
-      .then(hit=>hit||new Response('offline',{status:503,headers:{'Content-Type':'text/plain'}}));
-  });
+  })();
 }
 
-function cacheFirst(req){
-  return caches.match(req,{ignoreSearch:true}).then(hit=>{
-    if(hit){
-      fetch(req).then(res=>{
-        if(res&&res.ok){const copy=res.clone();caches.open(CACHE).then(c=>c.put(req,copy)).catch(()=>{});}
-      }).catch(()=>{});
+function cacheFirst(req) {
+  return caches.match(req, { ignoreSearch: true }).then((hit) => {
+    if (hit) {
+      fetch(req).then((res) => {
+        if (res && res.ok) {
+          const copy = res.clone();
+          caches.open(SHELL).then((c) => c.put(req, copy)).catch(() => {});
+        }
+      }).catch(() => {});
       return hit;
     }
-    return fetch(req).then(res=>{
-      if(res&&res.ok){const copy=res.clone();caches.open(CACHE).then(c=>c.put(req,copy)).catch(()=>{});}
+    return fetch(req).then((res) => {
+      if (res && res.ok) {
+        const copy = res.clone();
+        caches.open(SHELL).then((c) => c.put(req, copy)).catch(() => {});
+      }
       return res;
     });
   });
 }
 
-self.addEventListener('fetch',e=>{
-  const req=e.request;
-  if(req.method!=='GET')return;
+function networkFirst(req) {
+  return fetch(req, { cache: 'no-store' }).catch(() =>
+    caches.match(req, { ignoreSearch: true }).then((hit) =>
+      hit || new Response('offline', { status: 503, headers: { 'Content-Type': 'text/plain' } })));
+}
+
+self.addEventListener('fetch', (e) => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
   let url;
-  try{ url=new URL(req.url); }catch(err){ return; }
-  if(url.origin!==self.location.origin)return;
-  if(isDoc(req,url)){ e.respondWith(networkFirst(req,NET_TIMEOUT)); return; }
-  if(isStatic(url)){ e.respondWith(cacheFirst(req)); return; }
-  e.respondWith(networkFirst(req,NET_TIMEOUT));
+  try {
+    url = new URL(req.url);
+  } catch (err) {
+    return;
+  }
+  if (url.origin !== self.location.origin) return;
+  // the version probe always goes to the network: it is how a newer build is noticed
+  if (url.pathname.endsWith('/version.txt')) {
+    e.respondWith(networkFirst(req));
+    return;
+  }
+  // the app shell never changes on its own
+  if (req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html')) {
+    e.respondWith(serveShell(req));
+    return;
+  }
+  if (isStatic(url)) {
+    e.respondWith(cacheFirst(req));
+    return;
+  }
+  e.respondWith(networkFirst(req));
 });
