@@ -639,6 +639,17 @@ main{padding:16px 20px 20px}
 .li{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-s);font-size:12.5px;padding:9px 11px}
 .textin{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-s);font-size:13px;padding:10px 12px}
 #sheet.sheet-mus .row{margin:0 0 2px}
+.mute-box{display:flex;align-items:center;gap:10px;padding:10px 11px;border-radius:12px;margin:2px 0 10px;
+  background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.mute-box.on{background:rgba(224,87,79,.10);border-color:rgba(224,87,79,.42)}
+.mute-info{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.mute-info b{font-size:12.5px;font-weight:700;color:var(--ink)}
+.mute-info span{font-size:10.5px;line-height:1.4;color:var(--muted)}
+.mute-box .btn{flex:0 0 auto;font-size:11.5px;height:32px;padding:0 10px}
+.mute-one{margin:0 0 8px}
+.mute-ic{position:absolute;top:4px;inset-inline-start:4px;width:16px;height:16px;border-radius:5px;
+  display:grid;place-items:center;background:rgba(10,10,12,.72);color:#FF9A93;z-index:3}
+.mute-ic svg{width:11px;height:11px}
 .mus-kind{margin:0 0 8px;display:flex}
 .mus-kind button{flex:1 1 0}
 .mus-search{display:flex;gap:8px;align-items:center;margin:2px 0 8px}
@@ -1565,7 +1576,7 @@ input[type="range"]::-webkit-slider-thumb{
 <div class="toast" id="toast"><div></div></div>
 
 <script>
-window.__APP_VERSION='v1.10.0';
+window.__APP_VERSION='v1.10.1';
 (function(){function hide(){var s=document.getElementById('splash');if(!s)return;s.classList.add('gone');setTimeout(function(){try{s.remove()}catch(e){}},650);}
 setTimeout(hide,1700);window.addEventListener('error',function(){setTimeout(hide,50)});})();
 </script>
@@ -19652,14 +19663,17 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
     const out = octx.createBuffer(2, Math.max(1, Math.ceil(total * SR)), SR);
     const L = out.getChannelData(0), R = out.getChannelData(1);
     let offset = 0;
+    const allMuted = !!(V && V.muteAll);
     for (const clip of clips) {
       const dur = outDur(clip);
       let buf = null;
-      try {
-        const ab = await clip.file.arrayBuffer();
-        buf = await octx.decodeAudioData(ab);
-      } catch (e) {
-        buf = null;
+      if (!allMuted && !clip.muted) {
+        try {
+          const ab = await clip.file.arrayBuffer();
+          buf = await octx.decodeAudioData(ab);
+        } catch (e) {
+          buf = null;
+        }
       }
       if (buf && buf.length) {
         const n = Math.min(Math.floor(dur * SR), out.length - offset);
@@ -20952,6 +20966,16 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       "ابدأ بإضافة مقطع": "Start by adding a clip",
       "استورد من الكاميرا أو من معرض الموبايل، ثم رتّب المقاطع على التايم لاين.": "Import from the camera or your phone gallery, then arrange clips on the timeline.",
       "إضافة مقاطع": "Add clips",
+      "صوت المقاطع متشال": "Clip audio removed",
+      "صوت المقاطع شغال": "Clip audio is on",
+      "الموسيقى هي الصوت الوحيد في الفيديو": "The song is the only audio in the video",
+      "الفيديو هيطلع من غير صوت": "The video will export with no sound",
+      "شيل صوت الفيديو وسيب الأغنية لوحدها": "Strip the video's own sound, leave the song alone",
+      "إزالة صوت المقاطع": "Remove clip audio",
+      "إرجاع صوت المقاطع": "Restore clip audio",
+      "اكتم صوت المقطع المحدد": "Mute the selected clip",
+      "رجّع صوت المقطع المحدد": "Unmute the selected clip",
+      "صوت المقطع متشال": "Clip audio muted",
       "أغاني": "Songs",
       "مقاطع قصيرة": "Short loops",
       "هيب هوب": "Hip hop",
@@ -21099,6 +21123,16 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       "ابدأ بإضافة مقطع": [null, "Start by adding a clip"],
       "استورد من الكاميرا أو من معرض الموبايل، ثم رتّب المقاطع على التايم لاين.": [null, "Import from the camera or your phone gallery, then arrange clips on the timeline."],
       "إضافة مقاطع": [null, "Add clips"],
+      "صوت المقاطع متشال": [null, "Clip audio removed"],
+      "صوت المقاطع شغال": [null, "Clip audio is on"],
+      "الموسيقى هي الصوت الوحيد في الفيديو": [null, "The song is the only audio in the video"],
+      "الفيديو هيطلع من غير صوت": [null, "The video will export with no sound"],
+      "شيل صوت الفيديو وسيب الأغنية لوحدها": [null, "Strip the video's own sound, leave the song alone"],
+      "إزالة صوت المقاطع": [null, "Remove clip audio"],
+      "إرجاع صوت المقاطع": [null, "Restore clip audio"],
+      "اكتم صوت المقطع المحدد": [null, "Mute the selected clip"],
+      "رجّع صوت المقطع المحدد": [null, "Unmute the selected clip"],
+      "صوت المقطع متشال": [null, "Clip audio muted"],
       "أغاني": [null, "Songs"],
       "مقاطع قصيرة": [null, "Short loops"],
       "هيب هوب": [null, "Hip hop"],
@@ -21504,7 +21538,8 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
     raf: 0,
     panel: null,
     textSelId: null,
-    music: null
+    music: null,
+    muteAll: false
   };
   var GL;
   var ROT;
@@ -22002,6 +22037,7 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
           speed: 1,
           fadeIn: 0,
           fadeOut: 0,
+          muted: false,
           rotate: 0,
           panX: 0,
           panY: 0,
@@ -22443,7 +22479,7 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       el.innerHTML = `<div class="thumb"></div><div class="veil"></div>
        <div class="dur">${fmt(d)}</div>
        ${c.speed !== 1 ? `<div class="spd">${c.speed}\xD7</div>` : ""}
-       ${c.fadeIn || c.fadeOut ? `<div class="fade">${L10N.t("فيد")}</div>` : ""}`;
+       ${c.fadeIn || c.fadeOut ? `<div class="fade">${L10N.t("فيد")}</div>` : ""}       ${c.muted || V.muteAll ? `<div class="mute-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9.5h3.2L12 5.5v13L7.2 14.5H4z"/><path d="M16.5 9.5l4 5M20.5 9.5l-4 5"/></svg></div>` : ""}`;
       const th = el.querySelector(".thumb");
       if (c.strip) {
         th.style.backgroundImage = "url(" + c.strip.url + ")";
@@ -23268,7 +23304,7 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
   function startClip(clip, local) {
     pauseOthers(clip.el);
     const el = clip.el;
-    el.muted = false;
+    el.muted = !!(clip.muted || V.muteAll);
     el.playbackRate = clip.speed;
     const want = clip.in + local * clip.speed;
     if (Math.abs(el.currentTime - want) > 0.08) el.currentTime = want;
@@ -23638,6 +23674,57 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       const m = V.music;
       sheet.classList.add("sheet-audio");
       sheet.append(head("\u0627\u0644\u0635\u0648\u062A", m ? m.name : ""));
+      const mutedCount = V.clips.filter((c) => c.muted).length;
+      const allMuted = !!V.muteAll || (V.clips.length > 0 && mutedCount === V.clips.length);
+      const muteBox = document.createElement("div");
+      muteBox.className = "mute-box" + (allMuted ? " on" : "");
+      const muteInfo = document.createElement("div");
+      muteInfo.className = "mute-info";
+      const mt = document.createElement("b");
+      mt.textContent = allMuted ? "\u0635\u0648\u062A \u0627\u0644\u0645\u0642\u0627\u0637\u0639 \u0645\u062A\u0634\u0627\u0644" : "\u0635\u0648\u062A \u0627\u0644\u0645\u0642\u0627\u0637\u0639 \u0634\u063A\u0627\u0644";
+      const ms = document.createElement("span");
+      ms.textContent = allMuted
+        ? (m ? "\u0627\u0644\u0645\u0648\u0633\u064A\u0642\u0649 \u0647\u064A \u0627\u0644\u0635\u0648\u062A \u0627\u0644\u0648\u062D\u064A\u062F \u0641\u064A \u0627\u0644\u0641\u064A\u062F\u064A\u0648" : "\u0627\u0644\u0641\u064A\u062F\u064A\u0648 \u0647\u064A\u0637\u0644\u0639 \u0645\u0646 \u063A\u064A\u0631 \u0635\u0648\u062A")
+        : "\u0634\u064A\u0644 \u0635\u0648\u062A \u0627\u0644\u0641\u064A\u062F\u064A\u0648 \u0648\u0633\u064A\u0628 \u0627\u0644\u0623\u063A\u0646\u064A\u0629 \u0644\u0648\u062D\u062F\u0647\u0627";
+      muteInfo.append(mt, ms);
+      const muteBtn = document.createElement("button");
+      muteBtn.type = "button";
+      muteBtn.className = "btn " + (allMuted ? "" : "danger");
+      muteBtn.textContent = allMuted ? "\u0625\u0631\u062C\u0627\u0639 \u0635\u0648\u062A \u0627\u0644\u0645\u0642\u0627\u0637\u0639" : "\u0625\u0632\u0627\u0644\u0629 \u0635\u0648\u062A \u0627\u0644\u0645\u0642\u0627\u0637\u0639";
+      muteBtn.onclick = () => {
+        tap(muteBtn);
+        const turnOff = !allMuted;
+        V.muteAll = turnOff;
+        V.clips.forEach((c) => { c.muted = turnOff; });
+        stop();
+        renderTimeline();
+        drawPreview();
+        saveProject();
+        openPanel("audio");
+      };
+      muteBox.append(muteInfo, muteBtn);
+      sheet.append(muteBox);
+      if (clip && V.clips.length > 1) {
+        const oneRow = document.createElement("div");
+        oneRow.className = "btn-row mute-one";
+        const oneBtn = document.createElement("button");
+        oneBtn.type = "button";
+        oneBtn.className = "btn sm" + (clip.muted ? " gold" : "");
+        oneBtn.textContent = clip.muted
+          ? "\u0631\u062C\u0651\u0639 \u0635\u0648\u062A \u0627\u0644\u0645\u0642\u0637\u0639 \u0627\u0644\u0645\u062D\u062F\u062F"
+          : "\u0627\u0643\u062A\u0645 \u0635\u0648\u062A \u0627\u0644\u0645\u0642\u0637\u0639 \u0627\u0644\u0645\u062D\u062F\u062F";
+        oneBtn.onclick = () => {
+          tap(oneBtn);
+          clip.muted = !clip.muted;
+          V.muteAll = false;
+          stop();
+          renderTimeline();
+          saveProject();
+          openPanel("audio");
+        };
+        oneRow.append(oneBtn);
+        sheet.append(oneRow);
+      }
       const libRow = document.createElement("div");
       libRow.className = "btn-row mus-entry";
       const libBtn = document.createElement("button");
@@ -24956,6 +25043,7 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
         v: 1,
         updatedAt: Date.now(),
         aspect: V.aspect,
+        muteAll: !!V.muteAll,
         playhead: V.playhead,
         selId: V.selId,
         settings: { quality: V.settings.quality, maxSide: V.settings.maxSide, format: V.settings.format || "mp4" },
@@ -24974,6 +25062,7 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
           speed: c.speed,
           fadeIn: c.fadeIn,
           fadeOut: c.fadeOut,
+          muted: !!c.muted,
           rotate: c.rotate,
           panX: c.panX,
           panY: c.panY,
@@ -25020,6 +25109,7 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
             speed: s.speed || 1,
             fadeIn: s.fadeIn || 0,
             fadeOut: s.fadeOut || 0,
+            muted: !!s.muted,
             rotate: s.rotate || 0,
             panX: s.panX || 0,
             panY: s.panY || 0,
@@ -25029,6 +25119,7 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
         } catch (e) {
         }
       }
+      V.muteAll = !!data.muteAll;
       if (!V.clips.length && !data.tpl) {
         restoring = false;
         return;
