@@ -3,7 +3,7 @@
    Navigation and index.html are cache-first from the shell cache; the update path is
    FETCH_UPDATE (download into a pending cache) + APPLY_UPDATE (promote it). */
 
-const VERSION = 'v1.9.4';
+const VERSION = 'v1.9.6';
 const SHELL = 'elite-studio-shell';
 const PENDING = 'elite-studio-pending';
 const ASSETS = ['./manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './icon.svg', './apple-touch-icon.png', './favicon.ico', './favicon-32.png', './favicon-16.png', './vendor/fonts/cairo-arabic.woff2', './vendor/fonts/cairo-latin.woff2', './vendor/fonts/cairo-latin-ext.woff2'];
@@ -121,10 +121,39 @@ self.addEventListener('message', (e) => {
   }
   if (d.type === 'FETCH_UPDATE') {
     e.waitUntil((async () => {
+      const send = (o) => {
+        try { e.ports[0].postMessage(o); } catch (err) {}
+      };
       try {
         const r = await fetch('index.html?t=' + Date.now(), { cache: 'no-store' });
         if (!r || !r.ok) return reply({ ok: false });
-        const txt = await r.text();
+        const total = Number(r.headers.get('content-length') || 0) || 0;
+        let got = 0;
+        const chunks = [];
+        if (r.body && r.body.getReader) {
+          const rd = r.body.getReader();
+          for (;;) {
+            const step = await rd.read();
+            if (step.done) break;
+            chunks.push(step.value);
+            got += step.value.length;
+            send({ __progress: 1, stage: 'download', got: got, total: total });
+          }
+        } else {
+          const buf = await r.arrayBuffer();
+          chunks.push(new Uint8Array(buf));
+          got = buf.byteLength;
+          send({ __progress: 1, stage: 'download', got: got, total: total || got });
+        }
+        send({ __progress: 1, stage: 'verify', got: got, total: total });
+        const all = new Uint8Array(got);
+        let off = 0;
+        for (const ch of chunks) {
+          all.set(ch, off);
+          off += ch.length;
+        }
+        const txt = new TextDecoder().decode(all);
+        send({ __progress: 1, stage: 'apply', got: got, total: total });
         const c = await caches.open(PENDING);
         await c.put('index.html', new Response(txt, {
           status: 200,
