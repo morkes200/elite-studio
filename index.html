@@ -647,6 +647,14 @@ main{padding:16px 20px 20px}
 .mute-info span{font-size:10.5px;line-height:1.4;color:var(--muted)}
 .mute-box .btn{flex:0 0 auto;font-size:11.5px;height:32px;padding:0 10px}
 .mute-one{margin:0 0 8px}
+.fx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(60px,1fr));gap:7px;margin:2px 0 10px}
+.fx-tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 3px 3px;
+  border-radius:11px;border:1px solid var(--line);background:rgba(255,255,255,.035);min-width:0;cursor:pointer}
+.fx-tile canvas{width:100%;height:auto;aspect-ratio:1/1;border-radius:7px;display:block;background:#0B0F16}
+.fx-tile .fx-lbl{font-size:9.5px;line-height:1.15;text-align:center;color:var(--muted);white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.fx-tile.on{border-color:var(--gold);background:rgba(232,206,142,.12)}
+.fx-tile.on .fx-lbl{color:var(--gold);font-weight:700}
 .mute-ic{position:absolute;top:4px;inset-inline-start:4px;width:16px;height:16px;border-radius:5px;
   display:grid;place-items:center;background:rgba(10,10,12,.72);color:#FF9A93;z-index:3}
 .mute-ic svg{width:11px;height:11px}
@@ -1576,7 +1584,7 @@ input[type="range"]::-webkit-slider-thumb{
 <div class="toast" id="toast"><div></div></div>
 
 <script>
-window.__APP_VERSION='v1.10.2';
+window.__APP_VERSION='v1.10.3';
 (function(){function hide(){var s=document.getElementById('splash');if(!s)return;s.classList.add('gone');setTimeout(function(){try{s.remove()}catch(e){}},650);}
 setTimeout(hide,1700);window.addEventListener('error',function(){setTimeout(hide,50)});})();
 </script>
@@ -23421,6 +23429,141 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
     });
     return row;
   }
+  var FXT = (function () {
+    var tiles = [], raf = 0, io = null, last = 0;
+    var CYC = 2.4, WIN = 0.7, DPR = 88;
+    function rrect(c, x, y, w, h, r) {
+      c.beginPath();
+      c.moveTo(x + r, y);
+      c.lineTo(x + w - r, y);
+      c.quadraticCurveTo(x + w, y, x + w, y + r);
+      c.lineTo(x + w, y + h - r);
+      c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      c.lineTo(x + r, y + h);
+      c.quadraticCurveTo(x, y + h, x, y + h - r);
+      c.lineTo(x, y + r);
+      c.quadraticCurveTo(x, y, x + r, y);
+      c.closePath();
+    }
+    // stand-in frame: gradient, a moving dot, a floor band. Same maths as the real preview.
+    function scene(c, w, h, t) {
+      var g = c.createLinearGradient(0, 0, w, h);
+      g.addColorStop(0, "#3E6FA8");
+      g.addColorStop(0.55, "#B4553E");
+      g.addColorStop(1, "#E0B45A");
+      c.fillStyle = g;
+      c.fillRect(0, 0, w, h);
+      c.fillStyle = "rgba(255,255,255,.13)";
+      c.fillRect(0, h * 0.64, w, h * 0.36);
+      var cx = w * (0.5 + 0.25 * Math.sin(t * 2.1));
+      var cy = h * (0.32 + 0.11 * Math.cos(t * 1.6));
+      c.beginPath();
+      c.arc(cx, cy, w * 0.15, 0, Math.PI * 2);
+      c.fillStyle = "#F6E7BE";
+      c.fill();
+    }
+    function frame(c, w, h) {
+      c.fillStyle = "#0B0F16";
+      c.fillRect(0, 0, w, h);
+    }
+    function draw(tile, now) {
+      var cv = tile.cv, c = tile.ctx, w = cv.width, h = cv.height;
+      var sec = (now - tile.t0) / 1000;
+      var tt = sec % CYC;
+      c.setTransform(1, 0, 0, 1, 0, 0);
+      c.globalAlpha = 1;
+      try { c.filter = "none"; } catch (e) {}
+      c.shadowBlur = 0;
+      c.clearRect(0, 0, w, h);
+      if (tile.kind === "filter") {
+        try { c.filter = FX.cssOf(tile.id) || "none"; } catch (e) {}
+        scene(c, w, h, sec);
+        try { c.filter = "none"; } catch (e) {}
+        return;
+      }
+      var tp = tile.kind === "in"
+        ? FX.pair(tile.id, "none", tt, CYC, WIN, w, h)
+        : tile.kind === "out"
+          ? FX.pair("none", tile.id, tt, CYC, WIN, w, h)
+          : tile.kind === "txtin"
+            ? FX.pair(tile.id, "none", tt, CYC, WIN, w, h)
+            : FX.pair("none", tile.id, tt, CYC, WIN, w, h);
+      if (tile.kind === "txtin" || tile.kind === "txtout") {
+        scene(c, w, h, sec);
+        c.globalAlpha = tp.a;
+        c.translate(w / 2 + tp.dx, h * 0.78 + tp.dy);
+        c.scale(tp.sc, tp.sc);
+        c.translate(-w / 2, -h * 0.78);
+        var n = 3, show = n;
+        if (tile.id === "type") show = Math.ceil(tp.pin * n);
+        if (tile.id === "glow") { c.shadowColor = "#F6E7BE"; c.shadowBlur = w * 0.3; }
+        c.fillStyle = "#F6E7BE";
+        for (var i = 0; i < show; i++) c.fillRect(w * 0.2 + i * (w * 0.2), h * 0.73, w * 0.16, h * 0.1);
+        c.shadowBlur = 0;
+        return;
+      }
+      frame(c, w, h);
+      try { c.filter = tp.blur > 0.15 ? "blur(" + (tp.blur * w / 240).toFixed(1) + "px)" : "none"; } catch (e) {}
+      c.globalAlpha = tp.a;
+      c.translate(w / 2 + tp.dx, h / 2 + tp.dy);
+      if (tp.rot) c.rotate(tp.rot);
+      c.scale(tp.sc, tp.sc);
+      c.translate(-w / 2, -h / 2);
+      var ins = 3;
+      c.save();
+      rrect(c, ins, ins, w - ins * 2, h - ins * 2, 6);
+      c.clip();
+      scene(c, w, h, sec);
+      c.restore();
+      try { c.filter = "none"; } catch (e) {}
+      c.strokeStyle = "rgba(246,231,190,.5)";
+      c.lineWidth = 1.2;
+      rrect(c, ins, ins, w - ins * 2, h - ins * 2, 6);
+      c.stroke();
+      if (tp.flash > 0.01) {
+        c.globalAlpha = Math.min(0.85, tp.flash * 0.8);
+        c.fillStyle = "#FFFFFF";
+        c.fillRect(0, 0, w, h);
+      }
+    }
+    function loop(now) {
+      raf = 0;
+      if (document.hidden) return;
+      if (now - last < 45) { raf = requestAnimationFrame(loop); return; }
+      last = now;
+      for (var i = 0; i < tiles.length; i++) {
+        if (!tiles[i].vis) continue;
+        try { draw(tiles[i], now); } catch (e) {}
+      }
+      raf = requestAnimationFrame(loop);
+    }
+    function kick() { if (!raf && tiles.length && !document.hidden) raf = requestAnimationFrame(loop); }
+    function add(cv, kind, id) {
+      var tile = { cv: cv, ctx: cv.getContext("2d"), kind: kind, id: id, t0: performance.now(), vis: false };
+      tiles.push(tile);
+      if ("IntersectionObserver" in window) {
+        if (!io) {
+          io = new IntersectionObserver(function (es) {
+            es.forEach(function (e) { var t = e.target.__fxt; if (t) t.vis = e.isIntersecting; });
+          }, { root: null, rootMargin: "140px" });
+        }
+        cv.__fxt = tile;
+        io.observe(cv);
+      } else tile.vis = true;
+      kick();
+      return tile;
+    }
+    function clear() {
+      tiles.length = 0;
+      if (io) { try { io.disconnect(); } catch (e) {} io = null; }
+      if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    }
+    if (typeof document !== "undefined") {
+      document.addEventListener("visibilitychange", function () { if (document.hidden) { if (raf) { cancelAnimationFrame(raf); raf = 0; } } else kick(); });
+    }
+    window.__fxt = { tiles: tiles, clear: clear };
+    return { add: add, clear: clear, kick: kick };
+  })();
   function openPanelInner(name) {
     try { stopPreview(); } catch (e) {}
     V.panel = name;
@@ -23431,6 +23574,7 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
     const wasHidden = sheet.hidden;
     sheet.hidden = false;
     sheet.innerHTML = "";
+    try { FXT.clear(); } catch (e) {}
     const xBtn = document.createElement("button");
     xBtn.className = "sheet-x";
     xBtn.type = "button";
@@ -23438,6 +23582,7 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
     xBtn.textContent = "\u00D7";
     xBtn.onclick = () => {
       sheet.hidden = true;
+      try { FXT.clear(); } catch (e) {}
       V.panel = null;
       $$(".tool").forEach((b) => b.classList.remove("active"));
     };
@@ -24123,6 +24268,33 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
         }
         return r2;
       };
+      const tilesOf = (list, cur2, onPick, kind) => {
+        const grid = document.createElement("div");
+        grid.className = "fx-grid";
+        list.forEach((it) => {
+          const b2 = document.createElement("button");
+          b2.type = "button";
+          b2.className = "fx-tile" + (cur2 === it.id ? " on" : "");
+          const cv = document.createElement("canvas");
+          cv.width = 88;
+          cv.height = 88;
+          const lb = document.createElement("span");
+          lb.className = "fx-lbl";
+          lb.textContent = it.name;
+          b2.append(cv, lb);
+          b2.onclick = () => {
+            tap(b2);
+            onPick(it.id);
+            [...grid.children].forEach((x) => x.classList.remove("on"));
+            b2.classList.add("on");
+            drawPreview();
+            saveSoon();
+          };
+          grid.append(b2);
+          FXT.add(cv, kind, it.id);
+        });
+        return grid;
+      };
       const segOf = (list, cur2, onPick) => {
         const seg = document.createElement("div");
         seg.className = "seg";
@@ -24144,12 +24316,12 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       };
       sheet.append(head("تأثيرات", "كل تأثير لوحده — بيشتغل مع أي قالب"));
       sheet.append(mkLbl("فلتر الصورة", () => { V.fx.filter = "none"; }));
-      sheet.append(segOf(FX.FILTERS, V.fx.filter || "none", (id) => { V.fx.filter = id; }));
+      sheet.append(tilesOf(FX.FILTERS, V.fx.filter || "none", (id) => { V.fx.filter = id; }, "filter"));
 
       sheet.append(mkLbl("دخول المقطع", () => { V.fx.clipIn = "none"; }));
-      sheet.append(segOf(FX.CLIP_FX, V.fx.clipIn === "auto" ? "none" : V.fx.clipIn || "none", (id) => { V.fx.clipIn = id; }));
+      sheet.append(tilesOf(FX.CLIP_FX, V.fx.clipIn === "auto" ? "none" : V.fx.clipIn || "none", (id) => { V.fx.clipIn = id; }, "in"));
       sheet.append(mkLbl("خروج المقطع", () => { V.fx.clipOut = "none"; }));
-      sheet.append(segOf(FX.CLIP_FX, V.fx.clipOut === "auto" ? "none" : V.fx.clipOut || "none", (id) => { V.fx.clipOut = id; }));
+      sheet.append(tilesOf(FX.CLIP_FX, V.fx.clipOut === "auto" ? "none" : V.fx.clipOut || "none", (id) => { V.fx.clipOut = id; }, "out"));
       sheet.append(mkRange("مدة الانتقال", V.fx.clipDur || 0.5, 0.2, 2, 0.1, (v) => {
         V.fx.clipDur = v;
         drawPreview();
@@ -24158,9 +24330,9 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
 
       const cur = V.texts.find((t) => t.id === V.textSelId) || V.texts.find((t) => t.tpl) || V.texts[0];
       sheet.append(mkLbl("دخول النص" + (cur ? ": " + String(cur.text || "").slice(0, 12) : " (\u0627\u062E\u062A\u0627\u0631 \u0646\u0635)"), cur ? () => { cur.inFx = "auto"; } : null));
-      sheet.append(segOf(FX.TXT_IN, (cur && cur.inFx) || "auto", (id) => { if (cur) cur.inFx = id; }));
+      sheet.append(tilesOf(FX.TXT_IN, (cur && cur.inFx) || "auto", (id) => { if (cur) cur.inFx = id; }, "txtin"));
       sheet.append(mkLbl("خروج النص", cur ? () => { cur.outFx = "auto"; } : null));
-      sheet.append(segOf(FX.TXT_OUT, (cur && cur.outFx) || "auto", (id) => { if (cur) cur.outFx = id; }));
+      sheet.append(tilesOf(FX.TXT_OUT, (cur && cur.outFx) || "auto", (id) => { if (cur) cur.outFx = id; }, "txtout"));
       sheet.append(mkRange("مدة حركة النص", (cur && cur.fxDur) || V.fx.txtDur || 0.5, 0.2, 2, 0.1, (v) => {
         if (cur) cur.fxDur = v;
         V.fx.txtDur = v;
