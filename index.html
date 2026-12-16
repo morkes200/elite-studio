@@ -652,6 +652,16 @@ main{padding:16px 20px 20px}
 .mus-info{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
 .mus-info b{font-size:12.5px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mus-art{font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mus-play{flex:0 0 auto;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+  background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--muted);cursor:pointer;padding:0}
+.mus-play svg{width:14px;height:14px}
+.mus-play:hover{color:var(--ink);border-color:var(--line-strong)}
+.mus-play.playing{color:#0B0B0D;background:var(--gold-3);border-color:var(--gold-3)}
+.mus-play.loading{color:var(--gold-3);border-color:rgba(201,162,74,.5)}
+.mus-play.loading svg{animation:musSpin 1s linear infinite}
+@keyframes musSpin{0%{opacity:.35}50%{opacity:1}100%{opacity:.35}}
+.mus-row.playing{background:rgba(201,162,74,.06)}
+.mus-err{flex:0 0 100%;font-size:10.5px;color:var(--danger);padding-top:2px}
 .mus-badge{flex:0 0 auto;font-size:9.5px;font-weight:700;padding:3px 6px;border-radius:6px;letter-spacing:.03em}
 .mus-badge.cc0{color:#8FD3A8;background:rgba(96,200,140,.12);border:1px solid rgba(96,200,140,.3)}
 .mus-badge.by{color:var(--gold-3);background:rgba(201,162,74,.12);border:1px solid rgba(201,162,74,.32)}
@@ -1553,7 +1563,7 @@ input[type="range"]::-webkit-slider-thumb{
 <div class="toast" id="toast"><div></div></div>
 
 <script>
-window.__APP_VERSION='v1.9.8';
+window.__APP_VERSION='v1.9.9';
 (function(){function hide(){var s=document.getElementById('splash');if(!s)return;s.classList.add('gone');setTimeout(function(){try{s.remove()}catch(e){}},650);}
 setTimeout(hide,1700);window.addEventListener('error',function(){setTimeout(hide,50)});})();
 </script>
@@ -20940,6 +20950,9 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       "ابدأ بإضافة مقطع": "Start by adding a clip",
       "استورد من الكاميرا أو من معرض الموبايل، ثم رتّب المقاطع على التايم لاين.": "Import from the camera or your phone gallery, then arrange clips on the timeline.",
       "إضافة مقاطع": "Add clips",
+      "مش قادر يشغل المقطوعة دي": "Couldn't play that track",
+      "معاينة": "Preview",
+      "إيقاف المعاينة": "Stop preview",
       "مكتبة الموسيقى": "Music library",
       "ابحث عن موسيقى…": "Search for music…",
       "بحث": "Search",
@@ -21078,6 +21091,9 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       "ابدأ بإضافة مقطع": [null, "Start by adding a clip"],
       "استورد من الكاميرا أو من معرض الموبايل، ثم رتّب المقاطع على التايم لاين.": [null, "Import from the camera or your phone gallery, then arrange clips on the timeline."],
       "إضافة مقاطع": [null, "Add clips"],
+      "مش قادر يشغل المقطوعة دي": [null, "Couldn't play that track"],
+      "معاينة": [null, "Preview"],
+      "إيقاف المعاينة": [null, "Stop preview"],
       "مكتبة الموسيقى": [null, "Music library"],
       "ابحث عن موسيقى…": [null, "Search for music…"],
       "بحث": [null, "Search"],
@@ -21575,6 +21591,13 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
     })();
     setTimeout(done, Math.max(0, CAP - now()));
     splash.addEventListener("click", done);
+    try {
+      const sh = $2("#sheet");
+      if (sh && window.MutationObserver) {
+        new MutationObserver(() => { if (sh.hidden) { try { stopPreview(); } catch (e) {} } }).observe(sh, { attributes: true, attributeFilter: ["hidden"] });
+      }
+      document.addEventListener("visibilitychange", () => { if (document.hidden) { try { stopPreview(); } catch (e) {} } });
+    } catch (e) {}
     const fitEmpty = () => {
       ["#stageEmpty", "#photoEmpty"].forEach((sel) => {
         const el = $2(sel);
@@ -21628,6 +21651,7 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
     toast(T("\u0627\u0644\u0645\u0639\u0627\u064A\u0646\u0629 \u0645\u0634 \u0628\u062A\u0639\u0631\u0636 \u0627\u0644\u0623\u0644\u0648\u0627\u0646 \u0639\u0644\u0649 \u0627\u0644\u062C\u0647\u0627\u0632 \u062F\u0647 \u2014 \u0627\u0644\u062A\u0639\u062F\u064A\u0644\u0627\u062A \u0628\u062A\u0637\u0644\u0639 \u0641\u064A \u0627\u0644\u0645\u0644\u0641 \u0627\u0644\u0645\u0635\u062F\u064E\u0651\u0631", "Colour preview isn't available on this device \u2014 your adjustments still apply in the exported file"), 3600);
   }
   function setTab(name) {
+    try { stopPreview(); } catch (e) {}
     try { window.__fitEmpty && setTimeout(window.__fitEmpty, 0); } catch (e) {}
     const isV = name === "video";
     $2("#tab-video").hidden = !isV;
@@ -23070,6 +23094,83 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       if (V.panel === "audio") openPanel("audio");
     });
   }
+  var PREV = { key: null, el: null, url: null, btn: null, row: null };
+  function prevEl() {
+    if (PREV.el && PREV.el.isConnected) return PREV.el;
+    var a = document.createElement("audio");
+    a.id = "musPrev";
+    a.preload = "none";
+    a.hidden = true;
+    a.addEventListener("playing", function () { prevPaint("playing"); });
+    a.addEventListener("waiting", function () { prevPaint("loading"); });
+    a.addEventListener("error", function () { prevFail(); });
+    a.addEventListener("ended", function () { stopPreview(); });
+    document.body.appendChild(a);
+    PREV.el = a;
+    return a;
+  }
+  function prevPaint(state) {
+    var btn = PREV.btn, row = PREV.row;
+    if (!btn) return;
+    btn.classList.toggle("loading", state === "loading");
+    btn.classList.toggle("playing", state === "playing");
+    btn.setAttribute("aria-label", L10N.t(state === "playing" ? "\u0625\u064A\u0642\u0627\u0641 \u0627\u0644\u0645\u0639\u0627\u064A\u0646\u0629" : "\u0645\u0639\u0627\u064A\u0646\u0629"));
+    btn.innerHTML = state === "playing"
+      ? '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>'
+      : '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+    if (row) row.classList.toggle("playing", state === "playing");
+  }
+  function prevFail() {
+    var row = PREV.row;
+    if (row) {
+      var e = row.querySelector(".mus-err");
+      if (!e) {
+        e = document.createElement("span");
+        e.className = "mus-err";
+        row.appendChild(e);
+      }
+      e.textContent = L10N.t("\u0645\u0634 \u0642\u0627\u062F\u0631 \u064A\u0634\u063A\u0644 \u0627\u0644\u0645\u0642\u0637\u0648\u0639\u0629 \u062F\u064A");
+    }
+    stopPreview(true);
+  }
+  function stopPreview(keepRow) {
+    var a = PREV.el;
+    if (a) {
+      try { a.pause(); } catch (e) {}
+      try { a.removeAttribute("src"); a.load(); } catch (e) {}
+    }
+    if (PREV.url) {
+      try { URL.revokeObjectURL(PREV.url); } catch (e) {}
+      PREV.url = null;
+    }
+    if (PREV.btn) {
+      PREV.btn.classList.remove("loading", "playing");
+      PREV.btn.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+    }
+    if (PREV.row && !keepRow) PREV.row.classList.remove("playing");
+    PREV.key = null;
+    PREV.btn = null;
+    PREV.row = null;
+  }
+  function previewToggle(key, src, blob, btn, row) {
+    if (PREV.key === key) { stopPreview(); return; }
+    stopPreview();
+    var a = prevEl();
+    var url = src;
+    if (blob) {
+      try { url = URL.createObjectURL(blob); PREV.url = url; } catch (e) { url = null; }
+    }
+    if (!url) { PREV.row = row; PREV.btn = btn; prevFail(); return; }
+    PREV.key = key;
+    PREV.btn = btn;
+    PREV.row = row;
+    var err = row && row.querySelector(".mus-err");
+    if (err) err.textContent = "";
+    prevPaint("loading");
+    a.src = url;
+    var pr = a.play();
+    if (pr && pr.catch) pr.catch(function () { prevFail(); });
+  }
   function copyText(t) {
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -23247,6 +23348,7 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
     return row;
   }
   function openPanelInner(name) {
+    try { stopPreview(); } catch (e) {}
     V.panel = name;
     { const sh = $2("#sheet"); if (sh) sh.classList.remove("sheet-audio"); }
     $$(".tool").forEach((b) => b.classList.toggle("active", b.dataset.panel === name));
@@ -23338,6 +23440,12 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
           t2.className = "mus-art";
           t2.textContent = (r.creator || "") + " \u00B7 " + musLic(r) + " \u00B7 " + musDur(r.duration);
           info.append(t1, t2);
+          const play = document.createElement("button");
+          play.type = "button";
+          play.className = "mus-play";
+          play.setAttribute("aria-label", L10N.t("\u0645\u0639\u0627\u064A\u0646\u0629"));
+          play.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+          play.onclick = () => previewToggle(r.id, null, r.blob, play, row);
           const use = document.createElement("button");
           use.type = "button";
           use.className = "btn sm gold";
@@ -23349,7 +23457,7 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
           del.textContent = "\u00D7";
           del.title = L10N.t("\u062D\u0630\u0641 \u0645\u0646 \u0627\u0644\u0645\u0643\u062A\u0628\u0629");
           del.onclick = () => musicDel(r.id).then(fillLib);
-          row.append(info, use, del);
+          row.append(info, play, use, del);
           lib.append(row);
         });
       });
@@ -23376,6 +23484,16 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
           const badge = document.createElement("span");
           badge.className = "mus-badge " + (it.license === "cc0" ? "cc0" : "by");
           badge.textContent = musLic(it);
+          const play = document.createElement("button");
+          play.type = "button";
+          play.className = "mus-play";
+          play.setAttribute("aria-label", L10N.t("\u0645\u0639\u0627\u064A\u0646\u0629"));
+          play.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+          const have0 = cachedIds["ov-" + it.id];
+          play.onclick = () => {
+            if (have0) previewToggle("ov-" + it.id, null, have0.blob, play, row);
+            else previewToggle("ov-" + it.id, it.url, null, play, row);
+          };
           const act = document.createElement("button");
           act.type = "button";
           const have = cachedIds["ov-" + it.id];
@@ -23385,11 +23503,12 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
             if (have) { useTrack(have); openPanel("audio"); return; }
             downloadTrack(it, act).then((rec) => { if (rec) { fillLib(); act.textContent = "\u0627\u0633\u062A\u062E\u062F\u0627\u0645"; act.className = "btn sm gold"; } });
           };
-          row.append(info, badge, act);
+          row.append(info, badge, play, act);
           out.append(row);
         });
       };
       const run = (q) => {
+        try { stopPreview(); } catch (e) {}
         out.innerHTML = '<p class="hint">' + L10N.t("\u062C\u0627\u0631\u064D \u0627\u0644\u0628\u062D\u062B\u2026") + "</p>";
         searchMusic(q).then(renderResults).catch(() => {
           out.innerHTML = "";
