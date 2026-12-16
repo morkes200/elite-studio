@@ -1576,7 +1576,7 @@ input[type="range"]::-webkit-slider-thumb{
 <div class="toast" id="toast"><div></div></div>
 
 <script>
-window.__APP_VERSION='v1.10.1';
+window.__APP_VERSION='v1.10.2';
 (function(){function hide(){var s=document.getElementById('splash');if(!s)return;s.classList.add('gone');setTimeout(function(){try{s.remove()}catch(e){}},650);}
 setTimeout(hide,1700);window.addEventListener('error',function(){setTimeout(hide,50)});})();
 </script>
@@ -19667,7 +19667,8 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
     for (const clip of clips) {
       const dur = outDur(clip);
       let buf = null;
-      if (!allMuted && !clip.muted) {
+      const lvl = Math.max(0, Math.min(1, clip.vol == null ? 1 : clip.vol));
+      if (!allMuted && !clip.muted && lvl > 0) {
         try {
           const ab = await clip.file.arrayBuffer();
           buf = await octx.decodeAudioData(ab);
@@ -19692,8 +19693,8 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
           let g = 1;
           if (clip.fadeIn > 0 && t < clip.fadeIn) g = Math.min(g, t / clip.fadeIn);
           if (clip.fadeOut > 0 && t > dur - clip.fadeOut) g = Math.min(g, Math.max(0, (dur - t) / clip.fadeOut));
-          L[offset + i] = gl * g;
-          R[offset + i] = gr * g;
+          L[offset + i] = gl * g * lvl;
+          R[offset + i] = gr * g * lvl;
         }
       }
       offset += Math.floor(dur * SR);
@@ -20973,6 +20974,8 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       "شيل صوت الفيديو وسيب الأغنية لوحدها": "Strip the video's own sound, leave the song alone",
       "إزالة صوت المقاطع": "Remove clip audio",
       "إرجاع صوت المقاطع": "Restore clip audio",
+      "درجة صوت المقطع": "Clip volume",
+      "0% = صامت زي «إزالة الصوت»، وفوق كده الصوت بيرجع.": "0% = silent, like «Remove audio»; raise it and the sound comes back.",
       "اكتم صوت المقطع المحدد": "Mute the selected clip",
       "رجّع صوت المقطع المحدد": "Unmute the selected clip",
       "صوت المقطع متشال": "Clip audio muted",
@@ -21130,6 +21133,8 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       "شيل صوت الفيديو وسيب الأغنية لوحدها": [null, "Strip the video's own sound, leave the song alone"],
       "إزالة صوت المقاطع": [null, "Remove clip audio"],
       "إرجاع صوت المقاطع": [null, "Restore clip audio"],
+      "درجة صوت المقطع": [null, "Clip volume"],
+      "0% = صامت زي «إزالة الصوت»، وفوق كده الصوت بيرجع.": [null, "0% = silent, like «Remove audio»; raise it and the sound comes back."],
       "اكتم صوت المقطع المحدد": [null, "Mute the selected clip"],
       "رجّع صوت المقطع المحدد": [null, "Unmute the selected clip"],
       "صوت المقطع متشال": [null, "Clip audio muted"],
@@ -23305,6 +23310,7 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
     pauseOthers(clip.el);
     const el = clip.el;
     el.muted = !!(clip.muted || V.muteAll);
+    el.volume = Math.max(0, Math.min(1, clip.vol == null ? 1 : clip.vol));
     el.playbackRate = clip.speed;
     const want = clip.in + local * clip.speed;
     if (Math.abs(el.currentTime - want) > 0.08) el.currentTime = want;
@@ -23695,7 +23701,7 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
         tap(muteBtn);
         const turnOff = !allMuted;
         V.muteAll = turnOff;
-        V.clips.forEach((c) => { c.muted = turnOff; });
+        V.clips.forEach((c) => { c.muted = turnOff; if (!turnOff && (c.vol == null ? 1 : c.vol) <= 0) c.vol = 1; });
         stop();
         renderTimeline();
         drawPreview();
@@ -23716,6 +23722,7 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
         oneBtn.onclick = () => {
           tap(oneBtn);
           clip.muted = !clip.muted;
+          if (!clip.muted && (clip.vol == null ? 1 : clip.vol) <= 0) clip.vol = 1;
           V.muteAll = false;
           stop();
           renderTimeline();
@@ -23724,6 +23731,28 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
         };
         oneRow.append(oneBtn);
         sheet.append(oneRow);
+      }
+      const lvClip = clip || V.clips[0] || null;
+      if (lvClip) {
+        const lvRow = mkRange("درجة صوت المقطع", Math.round((lvClip.vol == null ? 1 : lvClip.vol) * 100), 0, 100, 1, (v) => {
+          lvClip.vol = v / 100;
+          lvClip.muted = v === 0;
+          if (v > 0) V.muteAll = false;
+          if (lvClip.el) {
+            lvClip.el.muted = !!(lvClip.muted || V.muteAll);
+            lvClip.el.volume = Math.max(0, Math.min(1, lvClip.vol));
+          }
+          renderTimeline();
+          saveSoon();
+        }, (v) => Math.round(v) + "%");
+        lvRow.classList.add("clip-vol");
+        const lvInp = lvRow.querySelector("input");
+        if (lvInp) lvInp.onchange = () => { if (V.panel === "audio") openPanel("audio"); };
+        sheet.append(lvRow);
+        const lvHint = document.createElement("p");
+        lvHint.className = "hint clip-vol-hint";
+        lvHint.textContent = "0% = صامت زي «إزالة الصوت»، وفوق كده الصوت بيرجع.";
+        sheet.append(lvHint);
       }
       const libRow = document.createElement("div");
       libRow.className = "btn-row mus-entry";
@@ -25063,6 +25092,7 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
           fadeIn: c.fadeIn,
           fadeOut: c.fadeOut,
           muted: !!c.muted,
+          vol: c.vol == null ? 1 : c.vol,
           rotate: c.rotate,
           panX: c.panX,
           panY: c.panY,
@@ -25110,6 +25140,7 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
             fadeIn: s.fadeIn || 0,
             fadeOut: s.fadeOut || 0,
             muted: !!s.muted,
+            vol: s.vol == null ? 1 : s.vol,
             rotate: s.rotate || 0,
             panX: s.panX || 0,
             panY: s.panY || 0,
