@@ -638,6 +638,29 @@ main{padding:16px 20px 20px}
 .list{gap:6px}
 .li{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-s);font-size:12.5px;padding:9px 11px}
 .textin{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-s);font-size:13px;padding:10px 12px}
+#sheet.sheet-mus .row{margin:0 0 2px}
+.mus-search{display:flex;gap:8px;align-items:center;margin:2px 0 8px}
+.mus-q{flex:1 1 auto;min-width:0;height:34px;border-radius:10px;border:1px solid var(--line);
+  background:rgba(255,255,255,.04);color:var(--ink);font:inherit;font-size:12.5px;padding:0 10px}
+.mus-q::placeholder{color:var(--dim)}
+.mus-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.mus-chip{font:inherit;font-size:11.5px;padding:5px 10px;border-radius:999px;cursor:pointer;
+  background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--muted)}
+.mus-chip:hover{color:var(--ink);border-color:var(--line-strong)}
+.mus-h{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--dim);margin:10px 0 6px}
+.mus-row{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.mus-info{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.mus-info b{font-size:12.5px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mus-art{font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mus-badge{flex:0 0 auto;font-size:9.5px;font-weight:700;padding:3px 6px;border-radius:6px;letter-spacing:.03em}
+.mus-badge.cc0{color:#8FD3A8;background:rgba(96,200,140,.12);border:1px solid rgba(96,200,140,.3)}
+.mus-badge.by{color:var(--gold-3);background:rgba(201,162,74,.12);border:1px solid rgba(201,162,74,.32)}
+.mus-del{min-width:30px;padding:0 8px}
+.mus-cred{padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06);display:flex;flex-direction:column;gap:2px}
+.mus-attr{font-size:11px;line-height:1.5;color:var(--muted);margin:2px 0 4px}
+.mus-credits{margin-top:8px;align-self:flex-start}
+.mus-credit{margin-top:2px}
+.mus-entry{margin:0 0 6px}
 #sheet.sheet-audio .row{margin:0 0 2px}
 #sheet.sheet-audio .row label{font-size:11.5px}
 #sheet.sheet-audio .hint{margin-top:4px}
@@ -1530,7 +1553,7 @@ input[type="range"]::-webkit-slider-thumb{
 <div class="toast" id="toast"><div></div></div>
 
 <script>
-window.__APP_VERSION='v1.9.6';
+window.__APP_VERSION='v1.9.8';
 (function(){function hide(){var s=document.getElementById('splash');if(!s)return;s.classList.add('gone');setTimeout(function(){try{s.remove()}catch(e){}},650);}
 setTimeout(hide,1700);window.addEventListener('error',function(){setTimeout(hide,50)});})();
 </script>
@@ -1580,9 +1603,23 @@ setTimeout(hide,1700);window.addEventListener('error',function(){setTimeout(hide
 
   // src/render.js
   function makeGL() {
-    const canvas = document.createElement("canvas");
-    const gl = canvas.getContext("webgl", { preserveDrawingBuffer: true, alpha: false, premultipliedAlpha: false, antialias: false });
+    const attempts = [
+      { preserveDrawingBuffer: true, alpha: false, premultipliedAlpha: false, antialias: false },
+      { preserveDrawingBuffer: true, alpha: false },
+      { preserveDrawingBuffer: true },
+      void 0
+    ];
+    let gl = null, cv = document.createElement("canvas");
+    for (let i = 0; i < attempts.length && !gl; i++) {
+      try { gl = cv.getContext("webgl", attempts[i]) || cv.getContext("experimental-webgl", attempts[i]); } catch (e) { gl = null; }
+      if (!gl) {
+        // a fresh canvas sometimes succeeds where the previous one was refused (iOS context limits)
+        cv = document.createElement("canvas");
+        try { gl = cv.getContext("webgl", attempts[i]) || cv.getContext("experimental-webgl", attempts[i]); } catch (e) { gl = null; }
+      }
+    }
     if (!gl) throw new Error("WebGL \u063A\u064A\u0631 \u0645\u062A\u0627\u062D");
+    const canvas = cv;
     const vsSrc = `attribute vec2 aPos; attribute vec2 aUV; varying vec2 vUV;
     void main(){ vUV = aUV; gl_Position = vec4(aPos, 0.0, 1.0); }`;
     const fsSrc = `precision mediump float; varying vec2 vUV;
@@ -20903,6 +20940,28 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       "ابدأ بإضافة مقطع": "Start by adding a clip",
       "استورد من الكاميرا أو من معرض الموبايل، ثم رتّب المقاطع على التايم لاين.": "Import from the camera or your phone gallery, then arrange clips on the timeline.",
       "إضافة مقاطع": "Add clips",
+      "مكتبة الموسيقى": "Music library",
+      "ابحث عن موسيقى…": "Search for music…",
+      "بحث": "Search",
+      "تصوير أزياء": "Fashion",
+      "عرض": "Showreel",
+      "هادي": "Calm",
+      "حماسي": "Upbeat",
+      "مكتبتك": "Your library",
+      "لسه مفيش مقاطع محفوظة": "Nothing saved yet",
+      "استخدام": "Use",
+      "جارٍ البحث…": "Searching…",
+      "مفيش نتايج للبحث ده": "No results for that search",
+      "مفيش اتصال بالإنترنت — البحث محتاج نت، لكن مكتبتك بتشتغل عادي": "No internet — searching needs a connection, but your library still works",
+      "حذف من المكتبة": "Remove from library",
+      "نسخ الحقوق": "Copy credit",
+      "المصدر": "Source",
+      "تم نسخ الحقوق": "Credit copied",
+      "تمت إضافة المقطوعة لمكتبتك": "Track saved to your library",
+      "مش قادر أنزل المقطوعة دي": "Couldn't download that track",
+      "جارٍ التنزيل…": "Downloading…",
+      "غير معروف": "Unknown",
+      "حقوق الموسيقى": "Music credits",
       "الخطوط": "Fonts",
       "تجهيز المحرك": "Preparing the engine",
       "فحص التحديث": "Checking for updates",
@@ -21019,6 +21078,28 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       "ابدأ بإضافة مقطع": [null, "Start by adding a clip"],
       "استورد من الكاميرا أو من معرض الموبايل، ثم رتّب المقاطع على التايم لاين.": [null, "Import from the camera or your phone gallery, then arrange clips on the timeline."],
       "إضافة مقاطع": [null, "Add clips"],
+      "مكتبة الموسيقى": [null, "Music library"],
+      "ابحث عن موسيقى…": [null, "Search for music…"],
+      "بحث": [null, "Search"],
+      "تصوير أزياء": [null, "Fashion"],
+      "عرض": [null, "Showreel"],
+      "هادي": [null, "Calm"],
+      "حماسي": [null, "Upbeat"],
+      "مكتبتك": [null, "Your library"],
+      "لسه مفيش مقاطع محفوظة": [null, "Nothing saved yet"],
+      "استخدام": [null, "Use"],
+      "جارٍ البحث…": [null, "Searching…"],
+      "مفيش نتايج للبحث ده": [null, "No results for that search"],
+      "مفيش اتصال بالإنترنت — البحث محتاج نت، لكن مكتبتك بتشتغل عادي": [null, "No internet — searching needs a connection, but your library still works"],
+      "حذف من المكتبة": [null, "Remove from library"],
+      "نسخ الحقوق": [null, "Copy credit"],
+      "المصدر": [null, "Source"],
+      "تم نسخ الحقوق": [null, "Credit copied"],
+      "تمت إضافة المقطوعة لمكتبتك": [null, "Track saved to your library"],
+      "مش قادر أنزل المقطوعة دي": [null, "Couldn't download that track"],
+      "جارٍ التنزيل…": [null, "Downloading…"],
+      "غير معروف": [null, "Unknown"],
+      "حقوق الموسيقى": [null, "Music credits"],
       "الخطوط": [null, "Fonts"],
       "تجهيز المحرك": [null, "Preparing the engine"],
       "فحص التحديث": [null, "Checking for updates"],
@@ -21508,7 +21589,43 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
     window.addEventListener("resize", fitEmpty);
     setTimeout(fitEmpty, 0);
     setTimeout(fitEmpty, 400);
-    if (GL.mode !== "gl") setTimeout(() => toast("\u062C\u0647\u0627\u0632\u0643 \u0645\u0634 \u0628\u064A\u062F\u0639\u0645 \u0645\u0639\u0627\u064A\u0646\u0629 \u0627\u0644\u0623\u0644\u0648\u0627\u0646 \u2014 \u0627\u0644\u062A\u0639\u062F\u064A\u0644\u0627\u062A \u0627\u0644\u0628\u0635\u0631\u064A\u0629 \u0628\u062A\u0638\u0647\u0631 \u0641\u064A \u0627\u0644\u0645\u0644\u0641 \u0627\u0644\u0645\u0635\u062F\u064E\u0651\u0631 \u0628\u0633"), 2400);
+    try { scheduleGLUpgrade(); } catch (e) {}
+  }
+  function tryUpgradeGL() {
+    try {
+      if (GL && GL.mode === "gl") return true;
+      const g = makeGL();
+      g.mode = "gl";
+      GL = g;
+      try { drawPreview(); } catch (e) {}
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+  function scheduleGLUpgrade() {
+    if (GL && GL.mode === "gl") return;
+    const cleanup = () => {
+      window.removeEventListener("pointerdown", attempt, true);
+      document.removeEventListener("visibilitychange", onVis);
+      window.removeEventListener("load", attempt);
+    };
+    const attempt = () => { if (tryUpgradeGL()) cleanup(); };
+    const onVis = () => { if (!document.hidden) attempt(); };
+    window.addEventListener("pointerdown", attempt, true);
+    document.addEventListener("visibilitychange", onVis);
+    window.addEventListener("load", attempt);
+    setTimeout(attempt, 700);
+    setTimeout(attempt, 2200);
+    setTimeout(cleanup, 120000);
+  }
+  function colorNoticeOnce() {
+    if (tryUpgradeGL()) return;
+    try {
+      if (localStorage.getItem("es-color-hint") === "1") return;
+      localStorage.setItem("es-color-hint", "1");
+    } catch (e) {}
+    toast(T("\u0627\u0644\u0645\u0639\u0627\u064A\u0646\u0629 \u0645\u0634 \u0628\u062A\u0639\u0631\u0636 \u0627\u0644\u0623\u0644\u0648\u0627\u0646 \u0639\u0644\u0649 \u0627\u0644\u062C\u0647\u0627\u0632 \u062F\u0647 \u2014 \u0627\u0644\u062A\u0639\u062F\u064A\u0644\u0627\u062A \u0628\u062A\u0637\u0644\u0639 \u0641\u064A \u0627\u0644\u0645\u0644\u0641 \u0627\u0644\u0645\u0635\u062F\u064E\u0651\u0631", "Colour preview isn't available on this device \u2014 your adjustments still apply in the exported file"), 3600);
   }
   function setTab(name) {
     try { window.__fitEmpty && setTimeout(window.__fitEmpty, 0); } catch (e) {}
@@ -22797,6 +22914,181 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
     MUS.src = src;
     MUS.gain = g;
   }
+
+  /* ---------------- music library (Openverse, CC0 / CC BY only) ---------------- */
+  var MUS_API = "https://api.openverse.org/v1/audio/";
+  var MUS_OK = { cc0: 1, by: 1 };
+  var MUSCACHE = {};
+  var MUSDBC = null;
+  function musicDB() {
+    if (MUSDBC) return Promise.resolve(MUSDBC);
+    return new Promise(function (res, rej) {
+      var r;
+      try { r = indexedDB.open("elite-studio-music", 1); } catch (e) { return rej(e); }
+      r.onupgradeneeded = function () {
+        var d = r.result;
+        if (!d.objectStoreNames.contains("tracks")) d.createObjectStore("tracks", { keyPath: "id" });
+      };
+      r.onsuccess = function () { MUSDBC = r.result; res(MUSDBC); };
+      r.onerror = function () { rej(r.error); };
+    });
+  }
+  function musicPut(rec) {
+    return musicDB().then(function (db) {
+      return new Promise(function (res, rej) {
+        var tx = db.transaction("tracks", "readwrite");
+        tx.objectStore("tracks").put(rec);
+        tx.oncomplete = function () { res(rec); };
+        tx.onerror = function () { rej(tx.error); };
+      });
+    });
+  }
+  function musicAll() {
+    return musicDB().then(function (db) {
+      return new Promise(function (res, rej) {
+        var out = [];
+        var tx = db.transaction("tracks", "readonly");
+        var q = tx.objectStore("tracks").openCursor();
+        q.onsuccess = function () {
+          var c = q.result;
+          if (c) { out.push(c.value); c.continue(); } else res(out);
+        };
+        q.onerror = function () { rej(q.error); };
+      });
+    });
+  }
+  function musicDel(id) {
+    return musicDB().then(function (db) {
+      return new Promise(function (res) {
+        var tx = db.transaction("tracks", "readwrite");
+        tx.objectStore("tracks").delete(id);
+        tx.oncomplete = function () { res(true); };
+      });
+    });
+  }
+  function musLic(it) { return it.license === "cc0" ? "CC0" : "CC BY"; }
+  function cleanCreator(c) {
+    var v = String(c || "").replace(/\s+/g, " ").trim();
+    if (!v) return "";
+    var n = v.length;
+    if (n % 2 === 0 && v.slice(0, n / 2) === v.slice(n / 2)) v = v.slice(0, n / 2).trim();
+    var w = v.split(" ");
+    if (w.length % 2 === 0) {
+      var h = w.length / 2;
+      if (w.slice(0, h).join(" ") === w.slice(h).join(" ")) v = w.slice(0, h).join(" ");
+    }
+    return v;
+  }
+  function cleanAttr(attr, creator) {
+    var a = String(attr || "").replace(/\s+/g, " ").trim();
+    var c = String(creator || "");
+    if (c && a.indexOf(c + c) >= 0) a = a.split(c + c).join(c);
+    return a;
+  }
+  function musDur(ms) {
+    var s2 = Math.round((ms || 0) / 1000);
+    return Math.floor(s2 / 60) + ":" + ("0" + (s2 % 60)).slice(-2);
+  }
+  function searchMusic(q) {
+    var key = String(q || "").trim().toLowerCase();
+    if (!key) return Promise.resolve([]);
+    if (MUSCACHE[key]) return Promise.resolve(MUSCACHE[key]);
+    var url = MUS_API + "?q=" + encodeURIComponent(key) + "&license=cc0,by&page_size=20&page=1";
+    return fetch(url, { credentials: "omit", mode: "cors" }).then(function (r) {
+      if (!r.ok) throw new Error("http " + r.status);
+      return r.json();
+    }).then(function (d) {
+      var list = (d && d.results ? d.results : []).filter(function (it) {
+        if (!it || !MUS_OK[it.license] || !it.url || !/^https?:/i.test(it.url)) return false;
+        if (/^LL-/i.test(String(it.title || ""))) return false;   // pronunciation files, not music
+        if ((it.duration || 0) < 8000) return false;               // under 8 s is not a track
+        return true;
+      }).map(function (it) {
+        return {
+          id: String(it.id || it.url),
+          title: it.title || "Untitled",
+          creator: cleanCreator(it.creator),
+          license: it.license,
+          licenseUrl: it.license_url || "",
+          landingUrl: it.foreign_landing_url || "",
+          provider: it.provider || "",
+          duration: it.duration || 0,
+          attribution: cleanAttr(it.attribution, cleanCreator(it.creator)),
+          url: it.url
+        };
+      });
+      MUSCACHE[key] = list;
+      return list;
+    });
+  }
+  function trackRec(it, blob, mime) {
+    return {
+      id: "ov-" + it.id,
+      title: it.title,
+      creator: it.creator,
+      license: it.license,
+      licenseUrl: it.licenseUrl,
+      landingUrl: it.landingUrl,
+      provider: it.provider,
+      duration: it.duration,
+      attribution: it.attribution,
+      mime: mime || blob.type || "audio/mpeg",
+      addedAt: Date.now(),
+      blob: blob
+    };
+  }
+  function downloadTrack(it, btn) {
+    if (btn) { btn.disabled = true; btn.textContent = L10N.t("\u062C\u0627\u0631\u064A \u0627\u0644\u062A\u0646\u0632\u064A\u0644\u2026"); }
+    return fetch(it.url, { credentials: "omit", mode: "cors" }).then(function (r) {
+      if (!r.ok) throw new Error("http " + r.status);
+      return r.blob();
+    }).then(function (blob) {
+      if (!blob || !blob.size) throw new Error("empty");
+      return musicPut(trackRec(it, blob, blob.type));
+    }).then(function (rec) {
+      toast(L10N.t("\u062A\u0645\u062A \u0625\u0636\u0627\u0641\u0629 \u0627\u0644\u0645\u0642\u0637\u0648\u0639\u0629 \u0644\u0645\u0643\u062A\u0628\u062A\u0643"));
+      return rec;
+    }).catch(function () {
+      toast(L10N.t("\u0645\u0634 \u0642\u0627\u062F\u0631 \u0623\u0646\u0632\u0644 \u0627\u0644\u0645\u0642\u0637\u0648\u0639\u0629 \u062F\u064A"));
+      if (btn) { btn.disabled = false; btn.textContent = L10N.t("\u062A\u0646\u0632\u064A\u0644"); }
+      return null;
+    });
+  }
+  function useTrack(rec) {
+    if (!rec || !rec.blob) return;
+    var f = new File([rec.blob], (rec.title || "track") + ".mp3", { type: rec.mime || "audio/mpeg" });
+    var credit = {
+      title: rec.title, creator: rec.creator, license: rec.license,
+      licenseUrl: rec.licenseUrl, landingUrl: rec.landingUrl, attribution: rec.attribution
+    };
+    loadMusicFile(f).then(function () {
+      if (V.music) {
+        V.music.credit = credit;
+        V.music.name = rec.title;
+        saveProject();
+      }
+      if (V.panel === "audio") openPanel("audio");
+    });
+  }
+  function copyText(t) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(t);
+        toast(L10N.t("\u062A\u0645 \u0646\u0633\u062E \u0627\u0644\u062D\u0642\u0648\u0642"));
+        return;
+      }
+    } catch (e) {}
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = t;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      toast(L10N.t("\u062A\u0645 \u0646\u0633\u062E \u0627\u0644\u062D\u0642\u0648\u0642"));
+    } catch (e) {}
+  }
+
   async function loadMusicFile(file) {
     if (!file) return;
     var ac = audioCtx();
@@ -22821,6 +23113,7 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
     if (V.panel === "audio") openPanel("audio");
     saveProject();
     toast("\u062A\u0645\u062A \u0625\u0636\u0627\u0641\u0629 \u0627\u0644\u0635\u0648\u062A");
+    return V.music;
   }
   window.__loadMusic = loadMusicFile;
   function play() {
@@ -22974,7 +23267,7 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
     };
     sheet.append(xBtn);
     if (wasHidden) setTimeout(() => sheet.scrollIntoView({ behavior: "smooth", block: "nearest" }), 60);
-    if (!clip && name !== "text" && name !== "tpl" && name !== "fx" && name !== "audio") {
+    if (!clip && name !== "text" && name !== "tpl" && name !== "fx" && name !== "audio" && name !== "music" && name !== "credits") {
       sheet.innerHTML = '<h4>\u0627\u062E\u062A\u0627\u0631 \u0645\u0642\u0637\u0639 \u0645\u0646 \u0627\u0644\u062A\u0627\u064A\u0645 \u0644\u0627\u064A\u0646 \u0627\u0644\u0623\u0648\u0644</h4><p class="hint">\u0627\u0636\u063A\u0637 \u0639\u0644\u0649 \u0623\u064A \u0645\u0642\u0637\u0639 \u0641\u064A \u0627\u0644\u062A\u0627\u064A\u0645 \u0644\u0627\u064A\u0646\u060C \u0648\u0628\u0639\u062F\u0647\u0627 \u0627\u062E\u062A\u0627\u0631 \u0627\u0644\u0623\u062F\u0627\u0629.</p>';
       return;
     }
@@ -22984,11 +23277,213 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       return h;
     };
     try { L10N.walk(sheet); } catch (e) {}
+    if (name === "music") {
+      sheet.classList.add("sheet-mus");
+      sheet.append(head("\u0645\u0643\u062A\u0628\u0629 \u0627\u0644\u0645\u0648\u0633\u064A\u0642\u0649", "CC0 \u00B7 CC BY"));
+      const srow = document.createElement("div");
+      srow.className = "mus-search";
+      const inp = document.createElement("input");
+      inp.type = "search";
+      inp.className = "mus-q";
+      inp.placeholder = "\u0627\u0628\u062D\u062B \u0639\u0646 \u0645\u0648\u0633\u064A\u0642\u0649\u2026";
+      const sb = document.createElement("button");
+      sb.className = "btn gold";
+      sb.type = "button";
+      sb.textContent = "\u0628\u062D\u062B";
+      srow.append(inp, sb);
+      const chips = document.createElement("div");
+      chips.className = "mus-chips";
+      [["\u062A\u0635\u0648\u064A\u0631 \u0623\u0632\u064A\u0627\u0621", "fashion"], ["\u0639\u0631\u0636", "showreel"], ["\u0647\u0627\u062F\u064A", "calm"], ["\u062D\u0645\u0627\u0633\u064A", "upbeat"]].forEach((c) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "mus-chip";
+        b.textContent = c[0];
+        b.onclick = () => { inp.value = c[0]; run(c[1]); };
+        chips.append(b);
+      });
+      const out = document.createElement("div");
+      out.className = "mus-out";
+      const lib = document.createElement("div");
+      lib.className = "mus-lib";
+      const creditsBtn = document.createElement("button");
+      creditsBtn.type = "button";
+      creditsBtn.className = "btn ghost mus-credits";
+      creditsBtn.textContent = "\u062D\u0642\u0648\u0642 \u0627\u0644\u0645\u0648\u0633\u064A\u0642\u0649";
+      creditsBtn.onclick = () => openPanel("credits");
+      sheet.append(srow, chips, out, lib, creditsBtn);
+      var cachedIds = {};
+      const fillLib = () => musicAll().then((list) => {
+        cachedIds = {};
+        list.forEach((r) => { cachedIds[r.id] = r; });
+        lib.innerHTML = "";
+        const h = document.createElement("div");
+        h.className = "mus-h";
+        h.textContent = L10N.t("\u0645\u0643\u062A\u0628\u062A\u0643") + " \u00B7 " + list.length;
+        lib.append(h);
+        if (!list.length) {
+          const e2 = document.createElement("p");
+          e2.className = "hint";
+          e2.textContent = L10N.t("\u0644\u0633\u0647 \u0645\u0641\u064A\u0634 \u0645\u0642\u0637\u0648\u0639\u0627\u062A \u0645\u062D\u0641\u0648\u0638\u0629");
+          lib.append(e2);
+          return;
+        }
+        list.sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0)).forEach((r) => {
+          const row = document.createElement("div");
+          row.className = "mus-row";
+          const info = document.createElement("div");
+          info.className = "mus-info";
+          const t1 = document.createElement("b");
+          t1.textContent = r.title || "";
+          const t2 = document.createElement("span");
+          t2.className = "mus-art";
+          t2.textContent = (r.creator || "") + " \u00B7 " + musLic(r) + " \u00B7 " + musDur(r.duration);
+          info.append(t1, t2);
+          const use = document.createElement("button");
+          use.type = "button";
+          use.className = "btn sm gold";
+          use.textContent = "\u0627\u0633\u062A\u062E\u062F\u0627\u0645";
+          use.onclick = () => { useTrack(r); openPanel("audio"); };
+          const del = document.createElement("button");
+          del.type = "button";
+          del.className = "btn sm ghost mus-del";
+          del.textContent = "\u00D7";
+          del.title = L10N.t("\u062D\u0630\u0641 \u0645\u0646 \u0627\u0644\u0645\u0643\u062A\u0628\u0629");
+          del.onclick = () => musicDel(r.id).then(fillLib);
+          row.append(info, use, del);
+          lib.append(row);
+        });
+      });
+      const renderResults = (list) => {
+        out.innerHTML = "";
+        if (!list.length) {
+          const e2 = document.createElement("p");
+          e2.className = "hint";
+          e2.textContent = L10N.t("\u0645\u0641\u064A\u0634 \u0646\u062A\u0627\u064A\u062C \u0644\u0644\u0628\u062D\u062B \u062F\u0647");
+          out.append(e2);
+          return;
+        }
+        list.forEach((it) => {
+          const row = document.createElement("div");
+          row.className = "mus-row";
+          const info = document.createElement("div");
+          info.className = "mus-info";
+          const t1 = document.createElement("b");
+          t1.textContent = it.title;
+          const t2 = document.createElement("span");
+          t2.className = "mus-art";
+          t2.textContent = (it.creator || L10N.t("\u063A\u064A\u0631 \u0645\u0639\u0631\u0648\u0641")) + " \u00B7 " + musDur(it.duration);
+          info.append(t1, t2);
+          const badge = document.createElement("span");
+          badge.className = "mus-badge " + (it.license === "cc0" ? "cc0" : "by");
+          badge.textContent = musLic(it);
+          const act = document.createElement("button");
+          act.type = "button";
+          const have = cachedIds["ov-" + it.id];
+          act.className = "btn sm " + (have ? "gold" : "");
+          act.textContent = have ? "\u0627\u0633\u062A\u062E\u062F\u0627\u0645" : "\u062A\u0646\u0632\u064A\u0644";
+          act.onclick = () => {
+            if (have) { useTrack(have); openPanel("audio"); return; }
+            downloadTrack(it, act).then((rec) => { if (rec) { fillLib(); act.textContent = "\u0627\u0633\u062A\u062E\u062F\u0627\u0645"; act.className = "btn sm gold"; } });
+          };
+          row.append(info, badge, act);
+          out.append(row);
+        });
+      };
+      const run = (q) => {
+        out.innerHTML = '<p class="hint">' + L10N.t("\u062C\u0627\u0631\u064D \u0627\u0644\u0628\u062D\u062B\u2026") + "</p>";
+        searchMusic(q).then(renderResults).catch(() => {
+          out.innerHTML = "";
+          const e2 = document.createElement("p");
+          e2.className = "hint";
+          e2.textContent = L10N.t("\u0645\u0641\u064A\u0634 \u0627\u062A\u0635\u0627\u0644 \u0628\u0627\u0644\u0625\u0646\u062A\u0631\u0646\u062A \u2014 \u0627\u0644\u0628\u062D\u062B \u0645\u062D\u062A\u0627\u062C \u0646\u062A\u060C \u0644\u0643\u0646 \u0645\u0643\u062A\u0628\u062A\u0643 \u0628\u062A\u0634\u062A\u063A\u0644 \u0639\u0627\u062F\u064A");
+          out.append(e2);
+        });
+      };
+      sb.onclick = () => run(inp.value);
+      inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); run(inp.value); } });
+      fillLib();
+      try { L10N.walk(sheet); } catch (e) {}
+      return;
+    }
+    if (name === "credits") {
+      sheet.append(head("\u062D\u0642\u0648\u0642 \u0627\u0644\u0645\u0648\u0633\u064A\u0642\u0649", "CC0 \u00B7 CC BY"));
+      const box = document.createElement("div");
+      box.className = "mus-out";
+      sheet.append(box);
+      musicAll().then((list) => {
+        box.innerHTML = "";
+        if (!list.length) {
+          const e2 = document.createElement("p");
+          e2.className = "hint";
+          e2.textContent = L10N.t("\u0644\u0633\u0647 \u0645\u0641\u064A\u0634 \u0645\u0642\u0637\u0648\u0639\u0627\u062A \u0645\u062D\u0641\u0648\u0638\u0629");
+          box.append(e2);
+          return;
+        }
+        list.forEach((r) => {
+          const card = document.createElement("div");
+          card.className = "mus-cred";
+          const t1 = document.createElement("b");
+          t1.textContent = r.title || "";
+          const t2 = document.createElement("span");
+          t2.className = "mus-art";
+          t2.textContent = (r.creator || "") + " \u00B7 " + musLic(r);
+          const attr = document.createElement("p");
+          attr.className = "mus-attr";
+          attr.textContent = r.attribution || (r.title + " \u2014 " + r.creator + " \u2014 " + musLic(r));
+          const row = document.createElement("div");
+          row.className = "btn-row";
+          const cp = document.createElement("button");
+          cp.type = "button";
+          cp.className = "btn sm gold";
+          cp.textContent = L10N.t("\u0646\u0633\u062E \u0627\u0644\u062D\u0642\u0648\u0642");
+          cp.onclick = () => copyText(attr.textContent);
+          row.append(cp);
+          if (r.licenseUrl) {
+            const a = document.createElement("a");
+            a.className = "btn sm ghost";
+            a.href = r.licenseUrl;
+            a.target = "_blank";
+            a.rel = "noopener";
+            a.textContent = musLic(r);
+            row.append(a);
+          }
+          if (r.landingUrl) {
+            const a2 = document.createElement("a");
+            a2.className = "btn sm ghost";
+            a2.href = r.landingUrl;
+            a2.target = "_blank";
+            a2.rel = "noopener";
+            a2.textContent = L10N.t("\u0627\u0644\u0645\u0635\u062F\u0631");
+            row.append(a2);
+          }
+          card.append(t1, t2, attr, row);
+          box.append(card);
+        });
+        try { L10N.walk(sheet); } catch (e) {}
+      });
+      try { L10N.walk(sheet); } catch (e) {}
+      return;
+    }
     if (name === "audio") {
       const total = totalDur(V.clips);
       const m = V.music;
       sheet.classList.add("sheet-audio");
       sheet.append(head("\u0627\u0644\u0635\u0648\u062A", m ? m.name : ""));
+      const libRow = document.createElement("div");
+      libRow.className = "btn-row mus-entry";
+      const libBtn = document.createElement("button");
+      libBtn.type = "button";
+      libBtn.className = "btn sm";
+      libBtn.textContent = "\u0645\u0643\u062A\u0628\u0629 \u0627\u0644\u0645\u0648\u0633\u064A\u0642\u0649";
+      libBtn.onclick = () => openPanel("music");
+      libRow.append(libBtn);
+      sheet.append(libRow);
+      if (m && m.credit) {
+        const cr = document.createElement("p");
+        cr.className = "hint mus-credit";
+        cr.textContent = (m.credit.attribution || (m.credit.title + " \u2014 " + m.credit.creator)) + " \u00B7 " + (m.credit.license === "cc0" ? "CC0" : "CC BY");
+        sheet.append(cr);
+      }
       const pick = () => { const f = $2("#fileAudio"); if (f) f.click(); };
       if (!m) {
         const row = document.createElement("div");
@@ -23295,6 +23790,7 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       sheet.append(hint);
     }
     if (name === "adjust") {
+      try { colorNoticeOnce(); } catch (e) {}
       sheet.append(head("\u062A\u0639\u062F\u064A\u0644\u0627\u062A \u0627\u0644\u0635\u0648\u0631\u0629", "\u0628\u062A\u062A\u0637\u0628\u0642 \u0639\u0644\u0649 \u0627\u0644\u0645\u0642\u0637\u0639 \u0627\u0644\u0645\u062D\u062F\u062F"));
       const a = clip.adj;
       const mk = (label, key, min, max, step, def) => mkRange(label, a[key], min, max, step, (v) => {
@@ -23320,6 +23816,7 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       sheet.append(row);
     }
     if (name === "fx") {
+      try { colorNoticeOnce(); } catch (e) {}
       const mkLbl = (t, onClear) => {
         const r2 = document.createElement("div");
         r2.className = "row";
