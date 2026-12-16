@@ -639,6 +639,8 @@ main{padding:16px 20px 20px}
 .li{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-s);font-size:12.5px;padding:9px 11px}
 .textin{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-s);font-size:13px;padding:10px 12px}
 #sheet.sheet-mus .row{margin:0 0 2px}
+.mus-kind{margin:0 0 8px;display:flex}
+.mus-kind button{flex:1 1 0}
 .mus-search{display:flex;gap:8px;align-items:center;margin:2px 0 8px}
 .mus-q{flex:1 1 auto;min-width:0;height:34px;border-radius:10px;border:1px solid var(--line);
   background:rgba(255,255,255,.04);color:var(--ink);font:inherit;font-size:12.5px;padding:0 10px}
@@ -1563,7 +1565,7 @@ input[type="range"]::-webkit-slider-thumb{
 <div class="toast" id="toast"><div></div></div>
 
 <script>
-window.__APP_VERSION='v1.9.9';
+window.__APP_VERSION='v1.10.0';
 (function(){function hide(){var s=document.getElementById('splash');if(!s)return;s.classList.add('gone');setTimeout(function(){try{s.remove()}catch(e){}},650);}
 setTimeout(hide,1700);window.addEventListener('error',function(){setTimeout(hide,50)});})();
 </script>
@@ -20950,6 +20952,12 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       "ابدأ بإضافة مقطع": "Start by adding a clip",
       "استورد من الكاميرا أو من معرض الموبايل، ثم رتّب المقاطع على التايم لاين.": "Import from the camera or your phone gallery, then arrange clips on the timeline.",
       "إضافة مقاطع": "Add clips",
+      "أغاني": "Songs",
+      "مقاطع قصيرة": "Short loops",
+      "هيب هوب": "Hip hop",
+      "لوفاي": "Lofi",
+      "سينمائي": "Cinematic",
+      "شرقي": "Oriental",
       "مش قادر يشغل المقطوعة دي": "Couldn't play that track",
       "معاينة": "Preview",
       "إيقاف المعاينة": "Stop preview",
@@ -21091,6 +21099,12 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       "ابدأ بإضافة مقطع": [null, "Start by adding a clip"],
       "استورد من الكاميرا أو من معرض الموبايل، ثم رتّب المقاطع على التايم لاين.": [null, "Import from the camera or your phone gallery, then arrange clips on the timeline."],
       "إضافة مقاطع": [null, "Add clips"],
+      "أغاني": [null, "Songs"],
+      "مقاطع قصيرة": [null, "Short loops"],
+      "هيب هوب": [null, "Hip hop"],
+      "لوفاي": [null, "Lofi"],
+      "سينمائي": [null, "Cinematic"],
+      "شرقي": [null, "Oriental"],
       "مش قادر يشغل المقطوعة دي": [null, "Couldn't play that track"],
       "معاينة": [null, "Preview"],
       "إيقاف المعاينة": [null, "Stop preview"],
@@ -23013,16 +23027,34 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
     var s2 = Math.round((ms || 0) / 1000);
     return Math.floor(s2 / 60) + ":" + ("0" + (s2 % 60)).slice(-2);
   }
-  function searchMusic(q) {
-    var key = String(q || "").trim().toLowerCase();
-    if (!key) return Promise.resolve([]);
+  var MUS_SRC = { songs: "jamendo", loops: "freesound,wikimedia_audio" };
+  function searchMusic(q, kind) {
+    kind = kind === "loops" ? "loops" : "songs";
+    var key = kind + "|" + String(q || "").trim().toLowerCase();
+    if (!String(q || "").trim()) return Promise.resolve([]);
     if (MUSCACHE[key]) return Promise.resolve(MUSCACHE[key]);
-    var url = MUS_API + "?q=" + encodeURIComponent(key) + "&license=cc0,by&page_size=20&page=1";
-    return fetch(url, { credentials: "omit", mode: "cors" }).then(function (r) {
-      if (!r.ok) throw new Error("http " + r.status);
-      return r.json();
-    }).then(function (d) {
-      var list = (d && d.results ? d.results : []).filter(function (it) {
+    var base = MUS_API + "?q=" + encodeURIComponent(String(q).trim()) +
+      "&license=cc0,by&page_size=20&source=" + MUS_SRC[kind];
+    var pages = [1, 2].map(function (pg) {
+      return fetch(base + "&page=" + pg, { credentials: "omit", mode: "cors" }).then(function (r) {
+        if (!r.ok) throw new Error("http " + r.status);
+        return r.json();
+      }).catch(function () { return { results: [] }; });
+    });
+    return Promise.all(pages).then(function (arr) {
+      var seen = {};
+      var raw = [];
+      arr.forEach(function (d) {
+        (d && d.results ? d.results : []).forEach(function (it) {
+          if (!it) return;
+          var id = String(it.id || it.url);
+          if (seen[id]) return;
+          seen[id] = 1;
+          raw.push(it);
+        });
+      });
+      if (!raw.length) throw new Error("empty");
+      var list = raw.filter(function (it) {
         if (!it || !MUS_OK[it.license] || !it.url || !/^https?:/i.test(it.url)) return false;
         if (/^LL-/i.test(String(it.title || ""))) return false;   // pronunciation files, not music
         if ((it.duration || 0) < 8000) return false;               // under 8 s is not a track
@@ -23382,6 +23414,24 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
     if (name === "music") {
       sheet.classList.add("sheet-mus");
       sheet.append(head("\u0645\u0643\u062A\u0628\u0629 \u0627\u0644\u0645\u0648\u0633\u064A\u0642\u0649", "CC0 \u00B7 CC BY"));
+      var musKind = window.__musKind === "loops" ? "loops" : "songs";
+      var curQ = "";
+      const kseg = document.createElement("div");
+      kseg.className = "seg mus-kind";
+      [["songs", "\u0623\u063A\u0627\u0646\u064A"], ["loops", "\u0645\u0642\u0627\u0637\u0639 \u0642\u0635\u064A\u0631\u0629"]].forEach(function (k) {
+        const kb = document.createElement("button");
+        kb.type = "button";
+        kb.textContent = k[1];
+        kb.className = musKind === k[0] ? "on" : "";
+        kb.onclick = function () {
+          if (musKind === k[0]) return;
+          musKind = k[0];
+          window.__musKind = musKind;
+          Array.prototype.forEach.call(kseg.children, function (c) { c.classList.toggle("on", c === kb); });
+          if (curQ || inp.value) run(curQ || inp.value);
+        };
+        kseg.append(kb);
+      });
       const srow = document.createElement("div");
       srow.className = "mus-search";
       const inp = document.createElement("input");
@@ -23395,12 +23445,12 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       srow.append(inp, sb);
       const chips = document.createElement("div");
       chips.className = "mus-chips";
-      [["\u062A\u0635\u0648\u064A\u0631 \u0623\u0632\u064A\u0627\u0621", "fashion"], ["\u0639\u0631\u0636", "showreel"], ["\u0647\u0627\u062F\u064A", "calm"], ["\u062D\u0645\u0627\u0633\u064A", "upbeat"]].forEach((c) => {
+      [["\u062A\u0635\u0648\u064A\u0631 \u0623\u0632\u064A\u0627\u0621", "fashion"], ["\u062D\u0645\u0627\u0633\u064A", "upbeat"], ["\u0647\u064A\u0628 \u0647\u0648\u0628", "hip hop"], ["\u0644\u0648\u0641\u0627\u064A", "lofi"], ["\u0647\u0627\u062F\u064A", "calm"], ["\u0633\u064A\u0646\u0645\u0627\u0626\u064A", "cinematic"], ["\u0634\u0631\u0642\u064A", "oriental"]].forEach((c) => {
         const b = document.createElement("button");
         b.type = "button";
         b.className = "mus-chip";
         b.textContent = c[0];
-        b.onclick = () => { inp.value = c[0]; run(c[1]); };
+        b.onclick = () => { inp.value = c[0]; curQ = c[1]; run(c[1]); };
         chips.append(b);
       });
       const out = document.createElement("div");
@@ -23412,7 +23462,7 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       creditsBtn.className = "btn ghost mus-credits";
       creditsBtn.textContent = "\u062D\u0642\u0648\u0642 \u0627\u0644\u0645\u0648\u0633\u064A\u0642\u0649";
       creditsBtn.onclick = () => openPanel("credits");
-      sheet.append(srow, chips, out, lib, creditsBtn);
+      sheet.append(kseg, srow, chips, out, lib, creditsBtn);
       var cachedIds = {};
       const fillLib = () => musicAll().then((list) => {
         cachedIds = {};
@@ -23510,7 +23560,7 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       const run = (q) => {
         try { stopPreview(); } catch (e) {}
         out.innerHTML = '<p class="hint">' + L10N.t("\u062C\u0627\u0631\u064D \u0627\u0644\u0628\u062D\u062B\u2026") + "</p>";
-        searchMusic(q).then(renderResults).catch(() => {
+        searchMusic(q, musKind).then(renderResults).catch(() => {
           out.innerHTML = "";
           const e2 = document.createElement("p");
           e2.className = "hint";
@@ -23518,8 +23568,8 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
           out.append(e2);
         });
       };
-      sb.onclick = () => run(inp.value);
-      inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); run(inp.value); } });
+      sb.onclick = () => { curQ = inp.value.trim(); run(curQ); };
+      inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); curQ = inp.value.trim(); run(curQ); } });
       fillLib();
       try { L10N.walk(sheet); } catch (e) {}
       return;
