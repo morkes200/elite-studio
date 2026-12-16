@@ -1584,7 +1584,7 @@ input[type="range"]::-webkit-slider-thumb{
 <div class="toast" id="toast"><div></div></div>
 
 <script>
-window.__APP_VERSION='v1.10.5';
+window.__APP_VERSION='v1.10.6';
 (function(){function hide(){var s=document.getElementById('splash');if(!s)return;s.classList.add('gone');setTimeout(function(){try{s.remove()}catch(e){}},650);}
 setTimeout(hide,1700);window.addEventListener('error',function(){setTimeout(hide,50)});})();
 </script>
@@ -20984,6 +20984,13 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       "إرجاع صوت المقاطع": "Restore clip audio",
       "درجة صوت المقطع": "Clip volume",
       "اسحب الصوت من فيديو": "Pull audio from a video",
+      "كريدت الأغنية": "Song credit",
+      "نسخ الكريدت": "Copy credit",
+      "موسيقى:": "Music:",
+      "المصدر:": "Source:",
+      "الترخيص:": "License:",
+      "اتعدّلت وقُصّت داخل Elite Studio": "Edited and trimmed in Elite Studio",
+      "الأغنية دي كبيرة — ضيفها تاني بعد فتح المشروع": "That song is large — add it again after reopening the project",
       "سحب الصوت من الفيديو": "Pulling audio from the video",
       "بقرأ الملف…": "Reading the file…",
       "بستخرج الصوت على الجهاز…": "Extracting the audio on the device…",
@@ -21153,6 +21160,13 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       "إرجاع صوت المقاطع": [null, "Restore clip audio"],
       "درجة صوت المقطع": [null, "Clip volume"],
       "اسحب الصوت من فيديو": [null, "Pull audio from a video"],
+      "كريدت الأغنية": [null, "Song credit"],
+      "نسخ الكريدت": [null, "Copy credit"],
+      "موسيقى:": [null, "Music:"],
+      "المصدر:": [null, "Source:"],
+      "الترخيص:": [null, "License:"],
+      "اتعدّلت وقُصّت داخل Elite Studio": [null, "Edited and trimmed in Elite Studio"],
+      "الأغنية دي كبيرة — ضيفها تاني بعد فتح المشروع": [null, "That song is large — add it again after reopening the project"],
       "سحب الصوت من الفيديو": [null, "Pulling audio from the video"],
       "بقرأ الملف…": [null, "Reading the file…"],
       "بستخرج الصوت على الجهاز…": [null, "Extracting the audio on the device…"],
@@ -23272,6 +23286,63 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
     var pr = a.play();
     if (pr && pr.catch) pr.catch(function () { prevFail(); });
   }
+  function musicCreditLine(credit) {
+    if (!credit) return "";
+    var lic = credit.license === "cc0" ? "CC0" : "CC BY";
+    var seg = [];
+    seg.push(L10N.t("موسيقى:") + " «" + (credit.title || "") + "» — " + (credit.creator || L10N.t("غير معروف")));
+    if (credit.landingUrl) seg.push(L10N.t("المصدر:") + " " + credit.landingUrl);
+    seg.push(L10N.t("الترخيص:") + " " + lic + (credit.licenseUrl ? " — " + credit.licenseUrl : ""));
+    seg.push(L10N.t("اتعدّلت وقُصّت داخل Elite Studio"));
+    return seg.join(" · ");
+  }
+  function songCreditCard(credit, opts) {
+    var o = opts || {};
+    var card = document.createElement("div");
+    card.className = "mus-cred song-cred";
+    var t1 = document.createElement("b");
+    t1.textContent = L10N.t("كريدت الأغنية");
+    var t2 = document.createElement("span");
+    t2.className = "mus-art";
+    t2.textContent = (credit.creator || L10N.t("غير معروف")) + " · " + (credit.license === "cc0" ? "CC0" : "CC BY");
+    var line = document.createElement("p");
+    line.className = "mus-attr";
+    line.textContent = musicCreditLine(credit);
+    var row = document.createElement("div");
+    row.className = "btn-row";
+    var cp = document.createElement("button");
+    cp.type = "button";
+    cp.className = "btn sm gold";
+    cp.textContent = L10N.t("نسخ الكريدت");
+    cp.onclick = () => copyText(musicCreditLine(credit));
+    row.append(cp);
+    if (credit.licenseUrl) {
+      var a = document.createElement("a");
+      a.className = "btn sm ghost";
+      a.href = credit.licenseUrl;
+      a.target = "_blank";
+      a.rel = "noopener";
+      a.textContent = credit.license === "cc0" ? "CC0" : "CC BY";
+      row.append(a);
+    }
+    if (credit.landingUrl) {
+      var a2 = document.createElement("a");
+      a2.className = "btn sm ghost";
+      a2.href = credit.landingUrl;
+      a2.target = "_blank";
+      a2.rel = "noopener";
+      a2.textContent = L10N.t("المصدر");
+      row.append(a2);
+    }
+    card.append(t1, t2, line, row);
+    if (o.note) {
+      var nt = document.createElement("p");
+      nt.className = "hint";
+      nt.textContent = o.note;
+      card.append(nt);
+    }
+    return card;
+  }
   function copyText(t) {
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -24044,10 +24115,9 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       libRow.append(libBtn);
       sheet.append(libRow);
       if (m && m.credit) {
-        const cr = document.createElement("p");
-        cr.className = "hint mus-credit";
-        cr.textContent = (m.credit.attribution || (m.credit.title + " \u2014 " + m.credit.creator)) + " \u00B7 " + (m.credit.license === "cc0" ? "CC0" : "CC BY");
-        sheet.append(cr);
+        sheet.append(songCreditCard(m.credit));
+      } else if (!m && V.musicLost && V.musicLost.credit) {
+        sheet.append(songCreditCard(V.musicLost.credit, { note: L10N.t("الأغنية دي كبيرة — ضيفها تاني بعد فتح المشروع") }));
       }
       const pick = () => { const f = $2("#fileAudio"); if (f) f.click(); };
       if (!m) {
@@ -24719,6 +24789,13 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       </div>
       <p class="hint" style="margin-top:10px">\u0627\u0644\u0645\u0644\u0641 \u0627\u062A\u0635\u0646\u0639 \u0639\u0644\u0649 \u062C\u0647\u0627\u0632\u0643 \u2014 \u0645\u0641\u064A\u0634 \u062D\u0627\u062C\u0629 \u0627\u062A\u0631\u0641\u0639\u062A \u0639\u0644\u0649 \u0623\u064A \u0633\u064A\u0631\u0641\u0631.</p>`);
       $2("#closeBtn").onclick = closeOverlay;
+      if (V.music && V.music.credit) {
+        try {
+          const rowBtn = $2("#closeBtn").parentElement;
+          const card3 = songCreditCard(V.music.credit);
+          if (rowBtn && rowBtn.parentElement && card3) rowBtn.parentElement.insertBefore(card3, rowBtn);
+        } catch (e) {}
+      }
       const dv = $2("#doneVid");
       if (dv) dv.addEventListener("loadeddata", () => {
         try {
@@ -25397,6 +25474,17 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
         settings: { quality: V.settings.quality, maxSide: V.settings.maxSide, format: V.settings.format || "mp4" },
         fx: { filter: (V.fx && V.fx.filter) || "none", clipIn: (V.fx && V.fx.clipIn) || "none", clipOut: (V.fx && V.fx.clipOut) || "none", clipDur: (V.fx && V.fx.clipDur) || 0.5, txtDur: (V.fx && V.fx.txtDur) || 0.5 },
         tpl: V.tpl ? { id: V.tpl.id, name: V.tpl.name, spec: V.tpl.spec, logoBlob: V.tpl.logoBlob || null } : null,
+        music: V.music ? {
+          name: V.music.name,
+          start: V.music.start || 0,
+          offset: V.music.offset || 0,
+          dur: V.music.dur,
+          vol: V.music.vol == null ? 1 : V.music.vol,
+          fadeIn: V.music.fadeIn || 0,
+          fadeOut: V.music.fadeOut || 0,
+          credit: V.music.credit || null,
+          bytes: V.music.bytes && (!V.music.bytes.size || V.music.bytes.size <= 40 * 1024 * 1024) ? V.music.bytes : null
+        } : null,
         texts: V.texts.map((t) => Object.assign({}, t)),
         clips: V.clips.map((c) => ({
           id: c.id,
@@ -25491,6 +25579,23 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
         setTimeout(() => {
           try { saveProject(); } catch (e) {}
         }, 700);
+      }
+      if (data.music && data.music.bytes) {
+        try {
+          const ac = audioCtx();
+          const mbuf = await ac.decodeAudioData(await data.music.bytes.arrayBuffer());
+          V.music = {
+            name: data.music.name || "", bytes: data.music.bytes, buf: mbuf,
+            start: data.music.start || 0, offset: data.music.offset || 0,
+            dur: data.music.dur || mbuf.duration,
+            vol: data.music.vol == null ? 1 : data.music.vol,
+            fadeIn: data.music.fadeIn || 0, fadeOut: data.music.fadeOut || 0,
+            credit: data.music.credit || null
+          };
+          V.musicLost = null;
+        } catch (e) {}
+      } else if (data.music && data.music.credit) {
+        V.musicLost = data.music;
       }
       renderTimeline();
       syncAspect();
