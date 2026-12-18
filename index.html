@@ -229,7 +229,7 @@ input[type=range]::-moz-range-thumb{width:15px;height:15px;border:0;border-radiu
 .seg{display:flex;gap:6px;flex-wrap:wrap}
 .seg .btn{flex:1 1 62px}
 .swatches{display:flex;gap:8px;flex-wrap:wrap}
-.sw{width:28px;height:28px;border-radius:50%;border:2px solid rgba(255,255,255,.18);transition:transform .15s}
+.sw{width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,255,255,.18);transition:transform .15s}
 .sw.on{transform:scale(1.12);border-color:var(--gold-2);box-shadow:0 0 0 3px rgba(201,162,74,.2)}
 .textin{width:100%;padding:11px 12px;border-radius:12px;background:rgba(0,0,0,.28);
   border:1px solid var(--line-2);color:var(--ink);resize:vertical;min-height:46px}
@@ -1627,7 +1627,7 @@ input[type="range"]::-webkit-slider-thumb{
 <div class="toast" id="toast"><div></div></div>
 
 <script>
-window.__APP_VERSION='v1.11.1';
+window.__APP_VERSION='v1.11.2';
 (function(){function hide(){var s=document.getElementById('splash');if(!s)return;s.classList.add('gone');setTimeout(function(){try{s.remove()}catch(e){}},650);}
 setTimeout(hide,1700);window.addEventListener('error',function(){setTimeout(hide,50)});})();
 </script>
@@ -21618,7 +21618,20 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       apply(l);
       return l;
     }
-    return { apply: apply, init: init, t: t, walk: walk, get lang() { return cur; } };
+    function setText(el, txt) {
+      if (!el) return;
+      let n = el.firstChild;
+      if (!n || n.nodeType !== 3) {
+        el.textContent = txt;
+        n = el.firstChild;
+      }
+      if (!n || n.nodeType !== 3) return;
+      n.nodeValue = txt;
+      origText.set(n, txt);
+      const tr = dict(txt);
+      if (tr) n.nodeValue = tr;
+    }
+    return { apply: apply, init: init, t: t, walk: walk, setText: setText, get lang() { return cur; } };
   })();
 
   // src/main.js
@@ -21628,6 +21641,11 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
   var clamp3 = (v, a, b) => Math.min(b, Math.max(a, v));
   var fmt = (s) => {
     s = Math.max(0, s || 0);
+    if (s > 0 && s < 1) {
+      const t10 = Math.round(s * 10);
+      if (t10 >= 10) return "0:01";
+      return "0:00." + t10;
+    }
     const m = Math.floor(s / 60), r = Math.floor(s % 60);
     return m + ":" + String(r).padStart(2, "0");
   };
@@ -22321,9 +22339,10 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
     confirmDelete(clip);
   }
   function confirmDelete(clip) {
+    const isLast = V.clips.length <= 1;
     overlayCard(`
     <h3>\u062D\u0630\u0641 \u0627\u0644\u0645\u0642\u0637\u0639</h3>
-    <p>${T("سيتم حذف", "This will remove")} «${shortName(clip.name)}» ${T("من التايم لاين.", "from the timeline.")}<br>${T("لن يتأثر الملف الأصلي على جهازك.", "The original file on your device is not affected.")}</p>
+    <p>${T("سيتم حذف", "This will remove")} «${shortName(clip.name)}» ${T("من التايم لاين.", "from the timeline.")}<br>${isLast ? T("ده هيفضي المشروع — آخر مقطع فيه.", "This empties the project — it is the last clip.") : T("لن يتأثر الملف الأصلي على جهازك.", "The original file on your device is not affected.")}</p>
     <div class="btn-row">
       <button class="btn danger" id="delYes">\u062D\u0630\u0641</button>
       <button class="btn ghost" id="delNo">\u0631\u062C\u0648\u0639</button>
@@ -22835,7 +22854,8 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
     const tWin = Math.max(0.2, Math.min(2, tx.fxDur || (V.fx && V.fx.txtDur) || 0.5));
     const inFx = tx.inFx && tx.inFx !== "auto" ? tx.inFx : "fade";
     const outFx = tx.outFx && tx.outFx !== "auto" ? tx.outFx : "fade";
-    const floorT = !V.playing && !window.__fxExport ? 0.9 : 0;
+    const txSpan = Math.max(0.2, (tx.end || 0) - (tx.start || 0));
+    const floorT = !V.playing && !window.__fxExport ? Math.min(0.9, txSpan * 0.35) : 0;
     const relT = Math.max(gNow - (tx.start || 0), floorT);
     const tp = FX.pair(inFx, outFx, relT, Math.max(0.2, (tx.end || 0) - (tx.start || 0)), tWin, W, H);
     let fxOff = tp.dy, fxScale = tp.sc, fxA = tp.a, shownTxt = String(tx.text || "");
@@ -22954,7 +22974,8 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       ctx.imageSmoothingQuality = "high";
       const fxv = V.fx || {};
       window.__fxExport = !!(opts && opts.exportMode);
-      const floorT = !V.playing && !window.__fxExport ? 0.9 : 0;
+      const cdur0 = Math.max(0.2, outDur(clip));
+      const floorT = !V.playing && !window.__fxExport ? Math.min(0.9, cdur0 * 0.35) : 0;
       const tFx = Math.max(tLocal, floorT);
       const trv = (fxv.clipIn && fxv.clipIn !== "auto") || (fxv.clipOut && fxv.clipOut !== "auto");
       const tp = trv ? FX.pair(fxv.clipIn && fxv.clipIn !== "auto" ? fxv.clipIn : "none",
@@ -24905,6 +24926,30 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       }
     });
   }
+  function probeBlob(b) {
+    return new Promise((res) => {
+      let done = false;
+      const url = URL.createObjectURL(b);
+      const fin = (o) => {
+        if (done) return;
+        done = true;
+        try { URL.revokeObjectURL(url); } catch (e) {}
+        res(o);
+      };
+      const v = document.createElement("video");
+      v.preload = "metadata";
+      v.muted = true;
+      v.onloadedmetadata = () => fin({ w: v.videoWidth, h: v.videoHeight, dur: v.duration });
+      v.onerror = () => {
+        const im = new Image();
+        im.onload = () => fin({ w: im.naturalWidth, h: im.naturalHeight, dur: 0 });
+        im.onerror = () => fin(null);
+        im.src = url;
+      };
+      v.src = url;
+      setTimeout(() => fin(null), 7000);
+    });
+  }
   async function doExport() {
     if (!V.clips.length) {
       toast("\u0645\u0641\u064A\u0634 \u0645\u0642\u0627\u0637\u0639 \u0644\u0644\u062A\u0635\u062F\u064A\u0631");
@@ -24935,11 +24980,15 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
     $2("#cancelBtn").onclick = () => {
       cancelFlag = true;
     };
+    let lastP = -1;
     const setP = (p, phase) => {
       const fg = $2("#ringFg");
       if (!fg) return;
-      fg.style.strokeDashoffset = String(364.4 * (1 - p));
-      $2("#pct").textContent = Math.round(p * 100) + "%";
+      let v = clamp3(p, 0, 1);
+      if (lastP >= 0 && v < lastP) v = lastP;
+      lastP = v;
+      fg.style.strokeDashoffset = String(364.4 * (1 - v));
+      $2("#pct").textContent = Math.round(v * 100) + "%";
       if (phase) $2("#expPhase").textContent = L10N.t(phase);
     };
     try {
@@ -24953,6 +25002,7 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
         music: V.music,
         drawFrame,
         onProgress: (p, phase) => setP(clamp3(p, 0, 1), phase),
+        onProgressScaled: (scale) => (p, phase) => setP(clamp3(p, 0, 1) * scale, phase === "\u062A\u0645" ? "\u062A\u062C\u0647\u064A\u0632 \u0627\u0644\u0645\u0644\u0641" : phase),
         shouldCancel: () => cancelFlag
       };
       let blob;
@@ -24960,23 +25010,29 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
         blob = await exportWebM(Object.assign({}, common, { fps: 30 }));
       } else if (xfmt === "gif") {
         if (!ffWeb()) throw new Error("GIF \u0628\u064A\u062D\u062A\u0627\u062C ffmpeg \u0648\u0647\u0648 \u0645\u0634 \u0645\u062A\u0627\u062D \u0644\u0645\u0627 \u0627\u0644\u0628\u0631\u0646\u0627\u0645\u062C \u0645\u0641\u062A\u0648\u062D \u0643\u0645\u0644\u0641 \u0645\u0646 \u0627\u0644\u062C\u0647\u0627\u0632");
-        const mid = await exportVideo(Object.assign({}, common, { fps: 15, maxSide: Math.min(480, V.settings.maxSide || 480), audio: false }));
+        const mid = await exportVideo(Object.assign({}, common, { fps: 15, maxSide: Math.min(480, V.settings.maxSide || 480), audio: false, onProgress: common.onProgressScaled(0.70) }));
         blob = await mp4ToGif(mid, setP, () => cancelFlag);
+        setP(1, "\u062A\u0645");
       } else if (xfmt === "mov") {
         if (!ffWeb()) throw new Error("MOV \u0628\u064A\u062D\u062A\u0627\u062C ffmpeg \u0648\u0647\u0648 \u0645\u0634 \u0645\u062A\u0627\u062D \u0644\u0645\u0627 \u0627\u0644\u0628\u0631\u0646\u0627\u0645\u062C \u0645\u0641\u062A\u0648\u062D \u0643\u0645\u0644\u0641 \u0645\u0646 \u0627\u0644\u062C\u0647\u0627\u0632");
-        const mid = await exportVideo(Object.assign({}, common, { fps: 30 }));
+        const mid = await exportVideo(Object.assign({}, common, { fps: 30, onProgress: common.onProgressScaled(0.70) }));
         blob = await mp4ToMov(mid, setP, () => cancelFlag);
+        setP(1, "\u062A\u0645");
       } else {
         blob = await exportVideo(Object.assign({}, common, { fps: 30 }));
       }
       const ext = FMT_EXT[xfmt] || "mp4";
       const name = "elite-studio-" + (/* @__PURE__ */ new Date()).toISOString().slice(0, 10) + "." + ext;
       const url2 = URL.createObjectURL(blob);
-      const poster = ext === "gif" ? "" : await posterFromBlob(blob, ASPECTS[V.aspect].w, ASPECTS[V.aspect].h);
+      const meta = await probeBlob(blob);
+      const encW = meta && meta.w ? meta.w : ASPECTS[V.aspect].w;
+      const encH = meta && meta.h ? meta.h : ASPECTS[V.aspect].h;
+      const encDur = meta && isFinite(meta.dur) && meta.dur > 0 ? meta.dur : total;
+      const poster = ext === "gif" ? "" : await posterFromBlob(blob, encW, encH);
       const card2 = overlayCard(`
       <div class="done-ico"><svg viewBox="0 0 24 24"><path d="M4 12.5l5.2 5.2L20 6.5"/></svg></div>
       <h3>\u0627\u0644\u0641\u064A\u062F\u064A\u0648 \u062C\u0627\u0647\u0632</h3>
-      <p>${fmt(total)} ${L10N.t("ثانية")} · <span class="num-ltr">${ASPECTS[V.aspect].w}\xD7${ASPECTS[V.aspect].h}</span> \xB7 ${fmtSize2(blob.size)}</p>
+      <p>${fmt(encDur)} ${L10N.t("ثانية")} · <span class="num-ltr">${encW}\xD7${encH}</span> \xB7 ${fmtSize2(blob.size)}</p>
       ${ext === "gif"
         ? `<img src="${url2}" style="width:100%;border-radius:14px;margin-top:12px;background:#000">`
         : `<video id="doneVid" src="${url2}" poster="${poster}" controls playsinline preload="auto"
@@ -25021,9 +25077,17 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
         toast("\u062A\u0645 \u0625\u0644\u063A\u0627\u0621 \u0627\u0644\u062A\u0635\u062F\u064A\u0631");
         return;
       }
-      overlayCard(`<h3>\u0627\u0644\u062A\u0635\u062F\u064A\u0631 \u0648\u0642\u0641</h3><p>${String(e.message || e).slice(0, 180)}</p>
-      <div class="btn-row"><button class="btn" id="closeBtn">\u062A\u0645\u0627\u0645</button></div>`);
+      const emsg = String(e && e.message || e);
+      let why = emsg.slice(0, 180);
+      if (emsg.includes("load-script")) {
+        why = "\u0645\u062D\u0631\u0643 ffmpeg \u0645\u0634 \u0627\u062A\u062D\u0645\u0651\u0644 \u2014 \u0627\u0644\u0635\u064A\u063A\u0629 \u062F\u064A \u0645\u062D\u062A\u0627\u062C\u0629 \u0627\u062A\u0635\u0627\u0644 \u0628\u0627\u0644\u0625\u0646\u062A\u0631\u0646\u062A \u0623\u0648\u0644 \u0645\u0631\u0629 \u0639\u0634\u0627\u0646 \u064A\u0646\u0632\u0651\u0644\u0647. \u0627\u062A\u0623\u0643\u062F \u0645\u0646 \u0627\u0644\u0627\u062A\u0635\u0627\u0644 \u0648\u062C\u0631\u0651\u0628 \u062A\u0627\u0646\u064A\u060C \u0623\u0648 \u0635\u062F\u0651\u0631 MP4 \u0648\u0647\u0648 \u0634\u063A\u0627\u0644 \u0645\u0646 \u063A\u064A\u0631 \u0625\u0646\u062A\u0631\u0646\u062A.";
+      } else if (emsg === "file") {
+        why = "\u0627\u0644\u0635\u064A\u063A\u0629 \u062F\u064A \u0645\u062D\u062A\u0627\u062C\u0629 ffmpeg\u060C \u0648\u0647\u0648 \u0645\u0634 \u0645\u062A\u0627\u062D \u0644\u0645\u0627 \u0627\u0644\u0628\u0631\u0646\u0627\u0645\u062C \u0645\u0641\u062A\u0648\u062D \u0643\u0645\u0644\u0641 \u0645\u0646 \u0627\u0644\u062C\u0647\u0627\u0632.";
+      }
+      overlayCard(`<h3>\u0627\u0644\u062A\u0635\u062F\u064A\u0631 \u0648\u0642\u0641</h3><p>${why}</p>
+      <div class="btn-row"><button class="btn gold" id="retryBtn">\u062C\u0631\u0651\u0628 \u062A\u0627\u0646\u064A</button><button class="btn ghost" id="closeBtn">\u062A\u0645\u0627\u0645</button></div>`);
       $2("#closeBtn").onclick = closeOverlay;
+      $2("#retryBtn").onclick = () => { closeOverlay(); setTimeout(() => { try { doExport(); } catch (e2) {} }, 120); };
     }
   }
   function wire() {
@@ -25712,6 +25776,7 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
   }
   var booted = false;
   var userActed = false;
+  var savedHasContent = false;
   var HIST = { undo: [], redo: [], cur: null, max: 50, t: 0, applying: false };
   function histSnap() {
     var clips = V.clips.map(function (c) {
@@ -25895,9 +25960,10 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
           thumb: c.thumb
         }))
       };
-      if (!hasContent(data) && !userActed) return;
+      if (!hasContent(data) && (!userActed || savedHasContent)) return;
       saveT = 0;
       await queuePut(data);
+      if (hasContent(data)) savedHasContent = true;
     } catch (e) {
     }
   }
@@ -25958,6 +26024,7 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
         }
       }
       V.muteAll = !!data.muteAll;
+      if (hasContent(data)) savedHasContent = true;
       if (!V.clips.length && !data.tpl) {
         restoring = false;
         if (data.clips && data.clips.length) {
@@ -26022,7 +26089,10 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
   }
   function updateExportLabel() {
     var b = $2("#exportBtn span");
-    if (b) b.textContent = L10N.t("\u062A\u0635\u062F\u064A\u0631 " + fmtName(V.settings.format || "mp4"));
+    if (!b) return;
+    var label = "\u062A\u0635\u062F\u064A\u0631 " + fmtName(V.settings.format || "mp4");
+    if (L10N.setText) L10N.setText(b, label);
+    else b.textContent = L10N.t(label);
   }
   async function exportWebM(o) {
     var size = ASPECTS[o.aspect] || ASPECTS["9:16"];
