@@ -1482,9 +1482,6 @@ input[type="range"]::-webkit-slider-thumb{
         <button class="tool" data-panel="speed">
           <svg viewBox="0 0 24 24"><path d="M13.5 2.5 5 13.5h5l-1 8 8.5-11h-5l1-8z"/></svg>
           سرعة</button>
-        <button class="tool" data-panel="fade">
-          <svg viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M8 18.5 3.8 5.8M13 18.5 8.8 5.8M18 18.5 13.8 5.8"/></svg>
-          فيد</button>
         <button class="tool" data-panel="text">
           <svg viewBox="0 0 24 24"><path d="M5 7.5V5h14v2.5"/><path d="M12 5v14"/><path d="M8.5 19h7"/></svg>
           نص</button>
@@ -1584,7 +1581,7 @@ input[type="range"]::-webkit-slider-thumb{
 <div class="toast" id="toast"><div></div></div>
 
 <script>
-window.__APP_VERSION='v1.10.9';
+window.__APP_VERSION='v1.10.10';
 (function(){function hide(){var s=document.getElementById('splash');if(!s)return;s.classList.add('gone');setTimeout(function(){try{s.remove()}catch(e){}},650);}
 setTimeout(hide,1700);window.addEventListener('error',function(){setTimeout(hide,50)});})();
 </script>
@@ -20970,7 +20967,7 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       "حذف": "Delete", "تعديل": "Adjust", "تعديلات": "Adjustments",
       // tools
       "قص": "Trim", "سرعة": "Speed", "فيد": "Fade", "نص": "Text", "تدوير": "Rotate",
-      "مقاس": "Size", "تأثيرات": "Effects",
+      "مقاس": "Size", "تأثيرات": "Effects", "مدة فيد الدخول": "Fade-in length", "مدة فيد الخروج": "Fade-out length",
       // stage / timeline
       "ابدأ بإضافة مقطع": "Start by adding a clip",
       "استورد من الكاميرا أو من معرض الموبايل، ثم رتّب المقاطع على التايم لاين.": "Import from the camera or your phone gallery, then arrange clips on the timeline.",
@@ -21257,6 +21254,8 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       "بنسجّل WEBM…": ["جارٍ تسجيل WEBM…", "Recording WEBM…"],
       "معالجة الملف…": [null, "Processing file…"],
       "كل تأثير لوحده — بيشتغل مع أي قالب": ["كل تأثير مستقل — يعمل مع أي مشروع", "Every effect on its own — works with any project"],
+      "مدة فيد الدخول": [null, "Fade-in length"],
+      "مدة فيد الخروج": [null, "Fade-out length"],
       "دوس على أي مربع تشوف التأثير بيتحرك مرة واحدة.": [null, "Tap any tile to see the effect move once."],
       "فلتر الصورة": [null, "Image filter"],
       "دخول المقطع": [null, "Clip in"],
@@ -24261,38 +24260,6 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       hint.textContent = "\u0627\u0644\u0635\u0648\u062A \u0628\u064A\u062A\u0633\u0631\u0651\u0639 \u0623\u0648 \u0628\u064A\u0628\u0637\u0623 \u0645\u0639 \u0627\u0644\u0635\u0648\u0631\u0629.";
       sheet.append(hint);
     }
-    if (name === "fade") {
-      sheet.append(head("\u0641\u064A\u062F \u0627\u0644\u062F\u062E\u0648\u0644 \u0648\u0627\u0644\u062E\u0631\u0648\u062C", fmt(outDur(clip))));
-      sheet.append(mkRange("\u0641\u064A\u062F \u0627\u0644\u062F\u062E\u0648\u0644", clip.fadeIn.toFixed(2), 0, Math.min(2, outDur(clip) / 2), 0.05, (v) => {
-        clip.fadeIn = v;
-        drawPreview();
-        renderTimeline();
-      }, (v) => v > 0 ? (+v).toFixed(2) + " " + L10N.t("ث") : L10N.t("مقفول")));
-      sheet.append(mkRange("\u0641\u064A\u062F \u0627\u0644\u062E\u0631\u0648\u062C", clip.fadeOut.toFixed(2), 0, Math.min(2, outDur(clip) / 2), 0.05, (v) => {
-        clip.fadeOut = v;
-        drawPreview();
-        renderTimeline();
-      }, (v) => v > 0 ? (+v).toFixed(2) + " " + L10N.t("ث") : L10N.t("مقفول")));
-      const row = document.createElement("div");
-      row.className = "btn-row";
-      const b = document.createElement("button");
-      b.className = "btn ghost";
-      b.textContent = "\u0628\u062F\u0648\u0646 \u0641\u064A\u062F";
-      b.onclick = () => {
-        clip.fadeIn = 0;
-        clip.fadeOut = 0;
-        openPanel("fade");
-        drawPreview();
-        renderTimeline();
-        markDone(b, "\u062A\u0645");
-      };
-      row.append(b);
-      sheet.append(row);
-      const hint = document.createElement("p");
-      hint.className = "hint";
-      hint.textContent = "\u0627\u0644\u0641\u064A\u062F \u0628\u064A\u0638\u0647\u0631 \u0641\u064A \u0627\u0644\u0645\u0639\u0627\u064A\u0646\u0629 \u0648\u0641\u064A \u0627\u0644\u0645\u0644\u0641 \u0627\u0644\u0645\u0635\u062F\u064E\u0651\u0631 \u0628\u0646\u0641\u0633 \u0627\u0644\u0634\u0643\u0644.";
-      sheet.append(hint);
-    }
     if (name === "text") {
       let renderTextList = function() {
         list.innerHTML = "";
@@ -24574,6 +24541,37 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       sheet.append(tilesOf(FX.CLIP_FX, V.fx.clipIn === "auto" ? "none" : V.fx.clipIn || "none", (id) => { V.fx.clipIn = id; }, "in"));
       sheet.append(mkLbl("خروج المقطع", () => { V.fx.clipOut = "none"; }));
       sheet.append(tilesOf(FX.CLIP_FX, V.fx.clipOut === "auto" ? "none" : V.fx.clipOut || "none", (id) => { V.fx.clipOut = id; }, "out"));
+      if (clip) {
+        const maxF = Math.max(0.05, Math.min(2, outDur(clip) / 2));
+        sheet.append(mkRange("مدة فيد الدخول", (clip.fadeIn || 0).toFixed(2), 0, maxF, 0.05, (v) => {
+          clip.fadeIn = v;
+          drawPreview();
+          renderTimeline();
+          saveSoon();
+        }, (v) => v > 0 ? (+v).toFixed(2) + " " + L10N.t("ث") : L10N.t("مقفول")));
+        sheet.append(mkRange("مدة فيد الخروج", (clip.fadeOut || 0).toFixed(2), 0, maxF, 0.05, (v) => {
+          clip.fadeOut = v;
+          drawPreview();
+          renderTimeline();
+          saveSoon();
+        }, (v) => v > 0 ? (+v).toFixed(2) + " " + L10N.t("ث") : L10N.t("مقفول")));
+        const fadeRow = document.createElement("div");
+        fadeRow.className = "btn-row";
+        const bNoFade = document.createElement("button");
+        bNoFade.className = "btn ghost";
+        bNoFade.textContent = "بدون فيد";
+        bNoFade.onclick = () => {
+          clip.fadeIn = 0;
+          clip.fadeOut = 0;
+          openPanel("fx");
+          drawPreview();
+          renderTimeline();
+          saveSoon();
+          markDone(bNoFade, "تم");
+        };
+        fadeRow.append(bNoFade);
+        sheet.append(fadeRow);
+      }
       sheet.append(mkRange("مدة الانتقال", V.fx.clipDur || 0.5, 0.2, 2, 0.1, (v) => {
         V.fx.clipDur = v;
         drawPreview();
