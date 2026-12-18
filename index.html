@@ -262,6 +262,11 @@ input[type=range]::-moz-range-thumb{width:15px;height:15px;border:0;border-radiu
 .card h3{margin:0 0 4px;font-size:17px;color:var(--gold-3)}
 .card p{margin:0;color:var(--muted);font-size:13px;min-height:20px}
 .card .btn-row{justify-content:center;margin-top:16px}
+.card-vid-wrap{position:relative;margin-top:12px}
+.card-play{position:absolute;inset:0;margin:auto;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;
+  background:rgba(10,20,36,.62);border:1px solid rgba(255,255,255,.35);color:#fff;backdrop-filter:blur(4px);z-index:2}
+.card-play svg{width:26px;height:26px;margin-inline-start:3px}
+.card-play:active{transform:scale(.94)}
 .done-ico{width:64px;height:64px;margin:0 auto 10px;display:grid;place-items:center;border-radius:50%;
   background:rgba(47,191,143,.12);border:1px solid rgba(47,191,143,.4)}
 .done-ico svg{width:32px;height:32px;stroke:var(--ok);fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;
@@ -1627,7 +1632,7 @@ input[type="range"]::-webkit-slider-thumb{
 <div class="toast" id="toast"><div></div></div>
 
 <script>
-window.__APP_VERSION='v1.12.0';
+window.__APP_VERSION='v1.12.1';
 (function(){function hide(){var s=document.getElementById('splash');if(!s)return;s.classList.add('gone');setTimeout(function(){try{s.remove()}catch(e){}},650);}
 setTimeout(hide,1700);window.addEventListener('error',function(){setTimeout(hide,50)});})();
 </script>
@@ -19898,7 +19903,7 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
         for (; f < probeN; f++) await drawOne(f);
         const perFrame = (performance.now() - t0) / probeN;
         window.__exportPath.seekProbeMs = Math.round(perFrame);
-        if (perFrame > 120) {
+        if (perFrame > 120 || window.__forceFastExport) {
           try {
             const g = await captureClip(el, clip, fps, clipFrames, drawOne, shouldCancel, f);
             if (g > f) { window.__exportPath.fastClips++; f = g; }
@@ -19912,6 +19917,12 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
     onProgress && onProgress(0.94, "\u0643\u062A\u0627\u0628\u0629 \u0627\u0644\u0645\u0644\u0641");
     await output.finalize();
     const buf = output.target.buffer;
+    try { if (videoSource && videoSource.close) videoSource.close(); } catch (e) {}
+    try { if (audioSource && audioSource.close) audioSource.close(); } catch (e) {}
+    try { if (output && output.close) output.close(); } catch (e) {}
+    try { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H); } catch (e) {}
+    try { outCanvas.width = 0; outCanvas.height = 0; } catch (e) {}
+    for (let ci2 = 0; ci2 < clips.length; ci2++) { try { clips[ci2].el.pause(); } catch (e) {} }
     onProgress && onProgress(1, "\u062A\u0645");
     return new Blob([buf], { type: "video/mp4" });
   }
@@ -25110,17 +25121,26 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       const encW = meta && meta.w ? meta.w : ASPECTS[V.aspect].w;
       const encH = meta && meta.h ? meta.h : ASPECTS[V.aspect].h;
       const encDur = meta && isFinite(meta.dur) && meta.dur > 0 ? meta.dur : total;
-      const poster = ext === "gif" ? "" : await posterFromBlob(blob, encW, encH);
+      const poster = ext === "gif" ? "" : ((V.clips[0] && (V.clips[0].thumb || (V.clips[0].strip && V.clips[0].strip.url))) || "");
+      for (let ci3 = 0; ci3 < V.clips.length; ci3++) { try { V.clips[ci3].el.pause(); } catch (e) {} }
       const card2 = overlayCard(`
       <div class="done-ico"><svg viewBox="0 0 24 24"><path d="M4 12.5l5.2 5.2L20 6.5"/></svg></div>
       <h3>\u0627\u0644\u0641\u064A\u062F\u064A\u0648 \u062C\u0627\u0647\u0632</h3>
       <p>${fmt(encDur)} ${L10N.t("ثانية")} · <span class="num-ltr">${encW}\xD7${encH}</span> \xB7 ${fmtSize2(blob.size)}</p>
       ${ext === "gif"
         ? `<img src="${url2}" style="width:100%;border-radius:14px;margin-top:12px;background:#000">`
-        : `<video id="doneVid" src="${url2}" poster="${poster}" controls playsinline preload="auto"
-        style="width:100%;border-radius:14px;margin-top:12px;background:#000"></video>`}
+        : `<div class="card-vid-wrap">
+        <video id="doneVid" src="${url2}"${poster ? ` poster="${poster}"` : ""} controls playsinline webkit-playsinline
+          preload="metadata" disablepictureinpicture
+          style="width:100%;border-radius:14px;margin-top:12px;background:#000;display:block"></video>
+        <button class="card-play" id="cardPlay" type="button" aria-label="\u062A\u0634\u063A\u064A\u0644">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        </button>
+      </div>
+      <p class="hint" id="cardFail" hidden style="margin-top:8px">\u0645\u0634 \u0642\u0627\u062F\u0631 \u064A\u0634\u063A\u0651\u0644 \u0627\u0644\u0645\u0639\u0627\u064A\u0646\u0629 \u0639\u0644\u0649 \u0627\u0644\u062C\u0647\u0627\u0632 \u062F\u0647 \u2014 \u0627\u0644\u0645\u0644\u0641 \u0646\u0641\u0633\u0647 \u062C\u0627\u0647\u0632\u060C \u0646\u0632\u0651\u0644\u0647 \u0623\u0648 \u0627\u0641\u062A\u062D\u0647.</p>`}
       <div class="btn-row">
         <a class="btn gold" id="dlBtn" href="${url2}" download="${name}">\u062A\u0646\u0632\u064A\u0644 \u0627\u0644\u0641\u064A\u062F\u064A\u0648</a>
+        <a class="btn" id="openBtn" href="${url2}" target="_blank" rel="noopener">\u0627\u0641\u062A\u062D \u0627\u0644\u0645\u0644\u0641</a>
         <button class="btn" id="shareBtn">\u0645\u0634\u0627\u0631\u0643\u0629</button>
         <button class="btn ghost" id="closeBtn">\u0631\u062C\u0648\u0639</button>
       </div>
@@ -25134,12 +25154,28 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
         } catch (e) {}
       }
       const dv = $2("#doneVid");
-      if (dv) dv.addEventListener("loadeddata", () => {
-        try {
-          dv.currentTime = Math.min(0.4, (dv.duration || 1) * 0.2);
-        } catch (e) {
-        }
-      }, { once: true });
+      if (dv) {
+        const playBtn2 = $2("#cardPlay");
+        const failEl = $2("#cardFail");
+        const showFail = () => {
+          try { if (playBtn2) playBtn2.style.display = "none"; } catch (e) {}
+          try { if (failEl) failEl.hidden = false; } catch (e) {}
+        };
+        const hidePlay = () => { try { if (playBtn2) playBtn2.style.display = "none"; } catch (e) {} };
+        dv.addEventListener("error", showFail);
+        dv.addEventListener("playing", hidePlay);
+        dv.addEventListener("timeupdate", () => { if (dv.currentTime > 0.05) hidePlay(); });
+        if (playBtn2) playBtn2.onclick = () => {
+          hidePlay();
+          try {
+            const pr = dv.play();
+            if (pr && pr.catch) pr.catch(showFail);
+          } catch (e) {
+            showFail();
+          }
+        };
+        setTimeout(() => { if (dv.readyState < 2) showFail(); }, 5000);
+      }
       const shareBtn = $2("#shareBtn");
       const file = new File([blob], name, { type: blob.type || "video/mp4" });
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
