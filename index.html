@@ -647,6 +647,12 @@ main{padding:16px 20px 20px}
 .mute-info span{font-size:10.5px;line-height:1.4;color:var(--muted)}
 .mute-box .btn{flex:0 0 auto;font-size:11.5px;height:32px;padding:0 10px}
 .mute-one{margin:0 0 8px}
+.tl-hist{display:flex;gap:6px;align-items:center}
+.hbtn-hist{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;border:1px solid var(--line);
+  background:rgba(255,255,255,.05);color:var(--ink);cursor:pointer;padding:0}
+.hbtn-hist svg{width:15px;height:15px}
+.hbtn-hist:disabled{opacity:.32;cursor:default}
+.hbtn-hist:active:not(:disabled){background:rgba(232,206,142,.16)}
 .fx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(60px,1fr));gap:7px;margin:2px 0 10px}
 .fx-tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 3px 3px;
   border-radius:11px;border:1px solid var(--line);background:rgba(255,255,255,.035);min-width:0;cursor:pointer}
@@ -1464,6 +1470,14 @@ input[type="range"]::-webkit-slider-thumb{
     <div class="timeline-wrap">
       <div class="tl-head">
         <span class="tl-title">التايم لاين</span>
+        <div class="tl-hist">
+          <button class="hbtn-hist" id="undoBtn" type="button" aria-label="تراجع" title="تراجع" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7 4.5 11.5 9 16"/><path d="M4.5 11.5h9a5.5 5.5 0 0 1 0 11h-2"/></svg>
+          </button>
+          <button class="hbtn-hist" id="redoBtn" type="button" aria-label="إعادة" title="إعادة" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 7l4.5 4.5L15 16"/><path d="M19.5 11.5h-9a5.5 5.5 0 0 0 0 11h2"/></svg>
+          </button>
+        </div>
         <div class="tl-actions">
           <button class="chip" id="addCamBtn">+ كاميرا</button>
           <button class="chip gold" id="addGalleryBtn">+ إضافة مقاطع</button>
@@ -1581,7 +1595,7 @@ input[type="range"]::-webkit-slider-thumb{
 <div class="toast" id="toast"><div></div></div>
 
 <script>
-window.__APP_VERSION='v1.10.10';
+window.__APP_VERSION='v1.11.0';
 (function(){function hide(){var s=document.getElementById('splash');if(!s)return;s.classList.add('gone');setTimeout(function(){try{s.remove()}catch(e){}},650);}
 setTimeout(hide,1700);window.addEventListener('error',function(){setTimeout(hide,50)});})();
 </script>
@@ -20967,7 +20981,7 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       "حذف": "Delete", "تعديل": "Adjust", "تعديلات": "Adjustments",
       // tools
       "قص": "Trim", "سرعة": "Speed", "فيد": "Fade", "نص": "Text", "تدوير": "Rotate",
-      "مقاس": "Size", "تأثيرات": "Effects", "مدة فيد الدخول": "Fade-in length", "مدة فيد الخروج": "Fade-out length",
+      "مقاس": "Size", "تأثيرات": "Effects", "تراجع": "Undo", "إعادة": "Redo", "مدة فيد الدخول": "Fade-in length", "مدة فيد الخروج": "Fade-out length",
       // stage / timeline
       "ابدأ بإضافة مقطع": "Start by adding a clip",
       "استورد من الكاميرا أو من معرض الموبايل، ثم رتّب المقاطع على التايم لاين.": "Import from the camera or your phone gallery, then arrange clips on the timeline.",
@@ -21254,6 +21268,8 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       "بنسجّل WEBM…": ["جارٍ تسجيل WEBM…", "Recording WEBM…"],
       "معالجة الملف…": [null, "Processing file…"],
       "كل تأثير لوحده — بيشتغل مع أي قالب": ["كل تأثير مستقل — يعمل مع أي مشروع", "Every effect on its own — works with any project"],
+      "تراجع": [null, "Undo"],
+      "إعادة": [null, "Redo"],
       "مدة فيد الدخول": [null, "Fade-in length"],
       "مدة فيد الخروج": [null, "Fade-out length"],
       "دوس على أي مربع تشوف التأثير بيتحرك مرة واحدة.": [null, "Tap any tile to see the effect move once."],
@@ -22275,10 +22291,7 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
   function removeClip(clip) {
     const i = V.clips.findIndex((c) => c.id === clip.id);
     if (i < 0) return;
-    try {
-      URL.revokeObjectURL(clip.url);
-    } catch (e) {
-    }
+    // the object URL is deliberately kept: undo may bring this clip back
     V.clips.splice(i, 1);
     if (V.selId === clip.id) {
       const next = V.clips[Math.min(i, V.clips.length - 1)];
@@ -24876,6 +24889,23 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       setPlayhead(parseFloat(e.target.value) / 1e3 * total);
     });
     $2("#addGalleryBtn").onclick = () => $2("#fileGallery").click();
+    const shSave = $2("#sheet");
+    if (shSave) {
+      shSave.addEventListener("click", () => saveSoon());
+      shSave.addEventListener("input", () => saveSoon());
+    }
+    document.addEventListener("pointerup", () => saveSoon());
+    const uBtn = $2("#undoBtn"), rBtn = $2("#redoBtn");
+    if (uBtn) uBtn.onclick = () => { tap(uBtn); histUndo(); };
+    if (rBtn) rBtn.onclick = () => { tap(rBtn); histRedo(); };
+    document.addEventListener("keydown", (e) => {
+      if (!(e.ctrlKey || e.metaKey)) return;
+      const ae = document.activeElement;
+      if (ae && /^(INPUT|TEXTAREA)$/.test(ae.tagName)) return;
+      const k = (e.key || "").toLowerCase();
+      if (k === "z" && !e.shiftKey) { e.preventDefault(); histUndo(); }
+      else if ((k === "z" && e.shiftKey) || k === "y") { e.preventDefault(); histRedo(); }
+    });
     $2("#addCamBtn").onclick = () => $2("#fileCam").click();
     $2("#fileGallery").onchange = (e) => {
       addFiles(e.target.files);
@@ -25493,13 +25523,135 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       q.onerror = () => rej(q.error);
     }));
   }
+  var HIST = { undo: [], redo: [], cur: null, max: 50, t: 0, applying: false };
+  function histSnap() {
+    var clips = V.clips.map(function (c) {
+      return {
+        c: c,
+        f: {
+          in: c.in, out: c.out, speed: c.speed, fadeIn: c.fadeIn, fadeOut: c.fadeOut,
+          muted: !!c.muted, vol: c.vol == null ? 1 : c.vol, rotate: c.rotate,
+          panX: c.panX, panY: c.panY,
+          adj: { brightness: c.adj.brightness, contrast: c.adj.contrast, saturation: c.adj.saturation, sharpness: c.adj.sharpness }
+        }
+      };
+    });
+    return {
+      clips: clips,
+      texts: V.texts.map(function (t) { return Object.assign({}, t); }),
+      aspect: V.aspect,
+      fx: { filter: V.fx.filter, clipIn: V.fx.clipIn, clipOut: V.fx.clipOut, clipDur: V.fx.clipDur, txtDur: V.fx.txtDur },
+      music: V.music ? { m: V.music, f: { start: V.music.start, offset: V.music.offset, dur: V.music.dur, vol: V.music.vol, fadeIn: V.music.fadeIn, fadeOut: V.music.fadeOut } } : null,
+      muteAll: !!V.muteAll,
+      selId: V.selId,
+      playhead: V.playhead,
+      textSelId: V.textSelId
+    };
+  }
+  function histKey(s) {
+    return JSON.stringify({
+      c: s.clips.map(function (x) {
+        var f = x.f;
+        return [x.c.id, f.in, f.out, f.speed, f.fadeIn, f.fadeOut, f.muted, f.vol, f.rotate, f.panX, f.panY,
+          f.adj.brightness, f.adj.contrast, f.adj.saturation, f.adj.sharpness];
+      }),
+      t: s.texts.map(function (t) { return [t.id, t.text, t.x, t.y, t.size, t.color, t.start, t.end, t.inFx, t.outFx, t.fxDur]; }),
+      a: s.aspect, f: s.fx, mu: s.muteAll,
+      m: s.music ? [s.music.m.name, s.music.f.start, s.music.f.dur, s.music.f.vol, s.music.f.fadeIn, s.music.f.fadeOut] : null
+    });
+  }
+  function histButtons() {
+    var u = $2("#undoBtn"), r = $2("#redoBtn");
+    if (u) u.disabled = !HIST.undo.length;
+    if (r) r.disabled = !HIST.redo.length;
+  }
+  function histCommit() {
+    if (restoring || HIST.applying) return;
+    var sn = histSnap();
+    if (!HIST.cur) { HIST.cur = sn; histButtons(); return; }
+    if (histKey(HIST.cur) === histKey(sn)) return;
+    HIST.undo.push(HIST.cur);
+    if (HIST.undo.length > HIST.max) HIST.undo.shift();
+    HIST.redo.length = 0;
+    HIST.cur = sn;
+    histButtons();
+  }
+  function histMark() {
+    if (restoring || HIST.applying) return;
+    clearTimeout(HIST.t);
+    HIST.t = setTimeout(histCommit, 300);
+  }
+  function histApply(sn) {
+    HIST.applying = true;
+    try {
+      V.clips = sn.clips.map(function (x) { return x.c; });
+      sn.clips.forEach(function (x) {
+        var c = x.c, f = x.f;
+        c.in = f.in; c.out = f.out; c.speed = f.speed;
+        c.fadeIn = f.fadeIn; c.fadeOut = f.fadeOut;
+        c.muted = f.muted; c.vol = f.vol; c.rotate = f.rotate;
+        c.panX = f.panX; c.panY = f.panY;
+        c.adj = { brightness: f.adj.brightness, contrast: f.adj.contrast, saturation: f.adj.saturation, sharpness: f.adj.sharpness };
+      });
+      V.texts = sn.texts.map(function (t) { return Object.assign({}, t); });
+      V.textSelId = sn.textSelId || (V.texts[0] ? V.texts[0].id : null);
+      V.aspect = sn.aspect;
+      V.fx = Object.assign({}, V.fx, sn.fx);
+      if (sn.music) {
+        var m = sn.music.m;
+        m.start = sn.music.f.start; m.offset = sn.music.f.offset; m.dur = sn.music.f.dur;
+        m.vol = sn.music.f.vol; m.fadeIn = sn.music.f.fadeIn; m.fadeOut = sn.music.f.fadeOut;
+        V.music = m;
+      } else {
+        V.music = null;
+      }
+      V.muteAll = sn.muteAll;
+      V.selId = sn.selId;
+      try { stop(); } catch (e) {}
+      renderTimeline();
+      syncAspect();
+      setPlayhead(sn.playhead);
+      drawPreview();
+      updateTimeUI();
+      if (V.panel) openPanel(V.panel);
+      saveProject();
+    } finally {
+      HIST.applying = false;
+    }
+    histButtons();
+  }
+  function histUndo() {
+    histCommit();
+    if (!HIST.undo.length) return;
+    var prev = HIST.undo.pop();
+    HIST.redo.push(HIST.cur);
+    HIST.cur = prev;
+    histApply(prev);
+    toast("تراجع");
+  }
+  function histRedo() {
+    if (!HIST.redo.length) return;
+    var next = HIST.redo.pop();
+    HIST.undo.push(HIST.cur);
+    HIST.cur = next;
+    histApply(next);
+    toast("إعادة");
+  }
+  function histReset() {
+    HIST.undo.length = 0;
+    HIST.redo.length = 0;
+    HIST.cur = histSnap();
+    histButtons();
+  }
   function saveSoon() {
+    histMark();
     if (restoring) return;
     clearTimeout(saveT);
     saveT = setTimeout(saveProject, 900);
   }
   async function saveProject() {
     if (restoring) return;
+    histMark();
     try {
       const data = {
         v: 1,
@@ -26219,7 +26371,7 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
     } catch (e) {
     }
     try {
-      setTimeout(restoreProject, 350);
+      setTimeout(() => { Promise.resolve(restoreProject()).then(() => { try { histReset(); } catch (e) {} }); }, 350);
     } catch (e) {
     }
     try {
