@@ -106,7 +106,7 @@ input,textarea,select{font-family:inherit;font-size:14px;color:var(--ink)}
 .brand .mark::after{content:"";position:absolute;inset:6px;border-radius:4px;
   border:1.6px solid var(--gold);border-left-color:transparent;border-bottom-color:transparent;transform:rotate(45deg)}
 .brand-name{font-weight:700;font-size:16px;letter-spacing:.3px;color:var(--gold-3);white-space:nowrap}
-.hbtn.gear{width:auto;min-width:0;height:38px;padding:0 14px 0 12px;display:inline-flex;align-items:center;gap:8px;
+.hbtn.gear{width:auto;min-width:0;height:44px;padding:0 14px 0 12px;display:inline-flex;align-items:center;gap:8px;
   border-radius:12px;background:var(--surface,#111C2E);border:1px solid var(--line,rgba(255,255,255,.12));
   color:var(--ink,#EDF2F9);font-size:12.5px;font-weight:600;cursor:pointer;transition:background .16s,border-color .16s}
 .hbtn.gear:hover{background:var(--surface-2,#16233A);border-color:var(--line-strong,rgba(255,255,255,.2))}
@@ -115,7 +115,7 @@ input,textarea,select{font-family:inherit;font-size:14px;color:var(--ink)}
 @media(max-width:520px){ .hbtn.gear span{display:none} .hbtn.gear{padding:0 10px} }
 .tabs{margin-inline-start:auto;display:flex;gap:4px;padding:4px;border-radius:14px;
   background:rgba(255,255,255,.05);border:1px solid var(--line-2)}
-.tab{padding:7px 16px;border-radius:10px;color:var(--muted);font-weight:600;position:relative;transition:color .2s}
+.tab{padding:0 16px;min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;color:var(--muted);font-weight:600;position:relative;transition:color .2s}
 .tab.active{color:#101B2C;background:linear-gradient(160deg,var(--gold-2),var(--gold));box-shadow:0 6px 16px rgba(201,162,74,.28)}
 
 /* ---------- layout ---------- */
@@ -143,9 +143,10 @@ main{max-width:1180px;margin:0 auto;padding:14px 14px 40px}
 .stage-empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;
   padding:24px;color:var(--muted);font-size:14px;line-height:1.8}
 .stage-empty b{display:block;color:var(--gold-2);font-size:16px;margin-bottom:6px}
-.play-fab{position:absolute;inset-inline-start:12px;bottom:12px;width:46px;height:46px;border-radius:50%;
+.play-fab{position:relative;flex:0 0 auto;width:44px;height:44px;border-radius:50%;padding:0;
   display:grid;place-items:center;background:rgba(10,20,36,.72);border:1px solid var(--line);
-  color:var(--gold-2);backdrop-filter:blur(6px);transition:transform .16s,background .2s}
+  color:var(--gold-2);backdrop-filter:blur(6px);transition:transform .16s,background .2s,opacity .2s}
+.is-playing .play-fab{opacity:0;pointer-events:none}
 .play-fab:active{transform:scale(.92)}
 .play-fab svg{width:18px;height:18px}
 .crop-hint{position:absolute;top:10px;inset-inline-end:10px;padding:6px 10px;border-radius:999px;
@@ -449,7 +450,7 @@ input[type=range]::-moz-range-thumb{width:15px;height:15px;border:0;border-radiu
     background:linear-gradient(180deg,#12213A,#0A1526 60%,#0B1728)}
   #sheet[hidden]{display:none}
   #sheet h4{position:sticky;top:-18px;background:var(--sheet-bg);padding:6px 34px 10px 0;z-index:2;margin:-18px 0 10px}
-  .sheet-x{position:fixed;top:10px;right:10px;width:32px;height:32px;border-radius:10px;z-index:61;
+  .sheet-x{position:fixed;top:10px;right:10px;width:44px;height:44px;border-radius:12px;z-index:61;
     display:grid;place-items:center;background:rgba(255,255,255,.06);border:1px solid var(--line-2);
     color:var(--muted);font-size:20px;line-height:1}
   .sheet-x:active{transform:scale(.94)}
@@ -633,7 +634,7 @@ main{padding:16px 20px 20px}
 .btn.danger{background:transparent;border-color:rgba(224,133,127,.35);color:var(--danger)}
 .btn-row{gap:8px;margin-top:12px}
 .hint{font-size:11.5px;line-height:1.6;color:var(--dim)}
-.chip{height:30px;padding:0 12px;font-size:12.5px;font-weight:600;border:1px solid var(--line-strong);color:var(--muted)}
+.chip{height:44px;padding:0 14px;display:inline-flex;align-items:center;font-size:12.5px;font-weight:600;border:1px solid var(--line-strong);color:var(--muted)}
 .chip.gold{background:transparent;border-color:rgba(216,177,94,.5);color:var(--accent);font-weight:600}
 .list{gap:6px}
 .li{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-s);font-size:12.5px;padding:9px 11px}
@@ -648,9 +649,9 @@ main{padding:16px 20px 20px}
 .mute-box .btn{flex:0 0 auto;font-size:11.5px;height:32px;padding:0 10px}
 .mute-one{margin:0 0 8px}
 .tl-hist{display:flex;gap:6px;align-items:center}
-.hbtn-hist{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;border:1px solid var(--line);
+.hbtn-hist{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;border:1px solid var(--line);
   background:rgba(255,255,255,.05);color:var(--ink);cursor:pointer;padding:0}
-.hbtn-hist svg{width:15px;height:15px}
+.hbtn-hist svg{width:19px;height:19px}
 .hbtn-hist:disabled{opacity:.32;cursor:default}
 .hbtn-hist:active:not(:disabled){background:rgba(232,206,142,.16)}
 .fx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(60px,1fr));gap:7px;margin:2px 0 10px}
@@ -731,11 +732,13 @@ main{padding:16px 20px 20px}
 .tl-ruler{position:relative;height:19px;margin:0 0 6px;direction:ltr}
 .tl-tick{position:absolute;bottom:0;width:1px;height:5px;background:var(--line-strong);opacity:.85}
 .tl-tick.major{height:9px;background:var(--dim);opacity:1}
-.tl-lbl{position:absolute;top:0;transform:translateX(-50%);font-size:10px;line-height:1;color:var(--dim);font-variant-numeric:tabular-nums;letter-spacing:.2px;direction:ltr}
+.tl-lbl.first{transform:none}
+.tl-lbl{position:absolute;top:0;transform:translateX(-50%);z-index:8;text-shadow:0 0 4px #0C0D0F,0 0 2px #0C0D0F;font-size:10px;line-height:1;color:var(--dim);font-variant-numeric:tabular-nums;letter-spacing:.2px;direction:ltr}
 .tl-track{display:flex;gap:0;align-items:stretch;direction:ltr;min-height:66px}
 .tl-ph{position:absolute;top:0;bottom:0;width:2px;background:linear-gradient(180deg,var(--gold-2),var(--gold));z-index:7;cursor:ew-resize;box-shadow:0 0 0 1px rgba(6,11,20,.45),0 0 12px rgba(216,177,94,.6)}
 .tl-ph-grip{position:absolute;top:0;left:-5px;width:12px;height:11px;background:var(--gold-2);clip-path:polygon(0 0,100% 0,50% 100%)}
 .clip .dur{position:absolute;bottom:5px;left:5px;font-size:10px;font-weight:700;color:#fff;background:rgba(8,14,24,.74);border:1px solid rgba(255,255,255,.16);padding:1px 5px;border-radius:5px;direction:ltr;font-variant-numeric:tabular-nums;line-height:1.35}
+.clip.selected .dur{left:50%;transform:translateX(-50%)}
 .clip .fade{position:absolute;top:4px;left:4px;font-size:9px;font-weight:700;color:#101B2C;background:rgba(216,177,94,.85);padding:1px 4px;border-radius:4px}
 .clip .thumb.strip{background-size:100% 100%;background-repeat:no-repeat;background-position:center}
 .clip .handle{width:12px;background:linear-gradient(180deg,var(--gold-2),var(--gold));box-shadow:inset 0 0 0 1px rgba(0,0,0,.22)}
@@ -928,7 +931,7 @@ h1,h2,h3,h4,h5{letter-spacing:-.01em}
 
 /* chips */
 .chip{
-  display:inline-flex; align-items:center; gap:6px; height:30px; padding:0 12px;
+  display:inline-flex; align-items:center; gap:6px; height:44px; padding:0 14px;
   border-radius:var(--ds-r-pill); background:var(--ds-surface-2);
   border:1px solid var(--ds-line); color:var(--ds-ink);
   font-size:12.5px; font-weight:600; transition:all var(--ds-dur) var(--ds-ease);
@@ -1191,7 +1194,7 @@ input[type="range"]::-webkit-slider-thumb{
   .topbar .brand { flex: 0 0 auto; min-width: 0; order: 1; }
   .brand-name { display: none; }
   .topbar .tabs { order: 2; margin-inline-start: auto; padding: 3px; gap: 2px; border-radius: 11px; }
-  .tab { height: 28px; padding: 0 12px; font-size: 12px; border-radius: 8px; }
+  .tab { height: 44px; padding: 0 14px; font-size: 12px; border-radius: 10px; }
   .top-actions { order: 3; flex: 0 0 auto; }
   .btn-export.top-export {
     height: 32px; padding: 0 12px; font-size: 12.5px; border-radius: 9px;
@@ -1199,7 +1202,7 @@ input[type="range"]::-webkit-slider-thumb{
   }
   .btn-export .arw { display: none; }
   .hbtn.gear, .topbar .hbtn {
-    order: 4; flex: 0 0 auto; width: 34px; height: 34px; padding: 0;
+    order: 4; flex: 0 0 auto; width: 44px; height: 44px; padding: 0;
     display: inline-flex; align-items: center; justify-content: center;
   }
   .hbtn.gear span { display: none; }
@@ -1225,7 +1228,7 @@ input[type="range"]::-webkit-slider-thumb{
   .stage canvas { width: 100%; height: 100%; object-fit: contain; }
   .stage-empty { padding: 16px 16px 58px; font-size: 13px; line-height: 1.7; }
   .stage-empty b { font-size: 15px; }
-  .play-fab { width: 42px; height: 42px; inset-inline-start: 10px; bottom: 10px; }
+  .play-fab { width: 44px; height: 44px; }
   .timebar { margin-top: 2px; }
 
   /* ---- timeline: fixed strip, touch sized ---- */
@@ -1288,12 +1291,41 @@ input[type="range"]::-webkit-slider-thumb{
   .sheet-x {
     position: sticky; top: 0; z-index: 4;
     margin-inline-start: auto; margin-bottom: -34px;
-    width: 32px; height: 32px; display: grid; place-items: center;
-    border-radius: 10px; font-size: 19px; line-height: 1;
+    width: 44px; height: 44px; display: grid; place-items: center;
+    border-radius: 12px; font-size: 22px; line-height: 1;
   }
   #sheet .seg button, #sheet .seg .btn { min-height: 38px; font-size: 12.5px; }
   #sheet input[type="range"] { height: 30px; }
   #sheet input[type="range"]::-webkit-slider-thumb { width: 18px; height: 18px; margin-top: -7px; }
+
+  /* docked trim panel: flows under the timeline, never covers it */
+  #sheet.sheet-trim {
+    position: relative; inset: auto; top: auto; bottom: auto;
+    width: auto; max-width: none; max-height: none;
+    margin: 8px 0 0; padding: 6px 10px 10px;
+    border-radius: 14px; border: 1px solid var(--line);
+    box-shadow: none; z-index: 1; overflow: visible;
+  }
+  #sheet.sheet-trim h4 {
+    position: static; margin: 0 0 4px; padding: 0 0 0 0; padding-inline-end: 52px; border-bottom: 0;
+    font-size: 12px; letter-spacing: 0; text-transform: none;
+  }
+  #sheet.sheet-trim .row { display: grid; grid-template-columns: 1fr auto; column-gap: 8px; row-gap: 0; margin: 2px 0; }
+  #sheet.sheet-trim .row label { grid-column: 1; grid-row: 1; font-size: 11.5px; min-width: 0; }
+  #sheet.sheet-trim .row .val { grid-column: 2; grid-row: 1; order: 0; font-size: 11.5px; min-width: 52px; text-align: end; }
+  #sheet.sheet-trim input[type="range"] { grid-column: 1 / -1; grid-row: 2; order: 0; height: 24px; }
+  #sheet.sheet-trim .hint { display: none; }
+  #sheet.sheet-trim .btn-row { margin-top: 4px; gap: 6px; }
+  #sheet.sheet-trim .btn-row .btn { height: 40px; padding: 0 10px; font-size: 12px; }
+  #sheet.sheet-trim .sheet-x {
+    position: absolute; top: 4px; inset-inline-end: 4px; margin: 0;
+    width: 44px; height: 44px; font-size: 22px;
+  }
+  /* preview canvas must never be taller than the stage (it was, clipping the frame bottom) */
+  .stage canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; object-fit: contain; }
+  .tl-title { display: none; }
+  .chip { white-space: nowrap; }
+
 
 
 @media (max-width: 899px) and (max-height: 720px) {
@@ -1388,9 +1420,9 @@ input[type="range"]::-webkit-slider-thumb{
   .brand-name{display:none!important}
   .topbar .mark{width:26px;height:26px;border-radius:8px}
   .topbar .tabs{padding:3px; gap:2px}
-  .tab{height:28px; padding:0 10px; font-size:12px}
+  .tab{height:44px; padding:0 11px; font-size:12px}
   .btn-export.top-export{height:32px; padding:0 10px; font-size:12px; gap:5px; width:auto}
-  .hbtn.gear, .topbar .hbtn{width:32px; height:32px; padding:0}
+  .hbtn.gear, .topbar .hbtn{width:44px; height:44px; padding:0}
   .topbar .hbtn span{display:none}
 }
 @media (max-width:400px){
@@ -1456,11 +1488,11 @@ input[type="range"]::-webkit-slider-thumb{
         <div class="badge-time" id="badgeTime" hidden>0:00</div>
         <div class="crop-hint" id="cropHint" hidden>اسحب الصورة لتظبيط القص</div>
         <div class="stage-warn" id="stageWarn" hidden>الفيديو ده مش بيتعرض على الجهاز ده — جرّب تصدّره H.264</div>
+      </div>
+      <div class="timebar">
         <button class="play-fab" id="playBtn" aria-label="تشغيل">
           <svg viewBox="0 0 24 24" fill="currentColor" id="playIcon"><path d="M8 5v14l11-7z"/></svg>
         </button>
-      </div>
-      <div class="timebar">
         <span id="tCur">0:00</span>
         <input type="range" id="scrub" min="0" max="1000" value="0" step="1">
         <span id="tTot">0:00</span>
@@ -1595,7 +1627,7 @@ input[type="range"]::-webkit-slider-thumb{
 <div class="toast" id="toast"><div></div></div>
 
 <script>
-window.__APP_VERSION='v1.11.0';
+window.__APP_VERSION='v1.11.1';
 (function(){function hide(){var s=document.getElementById('splash');if(!s)return;s.classList.add('gone');setTimeout(function(){try{s.remove()}catch(e){}},650);}
 setTimeout(hide,1700);window.addEventListener('error',function(){setTimeout(hide,50)});})();
 </script>
@@ -20070,16 +20102,27 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
         ui.toast("\u0627\u0641\u062A\u062D \u0635\u0648\u0631\u0629 \u0623\u0648\u0644\u064B\u0627");
         return;
       }
-      const W = cv.width, H = cv.height;
+      const ar0 = aspectRatio();
+      const Wn = Math.max(1, Math.round(1000 * ar0)), Hn = 1000;
+      let bsrc = P.img, bsw = P.img.naturalWidth, bsh = P.img.naturalHeight;
+      if (P.rotate) {
+        const rb = ROT2.draw(P.img, bsw, bsh, P.rotate);
+        bsrc = rb.canvas;
+        bsw = rb.w;
+        bsh = rb.h;
+      }
+      let bgl = bsrc;
+      try { bgl = GL2.draw(bsrc, bsw, bsh, P.adj); } catch (e) { bgl = bsrc; }
+      const reg = coverRect(bsw, bsh, Wn, Hn, P.panX, P.panY, P.zoom);
+      const rl = Math.max(reg.sw, reg.sh);
+      const cap = Math.min(1, 4096 / Math.max(1, rl));
       const out = document.createElement("canvas");
-      const longEdge = Math.max(W, H);
-      const scale = Math.min(2.2, 2400 / longEdge);
-      out.width = Math.round(W * scale);
-      out.height = Math.round(H * scale);
+      out.width = Math.max(1, Math.round(reg.sw * cap));
+      out.height = Math.max(1, Math.round(reg.sh * cap));
       const octx = out.getContext("2d", { alpha: false });
       octx.imageSmoothingQuality = "high";
-      octx.drawImage(cv, 0, 0, out.width, out.height);
-      const blob = await new Promise((r) => out.toBlob(r, "image/jpeg", 0.93));
+      octx.drawImage(bgl, reg.sx, reg.sy, reg.sw, reg.sh, 0, 0, out.width, out.height);
+      const blob = await new Promise((r) => out.toBlob(r, "image/jpeg", 0.95));
       const name = P.name + "-elite.jpg";
       const url2 = URL.createObjectURL(blob);
       const card = $("#overlayCard");
@@ -21588,6 +21631,12 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
     const m = Math.floor(s / 60), r = Math.floor(s % 60);
     return m + ":" + String(r).padStart(2, "0");
   };
+  var fmt1 = (s) => {
+    let v = Math.max(0, s || 0);
+    v = Math.round(v * 10) / 10;
+    const m = Math.floor(v / 60), r = v - m * 60;
+    return m + ":" + (r < 10 ? "0" : "") + r.toFixed(1);
+  };
   var fmtSize2 = (b) => b > 1048576 ? (b / 1048576).toFixed(1) + (typeof L10N !== "undefined" && L10N.lang === "en" ? " MB" : " \u0645\u064A\u062C\u0627") : Math.round(b / 1024) + (typeof L10N !== "undefined" && L10N.lang === "en" ? " KB" : " \u0643\u064A\u0644\u0648");
   var V = {
     clips: [],
@@ -22345,7 +22394,8 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
         const lb = document.createElement("b");
         lb.className = "tl-lbl";
         lb.textContent = fmtTick(t);
-        lb.style.left = x + "px";
+        if (t < 1e-6) { lb.className += " first"; lb.style.left = x + 7 + "px"; }
+        else lb.style.left = x + "px";
         ruler.appendChild(lb);
       }
     }
@@ -22682,8 +22732,9 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       if (!active) return;
       const dx = e.clientX - startX;
       const dSec = dx / PX_PER_SEC * clip.speed;
-      if (which === "in") clip.in = clamp3(startVal + dSec, 0, clip.out - 0.2);
-      else clip.out = clamp3(startVal + dSec, clip.in + 0.2, clip.dur);
+      const snap5 = (v) => Math.round(v * 20) / 20;
+      if (which === "in") clip.in = clamp3(snap5(startVal + dSec), 0, clip.out - 0.2);
+      else clip.out = clamp3(snap5(startVal + dSec), clip.in + 0.2, clip.dur);
       updateClipWidths();
       const tLocal = which === "in" ? 0 : outDur(clip);
       const want = clip.in + tLocal * clip.speed;
@@ -22779,7 +22830,7 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
     fitStage();
   }
   function drawText(ctx, tx, W, H, gT) {
-    const fs = Math.max(8, Math.round(tx.size / 100 * H));
+    let fs = Math.max(8, Math.round(tx.size / 100 * H));
     const gNow = gT == null ? tx.start || 0 : gT;
     const tWin = Math.max(0.2, Math.min(2, tx.fxDur || (V.fx && V.fx.txtDur) || 0.5));
     const inFx = tx.inFx && tx.inFx !== "auto" ? tx.inFx : "fade";
@@ -22797,14 +22848,68 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       ctx.scale(fxScale, fxScale);
       ctx.translate(-tx.x * W, -tx.y * H);
     }
-    ctx.font = `700 ${fs}px Cairo, "Noto Sans Arabic", Cairo, system-ui, sans-serif`;
+    const maxW = Math.max(28, (tx.boxW || 0.86) * W);
+    const maxH = Math.max(48, (tx.boxH || 0.86) * H);
+    const fontOf = (z) => `700 ${z}px Cairo, "Noto Sans Arabic", Cairo, system-ui, sans-serif`;
+    const wkey = shownTxt.length + "|" + fs + "|" + Math.round(W) + "|" + Math.round(H) + "|" +
+      (shownTxt ? shownTxt.charCodeAt(0) : 0) + "|" + (shownTxt ? shownTxt.charCodeAt(shownTxt.length - 1) : 0);
+    let wrapped = tx._wrap && tx._wrap.k === wkey ? tx._wrap : null;
+    if (!wrapped) {
+      const hardSplit = (ln) => {
+        const out3 = [];
+        let seg = "";
+        for (const ch of ln) {
+          if (seg && ctx.measureText(seg + ch).width > maxW) { out3.push(seg); seg = ch; }
+          else seg += ch;
+        }
+        if (seg) out3.push(seg);
+        return out3;
+      };
+      const wrapAt = (txt, size) => {
+        ctx.font = fontOf(size);
+        const res = [];
+        String(txt == null ? "" : txt).split("\n").forEach((para) => {
+          const words = para.split(/\s+/).filter((w2) => w2.length);
+          if (!words.length) { res.push(""); return; }
+          let cur = words[0];
+          for (let wi = 1; wi < words.length; wi++) {
+            const test = cur + " " + words[wi];
+            if (ctx.measureText(test).width <= maxW) cur = test;
+            else { res.push(cur); cur = words[wi]; }
+          }
+          res.push(cur);
+        });
+        const out4 = [];
+        res.forEach((ln) => {
+          if (ctx.measureText(ln).width > maxW + 0.5) hardSplit(ln).forEach((z) => out4.push(z));
+          else out4.push(ln);
+        });
+        return out4;
+      };
+      let lines2 = wrapAt(shownTxt, fs);
+      let guard = 0;
+      while (guard++ < 40 && fs > 8 && lines2.length * fs * 1.25 > maxH) {
+        fs = Math.max(8, Math.round(fs * 0.9));
+        lines2 = wrapAt(shownTxt, fs);
+      }
+      wrapped = { k: wkey, lines: lines2, fs: fs };
+      tx._wrap = wrapped;
+    }
+    fs = wrapped.fs;
+    const lines = wrapped.lines;
+    ctx.font = fontOf(fs);
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.direction = "rtl";
-    const x = tx.x * W;
-    const lines = shownTxt.split("\n");
     const lh = fs * 1.25;
-    const y0 = tx.y * H - (lines.length - 1) * lh / 2;
+    let wMax = 0;
+    lines.forEach((ln) => { const w3 = ctx.measureText(ln).width; if (w3 > wMax) wMax = w3; });
+    const half = Math.min(wMax, maxW) / 2 + 4;
+    const x = clamp3(tx.x * W, Math.min(half, W / 2), Math.max(W - half, W / 2));
+    const bh = lines.length * lh;
+    const mY = Math.max(6, Math.round(H * 0.035));
+    const cy = bh + 2 * mY <= H ? clamp3(tx.y * H, mY + bh / 2, H - mY - bh / 2) : H / 2;
+    const y0 = cy - (lines.length - 1) * lh / 2;
     ctx.lineJoin = "round";
     ctx.lineWidth = Math.max(2, fs * 0.11);
     ctx.strokeStyle = "rgba(0,0,0,.45)";
@@ -23532,6 +23637,7 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
     const pos = clipAt(V.playhead);
     if (!pos) return;
     V.playing = true;
+    document.body.classList.add("is-playing");
     $2("#playIcon").innerHTML = '<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>';
     startClip(pos.clip, pos.local);
     startMusic(V.playhead);
@@ -23551,6 +23657,7 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
   }
   function stop() {
     V.playing = false;
+    document.body.classList.remove("is-playing");
     stopMusic();
     cancelAnimationFrame(V.raf);
     V.clips.forEach((c) => c.el.pause());
@@ -23795,10 +23902,26 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
     window.__fxt = { tiles: tiles, clear: clear, play: play, paint: paint, setClipFrame: setClipFrame, hasClipFrame: function () { return !!clipCv; }, isReady: function () { return !!source(); } };
     return { add: add, clear: clear, play: play, setClipFrame: setClipFrame };
   })();
+  function dockTrim(on) {
+    const sheet = $2("#sheet");
+    if (!sheet) return;
+    const wide = window.innerWidth >= 900;
+    const tlw = document.querySelector(".timeline-wrap");
+    const side = document.querySelector("#tab-video .side");
+    const actions = side ? side.querySelector(".actions") : null;
+    const docked = !!on && !wide && !!tlw;
+    sheet.classList.toggle("sheet-trim", docked);
+    if (docked) {
+      if (sheet.parentElement !== tlw) tlw.appendChild(sheet);
+    } else if (side && sheet.parentElement !== side) {
+      if (actions) side.insertBefore(sheet, actions); else side.appendChild(sheet);
+    }
+  }
   function openPanelInner(name) {
     try { stopPreview(); } catch (e) {}
     V.panel = name;
     { const sh = $2("#sheet"); if (sh) sh.classList.remove("sheet-audio"); }
+    try { dockTrim(name === "trim"); } catch (e) {}
     $$(".tool").forEach((b) => b.classList.toggle("active", b.dataset.panel === name));
     const sheet = $2("#sheet");
     const clip = selClip();
@@ -24205,17 +24328,17 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       return;
     }
     if (name === "trim") {
-      sheet.append(head("\u0642\u0635 \u0627\u0644\u0645\u0642\u0637\u0639", fmt(outDur(clip)) + " " + L10N.t("ثانية")));
-      sheet.append(mkRange("\u0627\u0644\u0628\u062F\u0627\u064A\u0629", clip.in.toFixed(2), 0, clip.dur, 0.01, (v) => {
-        clip.in = Math.min(v, clip.out - 0.2);
+      sheet.append(head("\u0642\u0635 \u0627\u0644\u0645\u0642\u0637\u0639", fmt1(outDur(clip)) + " " + L10N.t("ثانية")));
+      sheet.append(mkRange("\u0627\u0644\u0628\u062F\u0627\u064A\u0629", clip.in.toFixed(2), 0, clip.dur, 0.05, (v) => {
+        clip.in = Math.min(Math.round(v * 20) / 20, clip.out - 0.2);
         setPlayhead(clipStart(clip));
         renderTimeline();
-      }, (v) => fmt(v)));
-      sheet.append(mkRange("\u0627\u0644\u0646\u0647\u0627\u064A\u0629", clip.out.toFixed(2), 0, clip.dur, 0.01, (v) => {
-        clip.out = Math.max(v, clip.in + 0.2);
+      }, (v) => fmt1(v)));
+      sheet.append(mkRange("\u0627\u0644\u0646\u0647\u0627\u064A\u0629", clip.out.toFixed(2), 0, clip.dur, 0.05, (v) => {
+        clip.out = Math.max(Math.round(v * 20) / 20, clip.in + 0.2);
         setPlayhead(clipStart(clip) + outDur(clip));
         renderTimeline();
-      }, (v) => fmt(v)));
+      }, (v) => fmt1(v)));
       const row = document.createElement("div");
       row.className = "btn-row";
       const bSplit = document.createElement("button");
@@ -24550,24 +24673,50 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
       sheet.append(mkLbl("فلتر الصورة", () => { V.fx.filter = "none"; }));
       sheet.append(tilesOf(FX.FILTERS, V.fx.filter || "none", (id) => { V.fx.filter = id; }, "filter"));
 
+      const maxF = clip ? Math.max(0.05, Math.min(2, outDur(clip) / 2)) : 0.5;
+      const syncFadeRow = (which) => {
+        if (!clip) return;
+        const row = $2(which === "in" ? "#fadeInRow" : "#fadeOutRow");
+        if (!row) return;
+        const v = which === "in" ? (clip.fadeIn || 0) : (clip.fadeOut || 0);
+        const inp = row.querySelector("input"), val = row.querySelector(".val");
+        if (inp) { inp.value = v; inp.style.setProperty("--fill", (v / maxF) * 100 + "%"); }
+        if (val) val.textContent = v > 0 ? (+v).toFixed(2) + " " + L10N.t("ث") : L10N.t("مقفول");
+      };
+      const pickClipFx = (which) => (id) => {
+        if (which === "in") V.fx.clipIn = id; else V.fx.clipOut = id;
+        if (id === "fade" && clip) {
+          const dflt = Math.min(0.5, maxF);
+          if (!(clip.fadeIn > 0) && !(clip.fadeOut > 0)) { clip.fadeIn = dflt; clip.fadeOut = dflt; }
+          else if (which === "in" && !(clip.fadeIn > 0)) clip.fadeIn = dflt;
+          else if (which === "out" && !(clip.fadeOut > 0)) clip.fadeOut = dflt;
+          syncFadeRow("in");
+          syncFadeRow("out");
+          renderTimeline();
+          saveSoon();
+        }
+      };
       sheet.append(mkLbl("دخول المقطع", () => { V.fx.clipIn = "none"; }));
-      sheet.append(tilesOf(FX.CLIP_FX, V.fx.clipIn === "auto" ? "none" : V.fx.clipIn || "none", (id) => { V.fx.clipIn = id; }, "in"));
+      sheet.append(tilesOf(FX.CLIP_FX, V.fx.clipIn === "auto" ? "none" : V.fx.clipIn || "none", pickClipFx("in"), "in"));
       sheet.append(mkLbl("خروج المقطع", () => { V.fx.clipOut = "none"; }));
-      sheet.append(tilesOf(FX.CLIP_FX, V.fx.clipOut === "auto" ? "none" : V.fx.clipOut || "none", (id) => { V.fx.clipOut = id; }, "out"));
+      sheet.append(tilesOf(FX.CLIP_FX, V.fx.clipOut === "auto" ? "none" : V.fx.clipOut || "none", pickClipFx("out"), "out"));
       if (clip) {
-        const maxF = Math.max(0.05, Math.min(2, outDur(clip) / 2));
-        sheet.append(mkRange("مدة فيد الدخول", (clip.fadeIn || 0).toFixed(2), 0, maxF, 0.05, (v) => {
+        const rIn = mkRange("مدة فيد الدخول", (clip.fadeIn || 0).toFixed(2), 0, maxF, 0.05, (v) => {
           clip.fadeIn = v;
           drawPreview();
           renderTimeline();
           saveSoon();
-        }, (v) => v > 0 ? (+v).toFixed(2) + " " + L10N.t("ث") : L10N.t("مقفول")));
-        sheet.append(mkRange("مدة فيد الخروج", (clip.fadeOut || 0).toFixed(2), 0, maxF, 0.05, (v) => {
+        }, (v) => v > 0 ? (+v).toFixed(2) + " " + L10N.t("ث") : L10N.t("مقفول"));
+        rIn.id = "fadeInRow";
+        sheet.append(rIn);
+        const rOut = mkRange("مدة فيد الخروج", (clip.fadeOut || 0).toFixed(2), 0, maxF, 0.05, (v) => {
           clip.fadeOut = v;
           drawPreview();
           renderTimeline();
           saveSoon();
-        }, (v) => v > 0 ? (+v).toFixed(2) + " " + L10N.t("ث") : L10N.t("مقفول")));
+        }, (v) => v > 0 ? (+v).toFixed(2) + " " + L10N.t("ث") : L10N.t("مقفول"));
+        rOut.id = "fadeOutRow";
+        sheet.append(rOut);
         const fadeRow = document.createElement("div");
         fadeRow.className = "btn-row";
         const bNoFade = document.createElement("button");
@@ -25491,38 +25640,78 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
   var DB_STORE = "project";
   var restoring = false;
   var saveT = 0;
+  var DBP = null;
   function idb() {
-    return new Promise((res, rej) => {
+    if (DBP) return DBP;
+    DBP = new Promise((res, rej) => {
       let r;
       try {
         r = indexedDB.open(DB_NAME, 1);
       } catch (e) {
+        DBP = null;
         return rej(e);
       }
       r.onupgradeneeded = () => {
         const d = r.result;
         if (!d.objectStoreNames.contains(DB_STORE)) d.createObjectStore(DB_STORE);
       };
-      r.onsuccess = () => res(r.result);
-      r.onerror = () => rej(r.error);
+      r.onsuccess = () => {
+        const db = r.result;
+        db.onversionchange = () => { try { db.close(); } catch (e) {} DBP = null; };
+        res(db);
+      };
+      r.onerror = () => { DBP = null; rej(r.error); };
+      r.onblocked = () => { DBP = null; rej(new Error("blocked")); };
     });
+    return DBP;
+  }
+  /* every op opens, commits and closes, so no connection is ever left holding the DB */
+  function withDB(fn) {
+    return idb().then((db) => new Promise((res, rej) => {
+      let done = false;
+      const finish = (v, err) => {
+        if (done) return;
+        done = true;
+        try { db.close(); } catch (e) {}
+        DBP = null;
+        if (err) rej(err); else res(v);
+      };
+      try {
+        fn(db, finish);
+      } catch (e) {
+        finish(null, e);
+      }
+    }));
   }
   function idbPut(k, v) {
-    return idb().then((db) => new Promise((res, rej) => {
+    return withDB((db, done) => {
       const tx = db.transaction(DB_STORE, "readwrite");
       tx.objectStore(DB_STORE).put(v, k);
-      tx.oncomplete = () => res();
-      tx.onerror = () => rej(tx.error);
-    }));
+      tx.oncomplete = () => done(true);
+      tx.onerror = () => done(null, tx.error);
+      tx.onabort = () => done(null, tx.error || new Error("abort"));
+    });
   }
   function idbGet(k) {
-    return idb().then((db) => new Promise((res, rej) => {
+    return withDB((db, done) => {
       const tx = db.transaction(DB_STORE, "readonly");
       const q = tx.objectStore(DB_STORE).get(k);
-      q.onsuccess = () => res(q.result);
-      q.onerror = () => rej(q.error);
-    }));
+      q.onsuccess = () => {
+        const r = q.result;
+        tx.oncomplete = () => done(r);
+        tx.onerror = () => done(null, tx.error);
+      };
+      q.onerror = () => done(null, q.error);
+    });
   }
+  /* one write at a time, and a record is only ever written whole */
+  var saveChain = Promise.resolve();
+  function queuePut(data) {
+    saveChain = saveChain.then(() => idbPut("current", data)).catch(() => {});
+    return saveChain;
+  }
+  var booted = false;
+  var userActed = false;
   var HIST = { undo: [], redo: [], cur: null, max: 50, t: 0, applying: false };
   function histSnap() {
     var clips = V.clips.map(function (c) {
@@ -25570,6 +25759,7 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
     var sn = histSnap();
     if (!HIST.cur) { HIST.cur = sn; histButtons(); return; }
     if (histKey(HIST.cur) === histKey(sn)) return;
+    userActed = true;
     HIST.undo.push(HIST.cur);
     if (HIST.undo.length > HIST.max) HIST.undo.shift();
     HIST.redo.length = 0;
@@ -25643,14 +25833,23 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
     HIST.cur = histSnap();
     histButtons();
   }
+  function hasContent(d) {
+    return !!((d.clips && d.clips.length) || (d.texts && d.texts.length) || d.music || d.tpl);
+  }
   function saveSoon() {
     histMark();
-    if (restoring) return;
+    if (restoring || !booted) return;
     clearTimeout(saveT);
     saveT = setTimeout(saveProject, 900);
   }
+  function flushSave() {
+    if (!saveT) return;
+    clearTimeout(saveT);
+    saveT = 0;
+    try { saveProject(); } catch (e) {}
+  }
   async function saveProject() {
-    if (restoring) return;
+    if (restoring || !booted) return;
     histMark();
     try {
       const data = {
@@ -25696,7 +25895,9 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
           thumb: c.thumb
         }))
       };
-      await idbPut("current", data);
+      if (!hasContent(data) && !userActed) return;
+      saveT = 0;
+      await queuePut(data);
     } catch (e) {
     }
   }
@@ -25710,17 +25911,26 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
     if (!data || (!data.clips || !data.clips.length) && !data.tpl) return;
     if (V.clips.length) return;
     restoring = true;
+    let dropped = 0;
     try {
-      for (const s of data.clips) {
+      for (const s of data.clips || []) {
         try {
           const file = s.blob;
-          if (!file) continue;
+          if (!file) { dropped++; continue; }
           const url2 = URL.createObjectURL(file);
           const el = await probeVideo(url2);
           el.muted = true;
           el.preservesPitch = false;
           el.mozPreservesPitch = false;
           el.webkitPreservesPitch = false;
+          let rdur = s.dur;
+          if (!isFinite(rdur) || !(rdur > 0)) rdur = el.duration;
+          if (!isFinite(rdur) || !(rdur > 0)) {
+            dropped++;
+            try { URL.revokeObjectURL(url2); } catch (e) {}
+            continue;
+          }
+          const rout = isFinite(s.out) && s.out > 0 ? Math.min(s.out, rdur) : rdur;
           V.clips.push({
             id: s.id || uid(),
             name: s.name || "\u0645\u0642\u0637\u0639",
@@ -25729,9 +25939,9 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
             el,
             w: s.w || el.videoWidth,
             h: s.h || el.videoHeight,
-            dur: s.dur || el.duration,
-            in: s.in || 0,
-            out: s.out || (s.dur || el.duration),
+            dur: rdur,
+            in: Math.min(isFinite(s.in) && s.in > 0 ? s.in : 0, Math.max(0, rout - 0.05)),
+            out: rout,
             speed: s.speed || 1,
             fadeIn: s.fadeIn || 0,
             fadeOut: s.fadeOut || 0,
@@ -25744,12 +25954,19 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
             thumb: s.thumb || phThumb()
           });
         } catch (e) {
+          dropped++;
         }
       }
       V.muteAll = !!data.muteAll;
       if (!V.clips.length && !data.tpl) {
         restoring = false;
+        if (data.clips && data.clips.length) {
+          toast("\u0627\u0644\u0645\u0634\u0631\u0648\u0639 \u0627\u0644\u0645\u062D\u0641\u0648\u0638 \u0645\u0644\u0641\u0627\u062A\u0647 \u0645\u0634 \u0645\u0642\u0631\u0648\u0629 \u2014 \u0627\u0633\u062A\u0648\u0631\u062F \u0627\u0644\u0645\u0642\u0627\u0637\u0639 \u0645\u0646 \u062C\u062F\u064A\u062F");
+        }
         return;
+      }
+      if (dropped) {
+        toast("\u062A\u0645 \u0627\u0633\u062A\u0631\u062C\u0627\u0639 \u0627\u0644\u0645\u0634\u0631\u0648\u0639\u061B " + arNum(dropped) + " \u0645\u0642\u0637\u0639 \u0644\u0645 \u064A\u064F\u0633\u062A\u064E\u0631\u062C\u0639");
       }
       V.aspect = data.aspect || "9:16";
       V.texts = Array.isArray(data.texts) ? data.texts : [];
@@ -26371,7 +26588,16 @@ Mb\\x89E\\x1B}4\\xD2I\\xBB\\xB84\\xD3M;\\xFDtt\\xD4Em\\xDDuTWm\\xF5\\xD5X\\xB7\\
     } catch (e) {
     }
     try {
-      setTimeout(() => { Promise.resolve(restoreProject()).then(() => { try { histReset(); } catch (e) {} }); }, 350);
+      setTimeout(() => {
+        Promise.resolve(restoreProject())
+          .catch(() => {})
+          .then(() => { booted = true; try { histReset(); } catch (e) {} });
+      }, 350);
+      try {
+        document.addEventListener("visibilitychange", () => { if (document.hidden) flushSave(); });
+        window.addEventListener("pagehide", flushSave);
+        window.addEventListener("beforeunload", flushSave);
+      } catch (e) {}
     } catch (e) {
     }
     try {
