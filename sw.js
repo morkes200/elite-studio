@@ -3,7 +3,7 @@
    Navigation and index.html are cache-first from the shell cache; the update path is
    FETCH_UPDATE (download into a pending cache) + APPLY_UPDATE (promote it). */
 
-const VERSION = 'v1.10.6';
+const VERSION = 'v1.10.7';
 const SHELL = 'elite-studio-shell';
 const PENDING = 'elite-studio-pending';
 const ASSETS = ['./manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './icon.svg', './apple-touch-icon.png', './favicon.ico', './favicon-32.png', './favicon-16.png', './vendor/fonts/cairo-arabic.woff2', './vendor/fonts/cairo-latin.woff2', './vendor/fonts/cairo-latin-ext.woff2'];
